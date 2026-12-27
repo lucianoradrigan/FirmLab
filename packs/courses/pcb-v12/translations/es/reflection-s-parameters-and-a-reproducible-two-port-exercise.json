@@ -1,0 +1,36 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "reflection-s-parameters-and-a-reproducible-two-port-exercise",
+ "reviewed": false,
+ "title": {
+  "en": "Reflection, S-parameters and a reproducible two-port exercise",
+  "es": "Reflexión, parámetros S y un ejercicio de dos puertos reproducible"
+ },
+ "texts": {
+  "The reflection coefficient has both amplitude and phase": "El coeficiente de reflexión tiene amplitud y fase",
+  "For a purely real 100-$\\Omega$ load on a nominally 50-$\\Omega$ line,": "Para una carga puramente real de 100 $\\Omega$ en una línea nominal de 50 $\\Omega$,",
+  "The coefficient is defined at a particular reference plane. A different cable length can rotate its phase even if the physical load is unchanged. A high positive return-loss value means a *smaller* reflection; plotted $S_{11}$ in dB is typically a *negative* number for a passive, matched device.": "El coeficiente se define en un plano de referencia concreto. Otra longitud de cable puede girar su fase aunque la carga física no cambie. Un valor positivo alto de pérdida de retorno significa una reflexión *menor*; el $S_{11}$ dibujado en dB suele ser un número *negativo* en un dispositivo pasivo y adaptado.",
+  "Two analytically generated two-port responses for a 100 mm line: a matched launch and an illustrative 4 nH series launch discontinuity. The graphs are educational model outputs, **not measured VNA data**.": "Dos respuestas de dos puertos generadas analíticamente para una línea de 100 mm: una transición adaptada y una discontinuidad ilustrativa de 4 nH en serie. Los gráficos son salidas de un modelo didáctico, **no datos medidos con VNA**.",
+  "Reproducing the Touchstone workflow": "Reproducir el flujo con Touchstone",
+  "Run `examples/rf/make_rf_examples.py`. It creates illustrative two-port `.s2p` files and figures from an explicit lossy-line + series-inductance analytic model.": "Ejecuta `examples/rf/make_rf_examples.py`. Crea archivos `.s2p` ilustrativos de dos puertos y figuras a partir de un modelo analítico explícito de línea con pérdidas e inductancia en serie.",
+  "Import `matched_line_analytical.s2p` and `line_with_4nH_launch_analytical.s2p` into any Touchstone-compatible plotter. Plot $20\\log_{10}|S_{11}|$ and $20\\log_{10}|S_{21}|$ against frequency.": "Importa `matched_line_analytical.s2p` y `line_with_4nH_launch_analytical.s2p` en cualquier programa que lea Touchstone. Dibuja $20\\log_{10}|S_{11}|$ y $20\\log_{10}|S_{21}|$ en función de la frecuencia.",
+  "Explain which term represents length/phase, loss and a launch discontinuity. Repeat for a different line length or parasitic inductance and record the change.": "Explica qué término representa la longitud o fase, la pérdida y la discontinuidad de la transición. Repite con otra longitud de línea u otra inductancia parásita y anota el cambio.",
+  "For a *real* VNA measurement, choose the actual fixture reference planes, calibrate with appropriate standards, inspect connector torque and adapters, and note whether fixture or launch de-embedding is valid. Do not compare a fixture-inclusive measurement with a bare-trace simulation as if they described identical objects.": "En una medición *real* con VNA, elige los planos de referencia del útil, calibra con los patrones adecuados, revisa el par de apriete de los conectores y los adaptadores, e indica si es válido quitar por cálculo el útil o la transición. No compares una medición que incluye el útil con la simulación de una pista sola como si fueran lo mismo.",
+  "RF interpretation from model to instrument.": "Interpretación de RF, del modelo al instrumento.",
+  "**Quantity**": "**Magnitud**",
+  "Model meaning": "Qué significa en el modelo",
+  "Real measurement caveat": "Cuidado en una medición real",
+  "Input reflection at reference impedance": "Reflexión de entrada a la impedancia de referencia",
+  "Connector, probe, launch and calibration plane influence result": "El conector, la punta, la transición y el plano de calibración influyen",
+  "Forward transmission including phase": "Transmisión directa con su fase",
+  "Cable/adapter insertion loss and calibration affect comparison": "La pérdida de cables y adaptadores y la calibración afectan la comparación",
+  "**Time delay**": "**Retardo**",
+  "Approx. $\\ell/v_p$, phase slope": "Aprox. $\\ell/v_p$, pendiente de la fase",
+  "Dispersion, launches, mode conversion may matter": "Pueden importar la dispersión, las transiciones y la conversión de modo",
+  "**Geometry width**": "**Ancho de la geometría**",
+  "Influence on $Z_0$": "Influencia en $Z_0$",
+  "Thickness, dielectric, etch and mask process vary": "Varían el espesor, el dieléctrico, el grabado y la máscara",
+  "Lab task": "Tarea de laboratorio",
+  "Deliver the generated $S$-parameter plots, the exact assumed line length and model parameters, and one paragraph describing what the data *cannot* establish about your own manufactured board. Then choose a real PCB manufacturer stackup and calculate a revised width/tolerance. Do not label simulated values as empirical validation.": "Entrega los gráficos de parámetros $S$ generados, la longitud de línea y los parámetros exactos del modelo, y un párrafo que diga qué *no* pueden demostrar esos datos sobre tu propia placa fabricada. Después elige el apilado de un fabricante real y calcula un ancho y una tolerancia nuevos. No presentes valores simulados como validación empírica."
+ }
+}

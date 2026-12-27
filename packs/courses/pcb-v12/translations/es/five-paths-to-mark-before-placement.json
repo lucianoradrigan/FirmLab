@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "five-paths-to-mark-before-placement",
+ "reviewed": false,
+ "title": {
+  "en": "Five paths to mark before placement",
+  "es": "Cinco caminos que se marcan antes de colocar"
+ },
+ "texts": {
+  "input high-$di/dt$ loop;": "lazo de entrada con $di/dt$ alto;",
+  "switching node;": "nodo de conmutación;",
+  "output current path;": "camino de la corriente de salida;",
+  "feedback/sense path;": "camino de realimentación o medición;",
+  "thermal path from the power device into copper and ambient.": "camino térmico desde el dispositivo de potencia hasta el cobre y el ambiente.",
+  "A useful pre-layout sketch: current, switching, feedback, and thermal paths are separate design objects.": "Un boceto útil antes del layout: los caminos de corriente, conmutación, realimentación y calor son objetos de diseño separados."
+ }
+}

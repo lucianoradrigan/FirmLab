@@ -1,0 +1,18 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "a-staged-first-power-sequence",
+ "reviewed": false,
+ "title": {
+  "en": "A staged first-power sequence",
+  "es": "Una secuencia de primer encendido por etapas"
+ },
+ "texts": {
+  "Inspect the unpowered board: polarity, component orientation, solder bridges, missing parts, mechanical damage.": "Revisa la placa sin alimentar: polaridad, orientación, puentes de soldadura, piezas que faltan, daños mecánicos.",
+  "Check resistance from each supply rail to ground. Investigate suspiciously low values before applying power.": "Mide la resistencia de cada línea de alimentación a tierra. Investiga los valores sospechosamente bajos antes de alimentar.",
+  "Apply power with a current limit and conservative voltage when possible.": "Alimenta con límite de corriente y, si se puede, con una tensión conservadora.",
+  "Verify primary rails before enabling complex loads.": "Verifica las líneas principales antes de habilitar cargas complejas.",
+  "Check clocks, resets, programming/debug access, and then interfaces one subsystem at a time.": "Comprueba relojes, reset y acceso de programación, y después las interfaces, un subsistema a la vez.",
+  "Compare current consumption and temperature to expectations.": "Compara el consumo y la temperatura con lo esperado.",
+  "Diagram: Visual, Resistance, Current-limited power, Rails, Clock/reset, Interfaces": "Diagrama: inspección visual, resistencia, alimentación con límite de corriente, líneas, reloj y reset, interfaces"
+ }
+}

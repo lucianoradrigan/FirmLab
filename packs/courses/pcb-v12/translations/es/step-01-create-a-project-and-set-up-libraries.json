@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-01-create-a-project-and-set-up-libraries",
+ "reviewed": false,
+ "title": {
+  "en": "Step 01: Create a project and set up libraries",
+  "es": "Paso 01: crea un proyecto y prepara las bibliotecas"
+ },
+ "texts": {
+  "Open KiCad Manager; select **File $\\rightarrow$ New Project**. Create a folder named `esp32_sensor_node`; do not create unrelated schematic and PCB files separately.": "Abre el gestor de KiCad; elige **Archivo → Nuevo proyecto** (*File → New Project*). Crea una carpeta llamada `esp32_sensor_node`; no crees por separado archivos de esquemático y PCB sin relación.",
+  "Double-click the schematic file in the project tree. If prompted, initialize the standard symbol library table. Repeat for the footprint library table when opening PCB Editor.": "Haz doble clic en el esquemático del árbol del proyecto. Si te lo pide, inicia la tabla estándar de bibliotecas de símbolos. Haz lo mismo con la tabla de huellas al abrir el Editor de placas.",
+  "Record the KiCad version (Help $\\rightarrow$ About), language, operating system and project revision. Create a project-local `lib` directory. For custom parts, use Preferences $\\rightarrow$ Manage Symbol Libraries / Manage Footprint Libraries and the project-specific tab; use paths relative to `${KIPRJMOD}`.": "Anota la versión de KiCad (**Ayuda → Acerca de KiCad**, *Help → About*), el idioma, el sistema operativo y la revisión del proyecto. Crea una carpeta `lib` dentro del proyecto. Para piezas propias, usa **Preferencias → Gestionar bibliotecas de símbolos / Gestionar bibliotecas de huellas** (*Preferences → Manage Symbol Libraries / Manage Footprint Libraries*) y la pestaña propia del proyecto; usa rutas relativas a `${KIPRJMOD}`.",
+  "Copy the pin-map and preliminary BOM from `examples/esp32_worked/`. Audit exact orderable parts, pinout diagrams, land patterns and datasheet revisions before drawing.": "Copia el mapa de pines y la BOM preliminar de `examples/esp32_worked/`. Antes de dibujar, audita las piezas exactas, los diagramas de pines, las huellas recomendadas y las revisiones de las hojas de datos.",
+  "Save, close and reopen the project. Verify custom libraries load without an absolute path. Archive this state as G0.": "Guarda, cierra y abre otra vez el proyecto. Verifica que las bibliotecas propias cargan sin una ruta absoluta. Archiva este estado como G0.",
+  "KiCad 10.0.8 with the project `Telemetry_Node`: project tree at left and editor launch controls at right. Create a new project, then open its schematic.": "KiCad 10.0.8 con el proyecto `Telemetry_Node`: el árbol del proyecto a la izquierda y los botones de los editores a la derecha. Crea un proyecto nuevo y abre su esquemático.",
+  "Check your design": "Revisa tu diseño",
+  "**Evidence to submit:** Save a real project-manager screenshot showing the three native files. Capture library tables for `custom_library_tables.png` only after adding actual project-specific libraries.": "**Evidencia para entregar:** guarda una captura real del gestor de proyectos con los tres archivos nativos. Captura las tablas de bibliotecas para `custom_library_tables.png` solo después de agregar bibliotecas propias reales."
+ }
+}

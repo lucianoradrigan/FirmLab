@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "drc-checks-the-physical-database",
+ "reviewed": false,
+ "title": {
+  "en": "DRC checks the physical database",
+  "es": "El DRC comprueba la base de datos física"
+ },
+ "texts": {
+  "DRC checks violations such as clearance problems, shorts, unconnected tracks, and schematic/layout mismatches according to configured rules. Run DRC repeatedly during layout and again immediately before release.": "El DRC busca violaciones como separaciones insuficientes, cortos, pistas sin conectar y diferencias entre esquemático y layout, según las reglas configuradas. Ejecútalo muchas veces durante el layout y otra vez justo antes de publicar."
+ }
+}

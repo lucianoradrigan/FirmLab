@@ -1,0 +1,36 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "stage-8-footprints-pin-audit-and-erc",
+ "reviewed": false,
+ "title": {
+  "en": "Stage 8: Footprints, pin audit, and ERC",
+  "es": "Etapa 8: huellas, auditoría de pines y ERC"
+ },
+ "texts": {
+  "Open Tools $\\rightarrow$ Assign Footprints. The following table is a package-selection checklist, not an assertion that all library names exist in every KiCad version. Search by manufacturer device, pitch and body dimensions, not just the electrical symbol name. Use the manufacturer’s recommended land pattern for the exact orderable package.": "Abre **Herramientas → Asignar huellas** (*Tools → Assign Footprints*). La tabla siguiente es una lista para elegir encapsulados; no afirma que todos los nombres de biblioteca existan en cada versión de KiCad. Busca por dispositivo del fabricante, paso y medidas del cuerpo, no solo por el nombre del símbolo. Usa la huella recomendada por el fabricante para el encapsulado exacto que se pide.",
+  "Ref.": "Ref.",
+  "Package intent": "Encapsulado previsto",
+  "Audit before transfer": "Qué auditar antes de transferir",
+  "ESP32-S3-WROOM-1": "ESP32-S3-WROOM-1",
+  "Module outline, antenna location, pad numbering and exposed ground. Do not select WROOM-1U accidentally.": "Contorno del módulo, posición de la antena, numeración de pads y tierra expuesta. No elijas WROOM-1U por accidente.",
+  "TPS62162 DSG package": "TPS62162, encapsulado DSG",
+  "2-by-2-mm SON, exposed pad, pad pitch, paste and pin 1. Verify package suffix.": "SON de 2 por 2 mm, pad expuesto, paso, pasta y pin 1. Verifica el sufijo del encapsulado.",
+  "BMI270 LGA-14": "BMI270 LGA-14",
+  "Recommended pad pattern, pin 1, orientation, mask, paste and mechanical mounting.": "Patrón de pads recomendado, pin 1, orientación, máscara, pasta y montaje mecánico.",
+  "BME688 LGA-8": "BME688 LGA-8",
+  "Top versus bottom view, pin 1 and vent location, land pattern.": "Vista superior o inferior, pin 1 y posición de la abertura, huella recomendada.",
+  "USB-C USB 2.0": "USB-C USB 2.0",
+  "Exact manufacturer part number, mounting tabs, board-edge offset, A/B data pads and shield.": "Número de parte exacto, lengüetas de montaje, distancia al borde, pads de datos A/B y blindaje.",
+  "0603 or 0402": "0603 o 0402",
+  "Voltage, tolerance, power; capacitor DC bias and physical fit.": "Tensión, tolerancia, potencia; efecto de la tensión continua en el condensador y ajuste físico.",
+  "Shielded 2.2 $\\mu$H": "2.2 $\\mu$H, blindado",
+  "Saturation/current, height, DCR, supplier’s land pattern.": "Saturación o corriente, altura, DCR, huella del proveedor.",
+  "KiCad": "KiCad",
+  "If no exact footprint exists: open Footprint Editor, create it in the project library, and set the origin to the intended assembly reference. Add copper pads with the manufacturer pad numbering, F.Fab body outline and pin-1 marker, F.SilkS labels outside pads, and a valid F.CrtYd. Verify mask/paste expansions, pad shapes, hole plating and dimensions against the mechanical drawing. Open the 3D viewer for mechanical plausibility, but do not use the 3D model as the pad-number authority.": "Si no existe la huella exacta: abre el Editor de huellas (*Footprint Editor*), créala en la biblioteca del proyecto y pon el origen en la referencia de montaje prevista. Agrega los pads de cobre con la numeración del fabricante, el contorno y la marca del pin 1 en F.Fab, rótulos en F.SilkS fuera de los pads y un F.CrtYd válido. Verifica con el plano mecánico las expansiones de máscara y pasta, la forma de los pads, el metalizado y las medidas. Abre el visor 3D para comprobar que la mecánica es creíble, pero no uses el modelo 3D como autoridad sobre los números de pad.",
+  "The same eight-pad package in the two views a data sheet can print. Copied without mirroring, the bottom view puts pad 1 on the wrong side. ERC and DRC accept it, because names and nets agree; the assembled part does not.": "El mismo encapsulado de ocho pads en las dos vistas que puede imprimir una hoja de datos. Copiada sin reflejar, la vista inferior pone el pad 1 en el lado equivocado. El ERC y el DRC la aceptan, porque los nombres y las redes coinciden; la pieza montada no.",
+  "**Two-pass audit.** Print the schematic pin map and compare each pad number, signal name and actual footprint pad. First review the pin count and numbering; then check the dimensions and assembly orientation independently. For fine-pitch LGA parts, verify the vendor’s top/bottom view convention before copying geometry. A mirrored footprint can pass electrical checks while producing an unassemblable board.": "**Auditoría en dos pasadas.** Imprime el mapa de pines del esquemático y compara cada número de pad, nombre de señal y pad real de la huella. Revisa primero la cantidad y la numeración de los pines; después comprueba por separado las medidas y la orientación. En piezas LGA de paso fino, verifica si el fabricante dibuja la vista superior o la inferior antes de copiar la geometría. Una huella reflejada puede pasar las comprobaciones eléctricas y dar una placa imposible de montar.",
+  "Annotate the schematic (Tools $\\rightarrow$ Annotate Schematic), then run Inspect $\\rightarrow$ Electrical Rules Checker. Investigate each issue, including unpowered power-input pins, output conflicts and floating inputs. A `PWR_FLAG` describes a real externally supplied net to ERC; it is not an electrical voltage source and must not be used to conceal a missing regulator output. Mark intentionally unused pins with no-connect flags. Record any waivers, with reason and reviewer. Cross-probe the two sensors and the connector to verify each footprint assignment.": "Numera el esquemático (**Herramientas → Anotar esquema**, *Tools → Annotate Schematic*) y ejecuta **Inspeccionar → Control de las reglas eléctricas** (*Inspect → Electrical Rules Checker*). Investiga cada aviso, incluidos los pines de alimentación sin fuente, los conflictos entre salidas y las entradas flotantes. Un `PWR_FLAG` describe al ERC una red real alimentada desde fuera; no es una fuente de tensión y no se usa para esconder que falta la salida de un regulador. Marca como no conectados los pines sin usar a propósito. Anota las excepciones, con su razón y quién las revisó. Usa la selección cruzada con los dos sensores y el conector para verificar cada huella.",
+  "Check your design": "Revisa tu diseño",
+  "P2: a clean or justified ERC, audited symbol-to-pad mapping, complete part-number fields, and revision-controlled schematic. Export the ERC report before physical design.": "P2: un ERC limpio o justificado, la correspondencia de símbolo a pad auditada, los números de parte completos y el esquemático con control de revisiones. Exporta el informe de ERC antes del diseño físico."
+ }
+}

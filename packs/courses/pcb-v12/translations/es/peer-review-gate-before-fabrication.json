@@ -1,0 +1,22 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "peer-review-gate-before-fabrication",
+ "reviewed": false,
+ "title": {
+  "en": "Peer review gate before fabrication",
+  "es": "Revisión entre pares antes de fabricar"
+ },
+ "texts": {
+  "Whenever practical, a second person should review the board rather than relying only on the designer’s own familiarity with it. The reviewer should challenge evidence and assumptions, not merely visual neatness.": "Siempre que se pueda, una segunda persona debe revisar la placa, en lugar de depender solo de la familiaridad de quien la diseñó. Quien revisa debe cuestionar la evidencia y los supuestos, no solo el orden visual.",
+  "Check your design": "Revisa tu diseño",
+  "**Pre-fabrication peer review**": "**Revisión entre pares antes de fabricar**",
+  "Verify exact footprints, pin 1, polarity, connector orientation, and board-edge mechanics.": "Verifica huellas exactas, pin 1, polaridad, orientación de conectores y mecánica del borde.",
+  "Identify the regulator hot loop, motor/high-current loop, sensitive analog path, and their return paths.": "Identifica el lazo caliente del regulador, el del motor o de corriente alta, el camino analógico sensible y sus retornos.",
+  "Check every decoupling capacitor as a complete current loop, including vias and reference planes.": "Comprueba cada condensador de desacoplo como un lazo completo, con vías y planos de referencia.",
+  "Confirm controlled-impedance and differential rules against the actual stackup/interface requirement.": "Confirma las reglas de impedancia controlada y diferenciales con el apilado y la interfaz reales.",
+  "Check protection-device placement and transient-current path at every exposed connector.": "Comprueba la posición de las protecciones y el camino del transitorio en cada conector expuesto.",
+  "Confirm test points, programming/debug access, isolation links, and first-power current limit.": "Confirma los puntos de prueba, el acceso de programación, los enlaces de aislamiento y el límite de corriente del primer encendido.",
+  "Inspect BOM/CPL/Gerber outputs against the same revision and verify board/revision markings.": "Revisa que BOM, CPL y Gerber sean de la misma revisión y que la placa lleve sus marcas.",
+  "Record every accepted exception with an engineering reason and owner.": "Anota cada excepción aceptada con una razón de ingeniería y una persona responsable."
+ }
+}

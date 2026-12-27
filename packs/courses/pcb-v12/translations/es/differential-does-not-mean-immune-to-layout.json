@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "differential-does-not-mean-immune-to-layout",
+ "reviewed": false,
+ "title": {
+  "en": "Differential does not mean immune to layout",
+  "es": "Diferencial no significa inmune al layout"
+ },
+ "texts": {
+  "Differential signaling rejects disturbances that appear similarly on both conductors, but mismatch, poor reference transitions, common-mode conversion, and incorrect termination can still cause problems. The exact impedance target and length/skew rules come from the interface specification and stackup.": "La señalización diferencial rechaza las perturbaciones que aparecen igual en los dos conductores, pero el desajuste, los malos cambios de referencia, la conversión a modo común y una terminación incorrecta siguen causando problemas. La impedancia objetivo y las reglas de longitud y desfase salen de la especificación de la interfaz y del apilado."
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "do-not-copy-example-dimensions-blindly",
+ "reviewed": false,
+ "title": {
+  "en": "Do not copy example dimensions blindly",
+  "es": "No copies a ciegas las medidas de los ejemplos"
+ },
+ "texts": {
+  "A handbook can show example values to illustrate the workflow, but the final numbers depend on board thickness, copper thickness, current, voltage, impedance, fabricator process, assembly, and environment.": "Un handbook puede mostrar valores de ejemplo para ilustrar el flujo, pero los números finales dependen del espesor de la placa y del cobre, la corriente, la tensión, la impedancia, el proceso del fabricante, el montaje y el entorno."
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-2-draw-for-readability-not-for-decoration",
+ "reviewed": false,
+ "title": {
+  "en": "Step 2 - Draw for readability, not for decoration",
+  "es": "Paso 2: dibujar para que se lea, no para decorar"
+ },
+ "texts": {
+  "Organize the schematic into functional blocks: input/power, user interface, sensor, controller/header, and external connectors. Use descriptive net labels. Put decoupling capacitors next to the IC pins they serve on the schematic and annotate placement intent when it matters.": "Organiza el esquemático en bloques funcionales: entrada y alimentación, interfaz de usuario, sensor, controlador o tira de pines y conectores externos. Usa etiquetas de red descriptivas. Dibuja los condensadores de desacoplo junto a los pines del CI que atienden y anota la intención de colocación cuando importe.",
+  "Use symbol fields as engineering data": "Usa los campos del símbolo como datos de ingeniería",
+  "A schematic symbol is more than a drawing. Its reference, value, footprint, datasheet, manufacturer information, and other fields become part of the engineering database. Populate enough information that the selected part can be ordered and checked later. The symbol fields table is useful for reviewing many parts at once and for preparing BOM data.": "Un símbolo es más que un dibujo. Su referencia, valor, huella, hoja de datos, fabricante y otros campos pasan a la base de datos de ingeniería. Completa lo suficiente para que la pieza elegida se pueda comprar y comprobar más tarde. La tabla de campos de símbolo sirve para revisar muchas piezas a la vez y para preparar la BOM.",
+  "Electrical pin types also matter because ERC reasons about how pins are allowed to connect. If a custom symbol declares its pins incorrectly, ERC may miss a real problem or report a false one. Creating a custom symbol therefore includes both graphical work and electrical metadata.": "Los tipos eléctricos de los pines también importan, porque con ellos el ERC razona qué conexiones se permiten. Si un símbolo propio declara mal sus pines, el ERC puede pasar por alto un problema real o avisar de uno falso. Por eso crear un símbolo propio incluye trabajo gráfico y también datos eléctricos.",
+  "Check your design": "Revisa tu diseño",
+  "Before moving to PCB, ask: Are references annotated? Are exact part numbers and datasheets known for critical components? Are intentional no-connect pins marked? Are custom symbol pin types sensible? Is every custom symbol stored in a library that will travel with the project?": "Antes de pasar a la PCB, pregunta: ¿están anotadas las referencias? ¿Se conocen el número de parte exacto y la hoja de datos de los componentes críticos? ¿Están marcados los pines sin conexión intencional? ¿Tienen sentido los tipos de pin de los símbolos propios? ¿Está cada símbolo propio en una biblioteca que viajará con el proyecto?",
+  "From circuit idea to a physical PCB, linking schematic capture, layout, manufacturing outputs, fabrication, and assembly.": "De la idea de un circuito a una PCB física: captura del esquemático, layout, salidas de fabricación, fabricación y montaje."
+ }
+}

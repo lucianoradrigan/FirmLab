@@ -1,0 +1,27 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "microstrip-stripline-and-grounded-coplanar-waveguide",
+ "reviewed": false,
+ "title": {
+  "en": "Microstrip, stripline, and grounded coplanar waveguide",
+  "es": "Microstrip, stripline y guía coplanar con tierra"
+ },
+ "texts": {
+  "These three structures are useful mental models for PCB interconnects. In each case, the signal conductor and its reference conductors define the electromagnetic field geometry and therefore the characteristic impedance.": "Estas tres estructuras son modelos mentales útiles para las conexiones de una PCB. En cada una, el conductor de señal y sus referencias definen la geometría del campo electromagnético y, por lo tanto, la impedancia característica.",
+  "Diagram: Microstrip, surface trace + plane below, Stripline, trace embedded between references, Grounded CPW, same-layer grounds + plane below": "Diagrama: microstrip, pista en la superficie y plano debajo; stripline, pista entre dos referencias; CPW con tierra, tierras en la misma capa y plano debajo",
+  "**Structure**": "**Estructura**",
+  "Field / return path": "Campo y camino de retorno",
+  "Why designers use it": "Por qué se usa",
+  "**Microstrip**": "**Microstrip**",
+  "fields occupy dielectric + air; return mainly on plane below": "los campos ocupan dieléctrico y aire; el retorno va sobre todo por el plano de abajo",
+  "simple outer-layer routing; easy probing and component access": "trazado simple en capa exterior; fácil de medir y de conectar a componentes",
+  "**Stripline**": "**Stripline**",
+  "trace embedded between reference planes; fields more contained": "pista entre planos de referencia; campos más contenidos",
+  "better field containment and shielding; requires internal-layer routing": "mejor contención y blindaje; exige trazar en capas internas",
+  "**Grounded CPW**": "**CPW con tierra**",
+  "signal flanked by same-layer grounds plus reference plane": "señal flanqueada por tierras en la misma capa, más un plano de referencia",
+  "useful for RF launches and compact routing; gaps and ground-via stitching matter": "útil en transiciones de RF y trazado compacto; importan los espacios y las vías de costura",
+  "Microstrip is quasi-TEM": "La microstrip es cuasi-TEM",
+  "Because microstrip has dielectric below and air above, the medium is inhomogeneous. Its dominant propagation is commonly treated as quasi-TEM over useful design ranges rather than as a perfect TEM line. This is why $\\varepsilon_{\\mathrm{eff}}$ is used instead of simply assuming the full substrate $\\varepsilon_r$.": "Como la microstrip tiene dieléctrico debajo y aire arriba, el medio no es homogéneo. Su propagación dominante se trata como cuasi-TEM en los intervalos útiles de diseño, no como una línea TEM perfecta. Por eso se usa $\\varepsilon_{\\mathrm{eff}}$ en lugar de suponer simplemente la $\\varepsilon_r$ completa del sustrato."
+ }
+}

@@ -9,6 +9,7 @@ make theory
   2. tikz-to-svg.sh  (docker firmlab/texlive)  pdflatex + pdftocairo → packs/courses/<curso>/theory/figures/<hash>.svg
   3. pandoc 3.6.4 (docker, sin red)  flat.tex → .cache/theory/<curso>/pandoc.json
   4. content-tools convert   pandoc.json → packs/courses/<curso>/theory/index.json + units/<id>.json
+  5. content-tools translate translations/es/ + theory/ → theory/es/   (solo los cursos traducidos)
 ```
 
 ## Qué hace cada paso
@@ -49,6 +50,18 @@ Se escribe a mano. Cada entrada une una unidad con los laboratorios (`lessons`),
 ## Cambiar el texto
 
 Corrige el `.tex`, ejecuta `make theory` y commitea juntos la fuente y `theory/`. Los ids de las unidades salen del título: si renombras una sección, `map.json` puede quedar apuntando a un id viejo, y los tests lo marcan.
+
+## La traducción al español (Línea P, P8.8)
+
+El handbook de PCB se puede leer en español en la vista Web. El LaTeX sigue en inglés y es la fuente; la traducción va aparte y se escribe a mano:
+
+- `packs/courses/<curso>/translations/es/<unidad>.json`: el título y cada texto de la unidad, en inglés (la clave) y en español. `_course.json`: el subtítulo y los capítulos.
+- Un texto se escribe en una línea con marcas simples: `**negrita**`, `*cursiva*`, `` `código` ``, `$fórmula$`, `^{}`, `_{}`, `{br}` y `[texto]{1}` para el primer enlace o referencia de ese texto. Las fórmulas, el código y los enlaces no se cambian. Los menús de KiCad van en español y en inglés.
+- `node packages/content-tools/src/cli.ts translate` (o `make theory`) escribe `theory/es/units/<id>.json` y `theory/es/titles.json`, que son generados.
+
+**Si el original cambia**, su traducción deja de coincidir. La web muestra ese texto en inglés y lo cuenta en el aviso, y la prueba `translate.test.ts` falla y nombra la unidad y el texto. Para arreglarlo: pon la traducción del texto nuevo, quita la del viejo y vuelve a generar.
+
+**Aviso «Traducción sin revisar»:** sale mientras el archivo de la unidad diga `"reviewed": false`. Al aprobar una unidad, cambia ese valor a `true` y vuelve a generar. El lector siempre puede pasar al original en inglés, y el libro (PDF) sigue en inglés, igual que los rótulos dentro de los dibujos.
 
 ## Agregar un curso
 

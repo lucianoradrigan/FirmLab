@@ -1,0 +1,30 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "how-the-fifteen-failure-modes-interact",
+ "reviewed": false,
+ "title": {
+  "en": "How the fifteen failure modes interact",
+  "es": "Cómo se relacionan los quince modos de falla"
+ },
+ "texts": {
+  "The categories above are coupled. A placement choice changes routing, return paths, thermal behavior, test access, and manufacturability at the same time. Debugging therefore works best when symptoms are connected to physical mechanisms and discriminating measurements.": "Las categorías anteriores están unidas. Una decisión de colocación cambia a la vez el trazado, los retornos, el calor, el acceso de prueba y la fabricación. Por eso se depura mejor cuando los síntomas se unen a mecanismos físicos y a mediciones que los distinguen.",
+  "**Symptom**": "**Síntoma**",
+  "Plausible physical causes": "Causas físicas posibles",
+  "Useful evidence": "Evidencia útil",
+  "**MCU resets during load change**": "**El MCU se reinicia al cambiar la carga**",
+  "supply impedance, shared return disturbance, regulator transient response": "impedancia de la alimentación, perturbación en un retorno compartido, respuesta transitoria del regulador",
+  "rail waveform at MCU pins; reset-pin waveform; load-current timing": "onda de la línea en los pines del MCU; onda del pin de reset; tiempos de la corriente de carga",
+  "**ADC changes with PWM**": "**El ADC cambia con el PWM**",
+  "capacitive/inductive coupling, shared impedance, inadequate input/reference filtering": "acoplamiento capacitivo o inductivo, impedancia compartida, filtrado insuficiente de entrada o referencia",
+  "ADC input/reference waveform correlated with PWM timing": "onda de la entrada y la referencia del ADC, relacionada con los tiempos del PWM",
+  "**Intermittent high-speed link**": "**Enlace rápido intermitente**",
+  "reflections, return discontinuity, crosstalk, connector/launch issue": "reflexiones, discontinuidad del retorno, diafonía, problema de conector o transición",
+  "clock/data waveform, eye/TDR/VNA evidence as appropriate": "onda de reloj y datos; diagrama de ojo, TDR o VNA según corresponda",
+  "**Radiated emissions**": "**Emisiones radiadas**",
+  "large current loop, switch-node field, cable common-mode current": "lazo de corriente grande, campo del nodo de conmutación, corriente de modo común en el cable",
+  "near-field scan, cable current, emissions measurement": "sonda de campo cercano, corriente del cable, medición de emisiones",
+  "**Localized hot spot**": "**Punto caliente localizado**",
+  "narrow neck, via/connector bottleneck, poor heat spreading": "cuello angosto, vía o conector insuficiente, mal reparto del calor",
+  "thermal image and voltage drop across the suspected path": "imagen térmica y caída de tensión en el camino sospechoso"
+ }
+}

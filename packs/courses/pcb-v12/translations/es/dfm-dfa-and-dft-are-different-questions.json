@@ -1,0 +1,25 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "dfm-dfa-and-dft-are-different-questions",
+ "reviewed": false,
+ "title": {
+  "en": "DFM, DFA, and DFT are different questions",
+  "es": "DFM, DFA y DFT son preguntas distintas"
+ },
+ "texts": {
+  "**Review**": "**Revisión**",
+  "Main question": "Pregunta principal",
+  "Examples of evidence": "Ejemplos de evidencia",
+  "**DFM**": "**DFM**",
+  "Can the bare board be fabricated repeatedly?": "¿Se puede fabricar la placa desnuda una y otra vez?",
+  "confirmed stackup, minimum geometry, drill/via rules, impedance callouts, board-edge constraints": "apilado confirmado, geometría mínima, reglas de taladros y vías, impedancias indicadas, restricciones del borde",
+  "**DFA**": "**DFA**",
+  "Can the board be assembled reliably?": "¿Se puede montar la placa con fiabilidad?",
+  "component spacing, courtyard clearance, orientation, paste openings, connector access, assembly-side constraints": "espacio entre componentes, courtyard, orientación, aberturas de pasta, acceso a conectores, restricciones del lado de montaje",
+  "**DFT**": "**DFT**",
+  "Can the assembled board be tested efficiently?": "¿Se puede probar con eficiencia la placa montada?",
+  "accessible test points, programming/debug access, rail isolation, fixture/probe clearance, test sequence": "puntos de prueba accesibles, acceso para programar y depurar, aislamiento de líneas, espacio para el útil o la sonda, secuencia de prueba",
+  "Check your design": "Revisa tu diseño",
+  "Before release, identify at least one requirement that belongs to each of DFM, DFA, and DFT. If the project has no explicit answer for one of the three, the release review is incomplete.": "Antes de publicar, identifica al menos un requisito de DFM, uno de DFA y uno de DFT. Si el proyecto no tiene una respuesta explícita para alguno de los tres, la revisión está incompleta."
+ }
+}

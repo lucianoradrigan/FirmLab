@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "surface-finish-and-assembly",
+ "reviewed": false,
+ "title": {
+  "en": "Surface finish and assembly",
+  "es": "Acabado superficial y montaje"
+ },
+ "texts": {
+  "HASL is economical but less planar; ENIG is flatter and commonly chosen for fine-pitch work. Other finishes trade cost, storage life, process compatibility, and reliability. The correct choice depends on the assembly process rather than appearance.": "El HASL es económico pero menos plano; el ENIG es más plano y se elige a menudo para paso fino. Otros acabados cambian costo, vida en almacén, compatibilidad con el proceso y fiabilidad. La elección correcta depende del proceso de montaje, no del aspecto."
+ }
+}

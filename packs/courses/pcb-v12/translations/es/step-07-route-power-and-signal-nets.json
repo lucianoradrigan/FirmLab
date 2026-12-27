@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-07-route-power-and-signal-nets",
+ "reviewed": false,
+ "title": {
+  "en": "Step 07: Route power and signal nets",
+  "es": "Paso 07: traza las redes de alimentación y de señal"
+ },
+ "texts": {
+  "Select F.Cu and the desired router mode. Hover the pad of a supply net, press X and place the track. Confirm the displayed net and width. Route VIN and the buck hot loop first; keep the SW node small and the feedback route away from it.": "Selecciona F.Cu y el modo de enrutado. Pon el cursor sobre el pad de una red de alimentación, pulsa X y coloca la pista. Confirma la red y el ancho que se muestran. Traza primero VIN y el lazo caliente del buck; deja pequeño el nodo SW y la realimentación lejos de él.",
+  "Route the output supply, decoupling and local GND connections. When a layer transition is necessary, insert a via (V while routing) and confirm the destination layer and net. Place a suitable return via near a signal transition when needed.": "Traza la salida, el desacoplo y las conexiones locales a GND. Cuando haga falta cambiar de capa, agrega una vía (V mientras trazas) y confirma la capa y la red. Pon una vía de retorno adecuada cerca del cambio de capa cuando se necesite.",
+  "For USB, assign consistent pair names ending in + and –, select Route $\\rightarrow$ Route Differential Pair, and start on a pair pad. Check width/gap from the tuning profile, maintain coupling and a continuous reference, and avoid unnecessary vias or stubs. Verify both sections separately if series resistors divide the pair.": "Para el USB, da a la pareja nombres coherentes terminados en + y –, elige **Enrutar → Enrutar par diferencial** (*Route → Route Differential Pair*) y empieza en un pad del par. Comprueba el ancho y la separación del perfil de ajuste, mantén el acoplamiento y una referencia continua, y evita vías o ramales innecesarios. Si hay resistencias en serie, verifica por separado los dos tramos.",
+  "Route SPI clock and data on a continuous reference; then route I2C and controls. Inspect pad escape, spacing and signal paths with the individual layers toggled. Use net highlighting to find the full route instead of assuming same-color tracks share a net.": "Traza el reloj y los datos SPI sobre una referencia continua; después I2C y los controles. Mira las salidas de los pads, las separaciones y los caminos encendiendo y apagando capas. Usa el resaltado de red para ver el recorrido completo; no supongas que las pistas del mismo color comparten red.",
+  "Compare the routed board with the schematic. Resolve remaining ratsnest connections deliberately; do not hide them using visibility controls. Save the pre-pour revision.": "Compara la placa trazada con el esquemático. Resuelve a propósito las conexiones pendientes; no las escondas con los controles de visibilidad. Guarda la revisión antes de rellenar.",
+  "KiCad 10.0.8: `Telemetry_Node` routed, with its zones still without fill. A teaching design that passes DRC; it has not been built.": "KiCad 10.0.8: `Telemetry_Node` trazado, con sus zonas todavía sin rellenar. Un diseño didáctico que pasa el DRC; no se ha construido.",
+  "Check your design": "Revisa tu diseño",
+  "**Evidence to submit:** Capture the buck close-up, USB pair with reference layer, SPI clock path and supply widths. Use `usb_pair_routed.png` for the actual USB pair and `buck_revA_revB.png` for a controlled comparison of two real layouts.": "**Evidencia para entregar:** captura de cerca el buck, el par USB con su capa de referencia, el reloj SPI y los anchos de alimentación. Usa `usb_pair_routed.png` para el par USB real y `buck_revA_revB.png` para comparar dos layouts reales."
+ }
+}

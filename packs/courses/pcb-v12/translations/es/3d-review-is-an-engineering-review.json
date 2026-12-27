@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "3d-review-is-an-engineering-review",
+ "reviewed": false,
+ "title": {
+  "en": "3D review is an engineering review",
+  "es": "La revisión 3D es una revisión de ingeniería"
+ },
+ "texts": {
+  "Use the 3D viewer to inspect component side, orientation, connector direction, tall-component conflicts, enclosure clearance, and obvious missing models or footprints. It does not replace mechanical CAD, but it catches many avoidable mistakes early.": "Usa el visor 3D para revisar el lado de los componentes, la orientación, la dirección de los conectores, los choques de piezas altas, el espacio en la carcasa y los modelos o huellas que faltan a la vista. No reemplaza el CAD mecánico, pero detecta pronto muchos errores evitables."
+ }
+}

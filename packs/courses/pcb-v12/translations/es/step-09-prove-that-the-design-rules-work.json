@@ -1,0 +1,20 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-09-prove-that-the-design-rules-work",
+ "reviewed": false,
+ "title": {
+  "en": "Step 09: Prove that the design rules work",
+  "es": "Paso 09: demuestra que las reglas de diseño funcionan"
+ },
+ "texts": {
+  "Open Board Setup $\\rightarrow$ Design Rules $\\rightarrow$ Custom Rules. For the training exercise only, create a net class named Power and assign a known supply net to it. Enter the following rule in the rule editor (keep the existing version header):": "Abre **Configuración de placa → Reglas de diseño → Reglas personalizadas** (*Board Setup → Design Rules → Custom Rules*). Solo para este ejercicio, crea una clase llamada Power y asígnale una red de alimentación conocida. Escribe la regla siguiente en el editor (deja la cabecera de versión que ya existe):",
+  "Click Check Rule Syntax; fix errors before applying. Check that track-width violations are not ignored. Route a 0.60-mm track in the Power class; save the legal board. Verify the training rule does not conflict with approved manufacturing limits or required pad escape geometry.": "Pulsa **Verificar reglas de sintaxis** (*Check Rule Syntax*); corrige los errores antes de aplicar. Comprueba que las violaciones de ancho no estén ignoradas. Traza una pista de 0.60 mm en la clase Power; guarda la placa legal. Verifica que la regla de práctica no choca con los límites aprobados de fabricación ni con la salida necesaria de los pads.",
+  "Save a disposable copy. Select a short Power track and press E; change width to 0.25 mm (or a value below the training rule and above the manufacturer’s absolute minimum). Do not edit the release candidate.": "Guarda una copia desechable. Selecciona una pista corta de Power y pulsa E; cambia el ancho a 0.25 mm (o a un valor menor que la regla de práctica y mayor que el mínimo absoluto del fabricante). No edites la versión candidata a entrega.",
+  "Open Inspect $\\rightarrow$ Design Rules Checker. Enable zone refill and schematic parity where available. Run DRC. Select the width-violation entry and zoom to the marked segment. Record the rule, measured width and location.": "Abre **Inspeccionar → Comprobar reglas de diseño** (*Inspect → Design Rules Checker*). Activa el relleno de zonas y la comparación con el esquemático donde estén disponibles. Ejecuta el DRC. Selecciona la violación de ancho y acércate al tramo marcado. Anota la regla, el ancho medido y el lugar.",
+  "Restore the legal width, refill zones, rerun DRC and save the corrected report. Repeat on a copy with an intentionally unconnected net if useful. Do not count an excluded violation as a correction.": "Restaura el ancho legal, rellena las zonas, repite el DRC y guarda el informe corregido. Si sirve, repite en una copia con una red sin conectar a propósito. Una violación excluida no cuenta como corrección.",
+  "On the real board, investigate remaining clearance, hole, courtyard, unrouted, footprint and parity problems. Correct at the source; document any reviewed exceptions with rationale and reviewer approval. Save G4.": "En la placa real, investiga los problemas restantes de separación, agujeros, courtyard, redes sin trazar, huellas e igualdad con el esquemático. Corrige en el origen; documenta cada excepción revisada con su razón y la aprobación de quien revisó. Guarda G4.",
+  "Capture targets": "Capturas que hay que hacer",
+  "`drc_custom_rule.png`: named rule, class assignment and successful syntax check.": "`drc_custom_rule.png`: regla con nombre, asignación de la clase y comprobación correcta de la sintaxis.",
+  "`drc_violation.png`: actual failing marker and offending track; save a separate repaired-state capture and both reports. A screenshot showing zero errors alone does not demonstrate that the intended rule was enforced.": "`drc_violation.png`: marca real de la falla y su pista; guarda por separado la captura del estado reparado y los dos informes. Una captura con cero errores no demuestra por sí sola que la regla prevista se aplicó."
+ }
+}

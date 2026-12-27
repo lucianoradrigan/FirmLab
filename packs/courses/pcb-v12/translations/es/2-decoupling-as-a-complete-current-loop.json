@@ -1,0 +1,15 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "2-decoupling-as-a-complete-current-loop",
+ "reviewed": false,
+ "title": {
+  "en": "2. Decoupling as a complete current loop",
+  "es": "2. El desacoplo como lazo completo de corriente"
+ },
+ "texts": {
+  "A capacitor value can be correct while the mounted capacitor is ineffective at high frequency. The connection from capacitor to IC power pin and back through the reference path adds inductance. As an intuition check,": "El valor de un condensador puede ser correcto y el condensador montado no servir en alta frecuencia. La conexión desde el condensador hasta el pin de alimentación y de vuelta por la referencia agrega inductancia. Para comprobar la intuición,",
+  "so 5 nH is already about 3.1 $\\Omega$ at 100 MHz.": "así que 5 nH ya son unos 3.1 $\\Omega$ a 100 MHz.",
+  "**Review.** Inspect the entire local loop: power pin, capacitor pad, trace or plane connection, ground connection, vias, and reference plane. “Close” in XY distance is not enough if the current must take a long via/plane detour.": "**Revisión.** Mira todo el lazo local: pin de alimentación, pad del condensador, conexión por pista o plano, conexión a tierra, vías y plano de referencia. Estar «cerca» en XY no basta si la corriente debe dar un rodeo largo por vías y planos.",
+  "**Evidence before release.** Show the loop geometry and identify where rail disturbance will be measured during bring-up.": "**Evidencia antes de publicar.** Muestra la geometría del lazo e indica dónde se medirá la perturbación de la línea en la puesta en marcha."
+ }
+}

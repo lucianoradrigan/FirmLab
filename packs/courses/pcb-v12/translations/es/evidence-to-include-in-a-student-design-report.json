@@ -1,0 +1,30 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "evidence-to-include-in-a-student-design-report",
+ "reviewed": false,
+ "title": {
+  "en": "Evidence to include in a student design report",
+  "es": "Evidencia para incluir en el informe de diseño"
+ },
+ "texts": {
+  "A KiCad report is more useful when it proves engineering decisions rather than showing only finished screenshots.": "Un informe de KiCad sirve más cuando demuestra decisiones de ingeniería que cuando solo muestra capturas terminadas.",
+  "**Evidence**": "**Evidencia**",
+  "What it demonstrates": "Qué demuestra",
+  "**ERC report + exceptions**": "**Informe de ERC y excepciones**",
+  "Schematic connectivity was reviewed intentionally": "Que las conexiones del esquemático se revisaron a propósito",
+  "**Board Setup / rules summary**": "**Resumen de configuración y reglas**",
+  "Fabrication and electrical constraints were encoded before routing": "Que las restricciones de fabricación y eléctricas se escribieron antes de trazar",
+  "**Annotated placement view**": "**Vista de colocación con anotaciones**",
+  "Functional zoning and critical-loop intent": "Las zonas funcionales y la intención de los lazos críticos",
+  "**DRC report**": "**Informe de DRC**",
+  "Physical rules were checked on the released board state": "Que las reglas físicas se comprobaron en la placa entregada",
+  "**3D view**": "**Vista 3D**",
+  "Orientation and first-order mechanical plausibility": "La orientación y una primera comprobación mecánica",
+  "**Gerber/drill inspection**": "**Revisión de Gerber y taladros**",
+  "Manufacturing outputs were checked independently": "Que las salidas de fabricación se comprobaron por separado",
+  "**Release tag / commit ID**": "**Etiqueta de entrega o commit**",
+  "The manufactured data can be traced to source": "Que los datos fabricados se pueden rastrear hasta la fuente",
+  "**Bring-up notes**": "**Notas de puesta en marcha**",
+  "The physical board was verified with a repeatable test sequence": "Que la placa física se verificó con una secuencia repetible"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "fabrication-outputs",
+ "reviewed": false,
+ "title": {
+  "en": "Fabrication outputs",
+  "es": "Salidas de fabricación"
+ },
+ "texts": {
+  "The core plotted layers for typical Gerber fabrication include copper, Edge.Cuts, solder mask, silkscreen, and solder paste when a stencil is required, together with drill files.": "Las capas principales de una fabricación Gerber típica son cobre, Edge.Cuts, máscara de soldadura, serigrafía y pasta si hace falta un esténcil, junto con los archivos de taladros.",
+  "Diagram: FABRICATION Gerbers Drill files Stackup / fab notes, ASSEMBLY BOM Position / CPL Paste layers Assembly drawing, ENGINEERING Schematic PCB sources Revision tag Test plan": "Diagrama: FABRICACIÓN: Gerber, taladros, notas de apilado y fabricación. MONTAJE: BOM, posiciones o CPL, capas de pasta, plano de montaje. INGENIERÍA: esquemático, fuentes de la PCB, etiqueta de revisión, plan de pruebas"
+ }
+}

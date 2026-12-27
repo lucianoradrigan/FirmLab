@@ -1,0 +1,20 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "additional-thermal-release-checks",
+ "reviewed": false,
+ "title": {
+  "en": "Additional thermal release checks",
+  "es": "Comprobaciones térmicas adicionales de la entrega"
+ },
+ "texts": {
+  "The worst-case loss budget and local-ambient condition are documented per heat source.": "El presupuesto de pérdidas del peor caso y el ambiente local están documentados por fuente de calor.",
+  "Junction or component design limits are distinguished from absolute maximum ratings.": "Los límites de diseño de la unión o del componente se distinguen de los valores máximos absolutos.",
+  "The PCB copper and via paths respect the actual exposed-pad electrical net and EMI requirements.": "El cobre y las vías respetan la red eléctrica real del pad expuesto y los requisitos de EMI.",
+  "Via diameter, plating, fill/cap treatment and solder-paste process are agreed with fabrication/assembly.": "El diámetro, metalizado y relleno o tapado de las vías y la pasta se acordaron con fabricación y montaje.",
+  "The placement review covers heating of capacitors, sensors, references and inductors.": "La revisión de la colocación cubre el calentamiento de condensadores, sensores, referencias e inductores.",
+  "Infrared-camera emissivity assumptions and contact-sensor placement are documented.": "Están documentadas la emisividad supuesta de la cámara infrarroja y la posición de los sensores de contacto.",
+  "Thermal testing includes sufficient soak, representative enclosure/airflow, and worst electrical corners.": "El ensayo térmico incluye tiempo suficiente, carcasa y flujo de aire representativos y los peores extremos eléctricos.",
+  "The temperature log and any protection/recovery evidence are linked to the production revision.": "El registro de temperatura y la evidencia de protección y recuperación están unidos a la revisión de producción.",
+  "*Supplement based on the release checklist in *Thermal Design Rules for Power Electronics PCBs*, pp. 71–73.*": "*Complemento basado en la lista de entrega de *Thermal Design Rules for Power Electronics PCBs*, págs. 71–73.*"
+ }
+}

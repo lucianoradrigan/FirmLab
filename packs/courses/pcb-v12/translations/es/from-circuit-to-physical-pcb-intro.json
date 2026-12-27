@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "from-circuit-to-physical-pcb-intro",
+ "reviewed": false,
+ "title": {
+  "en": "From Circuit to Physical PCB",
+  "es": "Del circuito a la PCB física"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Explain why two PCBs implementing the same schematic can behave differently. Identify the physical quantities behind most layout decisions: resistance, inductance, capacitance, current-loop area, return paths, and temperature.": "Explicar por qué dos PCB con el mismo esquemático pueden comportarse distinto. Identificar las magnitudes físicas detrás de casi todas las decisiones de layout: resistencia, inductancia, capacitancia, área del lazo de corriente, caminos de retorno y temperatura."
+ }
+}

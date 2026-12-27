@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "bring-up-begins-before-fabrication",
+ "reviewed": false,
+ "title": {
+  "en": "Bring-up begins before fabrication",
+  "es": "La puesta en marcha empieza antes de fabricar"
+ },
+ "texts": {
+  "A board is easier to debug when test points, current-limited power entry, isolation links, status LEDs, programming headers, and measurement access were planned during schematic and placement.": "Una placa se depura mejor si los puntos de prueba, la entrada con límite de corriente, los enlaces de aislamiento, los LED de estado, los conectores de programación y los accesos de medición se planearon en el esquemático y la colocación."
+ }
+}

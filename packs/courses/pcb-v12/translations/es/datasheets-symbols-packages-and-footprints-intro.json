@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "datasheets-symbols-packages-and-footprints-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Datasheets, Symbols, Packages, and Footprints",
+  "es": "Hojas de datos, símbolos, encapsulados y huellas"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Distinguish schematic symbols from physical packages and PCB footprints. Read a component datasheet specifically for PCB design and verify pin numbering, pitch, body size, exposed pads, holes, orientation, and recommended land patterns.": "Distinguir los símbolos del esquemático de los encapsulados físicos y de las huellas de la PCB. Leer una hoja de datos pensando en la PCB y verificar la numeración de pines, el paso, el tamaño del cuerpo, los pads expuestos, los agujeros, la orientación y la huella recomendada."
+ }
+}

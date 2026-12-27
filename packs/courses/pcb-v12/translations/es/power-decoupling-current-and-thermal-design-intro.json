@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "power-decoupling-current-and-thermal-design-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Power, Decoupling, Current, and Thermal Design",
+  "es": "Alimentación, desacoplo, corriente y diseño térmico"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Size current paths as complete paths, place decoupling by loop inductance, identify high-$di/dt$ switching loops, reduce switching-node coupling, and plan thermal paths before fabrication.": "Dimensionar los caminos de corriente completos, colocar el desacoplo según la inductancia del lazo, identificar los lazos de conmutación con $di/dt$ alto, reducir el acoplamiento del nodo de conmutación y planear los caminos térmicos antes de fabricar."
+ }
+}

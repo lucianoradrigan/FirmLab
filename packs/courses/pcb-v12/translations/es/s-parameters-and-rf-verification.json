@@ -1,0 +1,32 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "s-parameters-and-rf-verification",
+ "reviewed": false,
+ "title": {
+  "en": "S-parameters and RF verification",
+  "es": "Parámetros S y verificación de RF"
+ },
+ "texts": {
+  "S-parameters describe how incident and reflected waves relate at network ports. They are the natural language for RF simulation and vector-network-analyzer (VNA) measurements, and they let the fabricated board be compared directly with the intended design.": "Los parámetros S describen cómo se relacionan las ondas incidentes y reflejadas en los puertos de una red. Son el lenguaje natural de la simulación de RF y de las mediciones con analizador vectorial (VNA), y permiten comparar directamente la placa fabricada con el diseño previsto.",
+  "Diagram: DUT / RF interconnect, incident a_1, reflected b_1, transmitted b_2, reverse wave": "Diagrama: DUT o conexión de RF, onda incidente a_1, reflejada b_1, transmitida b_2, onda inversa",
+  "**Term**": "**Término**",
+  "Interpretation": "Interpretación",
+  "Typical use": "Uso típico",
+  "reflection seen looking into port 1": "reflexión vista al mirar hacia el puerto 1",
+  "input match / return loss": "adaptación de entrada, pérdida de retorno",
+  "forward transmission from port 1 to port 2": "transmisión directa del puerto 1 al puerto 2",
+  "gain or insertion loss": "ganancia o pérdida de inserción",
+  "reflection seen looking into port 2": "reflexión vista al mirar hacia el puerto 2",
+  "output match": "adaptación de salida",
+  "reverse transmission": "transmisión inversa",
+  "isolation / reverse coupling": "aislamiento, acoplamiento inverso",
+  "Return loss": "Pérdida de retorno",
+  "A larger positive return-loss value means a smaller reflected wave. Keep the sign convention clear when plots display $S_{11}$ directly in dB.": "Un valor positivo mayor de pérdida de retorno significa una onda reflejada menor. Deja clara la convención de signo cuando los gráficos muestran $S_{11}$ directamente en dB.",
+  "Touchstone": "Touchstone",
+  "A `.s2p` Touchstone file stores frequency-dependent two-port S-parameters. It is a practical bridge between VNA measurement, circuit simulation, and channel/EM analysis.": "Un archivo Touchstone `.s2p` guarda parámetros S de dos puertos en función de la frecuencia. Es un puente práctico entre la medición con VNA, la simulación de circuito y el análisis de canal o EM.",
+  "Smith-chart intuition": "Intuición sobre la carta de Smith",
+  "The center of a Smith chart represents a matched condition. Impedance moves around the chart as frequency changes, giving a compact visual picture of magnitude and phase of reflection without requiring a manual Smith-chart design procedure in this introductory handbook.": "El centro de la carta de Smith representa la adaptación. La impedancia se mueve por la carta al cambiar la frecuencia y da una imagen compacta de la magnitud y la fase de la reflexión, sin que este handbook de introducción pida diseñar a mano con ella.",
+  "A practical simulation-to-measurement loop": "Un ciclo práctico entre simulación y medición",
+  "Diagram: Real stackup + launch geometry, Circuit / EM prediction, Predicted Touchstone, Fabricate + calibrated VNA, Measured Touchstone, Overlay / explain error": "Diagrama: apilado real y geometría de la transición, predicción de circuito o EM, Touchstone previsto, fabricar y medir con VNA calibrado, Touchstone medido, superponer y explicar el error"
+ }
+}

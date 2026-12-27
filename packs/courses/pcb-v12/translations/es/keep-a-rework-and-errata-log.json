@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "keep-a-rework-and-errata-log",
+ "reviewed": false,
+ "title": {
+  "en": "Keep a rework and errata log",
+  "es": "Lleva un registro de retrabajos y erratas"
+ },
+ "texts": {
+  "Every bodge wire, removed component, changed resistor value, cut trace, firmware workaround, and unexpected measurement should be recorded against the board revision. The purpose is not paperwork: it prevents a successful bench fix from disappearing when the next PCB revision is generated.": "Cada cable agregado, componente quitado, valor cambiado, pista cortada, arreglo en firmware y medición inesperada se anota contra la revisión de la placa. No es papeleo: evita que un arreglo exitoso en el banco desaparezca en la revisión siguiente.",
+  "Minimum debug record": "Registro mínimo de depuración",
+  "Record: board revision and serial/identifier; test condition; symptom; measurement point and instrument setup; change made; result; and whether the change must be incorporated into schematic, layout, BOM, firmware, or test procedure.": "Anota: revisión y número de serie de la placa; condición de ensayo; síntoma; punto de medición y montaje de instrumentos; cambio hecho; resultado; y si el cambio debe pasar al esquemático, layout, BOM, firmware o procedimiento de prueba."
+ }
+}

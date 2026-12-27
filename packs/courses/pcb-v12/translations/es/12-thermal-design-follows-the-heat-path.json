@@ -1,0 +1,15 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "12-thermal-design-follows-the-heat-path",
+ "reviewed": false,
+ "title": {
+  "en": "12. Thermal design follows the heat path",
+  "es": "12. El diseño térmico sigue el camino del calor"
+ },
+ "texts": {
+  "A component can remain inside electrical ratings while exceeding junction temperature because the PCB cannot remove heat fast enough. For a simple sanity check,": "Un componente puede estar dentro de sus valores eléctricos y superar la temperatura de unión porque la PCB no saca el calor a tiempo. Para una comprobación simple,",
+  "At 1.2 W, 45 $^\\circ$C/W, and 50 $^\\circ$C ambient, the illustrative estimate is about 104 $^\\circ$C.": "Con 1.2 W, 45 $^\\circ$C/W y 50 $^\\circ$C de ambiente, la estimación ilustrativa es de unos 104 $^\\circ$C.",
+  "**Review.** Check exposed pads, copper spreading area, thermal vias, airflow assumptions, and the location of temperature-sensitive analog circuitry relative to hot components.": "**Revisión.** Comprueba los pads expuestos, el cobre que reparte el calor, las vías térmicas, el flujo de aire supuesto y la distancia entre los componentes calientes y lo analógico sensible a la temperatura.",
+  "**Evidence before release.** Define worst-case load/ambient conditions and the temperature measurement locations for validation.": "**Evidencia antes de publicar.** Define la carga y el ambiente del peor caso y dónde se medirá la temperatura para validar."
+ }
+}

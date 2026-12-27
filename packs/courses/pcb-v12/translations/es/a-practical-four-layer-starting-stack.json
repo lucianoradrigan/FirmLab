@@ -1,0 +1,23 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "a-practical-four-layer-starting-stack",
+ "reviewed": false,
+ "title": {
+  "en": "A practical four-layer starting stack",
+  "es": "Un apilado práctico de cuatro capas para empezar"
+ },
+ "texts": {
+  "**Layer**": "**Capa**",
+  "Primary role": "Función principal",
+  "Design intent": "Intención de diseño",
+  "components + signals": "componentes y señales",
+  "short component connections and critical routing": "conexiones cortas y trazado crítico",
+  "continuous ground": "tierra continua",
+  "closest reference for most L1 traces": "referencia más cercana para casi todas las pistas de L1",
+  "power + secondary routing": "alimentación y trazado secundario",
+  "rail distribution; preserve return awareness": "distribuir líneas sin perder de vista el retorno",
+  "signals": "señales",
+  "low-priority signals, interfaces, secondary routing": "señales de baja prioridad, interfaces, trazado secundario",
+  "The actual thicknesses must be confirmed with the manufacturer, especially for controlled impedance.": "Los espesores reales se confirman con el fabricante, sobre todo para la impedancia controlada."
+ }
+}

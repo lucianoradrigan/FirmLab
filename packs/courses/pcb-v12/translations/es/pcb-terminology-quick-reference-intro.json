@@ -1,0 +1,38 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "pcb-terminology-quick-reference-intro",
+ "reviewed": false,
+ "title": {
+  "en": "PCB Terminology - Quick Reference",
+  "es": "Términos de PCB: consulta rápida"
+ },
+ "texts": {
+  "**Annular ring:** copper surrounding a drilled plated hole.": "**Annular ring (anillo anular):** cobre que rodea un agujero metalizado.",
+  "**BOM:** bill of materials.": "**BOM:** lista de materiales.",
+  "**Castellation:** plated half-hole at a board edge.": "**Castellation (almena):** medio agujero metalizado en el borde de la placa.",
+  "**Clearance:** shortest distance through air between conductors.": "**Clearance (separación):** distancia más corta por el aire entre conductores.",
+  "**Core:** cured dielectric laminate with copper as part of a multilayer construction.": "**Core (núcleo):** laminado dieléctrico curado, con cobre, que forma parte de una multicapa.",
+  "**Courtyard:** footprint region reserved for component body/assembly spacing.": "**Courtyard:** zona de la huella reservada para el cuerpo del componente y el espacio de montaje.",
+  "**CPL / position file:** component X/Y/rotation data for automated placement.": "**CPL / archivo de posiciones:** datos X, Y y giro de los componentes para la colocación automática.",
+  "**Creepage:** shortest path along an insulating surface.": "**Creepage (fuga superficial):** camino más corto por una superficie aislante.",
+  "**DRC:** design rules check for PCB constraints and connectivity.": "**DRC:** comprobación de las reglas de diseño y las conexiones de la PCB.",
+  "**ERC:** electrical rules check for schematic consistency.": "**ERC:** comprobación de las reglas eléctricas del esquemático.",
+  "**Footprint:** physical PCB representation of a component.": "**Footprint (huella):** representación física de un componente en la PCB.",
+  "**Gerber:** common layer artwork format used for fabrication.": "**Gerber:** formato común de las capas que se usan para fabricar.",
+  "**Keepout:** region where selected objects/layers are prohibited.": "**Keepout (área libre o prohibida):** zona donde no se permiten ciertos objetos o capas.",
+  "**Land pattern:** recommended pad arrangement for a package.": "**Land pattern (huella recomendada):** disposición de pads recomendada para un encapsulado.",
+  "**Net:** electrically connected set of pins/pads.": "**Net (red o nodo):** conjunto de pines o pads unidos eléctricamente.",
+  "**Net class:** named set of routing/clearance rules applied to nets.": "**Net class (clase de red):** conjunto con nombre de reglas de trazado y separación que se aplica a unas redes.",
+  "**NPTH:** non-plated through hole.": "**NPTH:** agujero pasante sin metalizar.",
+  "**Pad:** copper feature that accepts a component lead or terminal.": "**Pad:** cobre que recibe el terminal de un componente.",
+  "**Paste layer:** stencil opening definition for solder paste.": "**Paste layer (capa de pasta):** define las aberturas del esténcil para la pasta de soldar.",
+  "**PTH:** plated through hole.": "**PTH:** agujero pasante metalizado.",
+  "**Prepreg:** partially cured dielectric used to bond multilayer boards.": "**Prepreg:** dieléctrico parcialmente curado que une las placas multicapa.",
+  "**Reference plane:** conductive plane that carries signal return current and sets field geometry.": "**Reference plane (plano de referencia):** plano conductor que lleva el retorno de las señales y fija la geometría del campo.",
+  "**Silkscreen:** printed legend/reference markings.": "**Silkscreen (serigrafía):** rótulos y marcas de referencia impresos.",
+  "**Solder mask:** insulating coating exposing selected copper areas.": "**Solder mask (máscara de soldadura):** recubrimiento aislante que deja a la vista zonas elegidas de cobre.",
+  "**Stackup:** ordered copper/dielectric layer construction.": "**Stackup (apilado):** orden de las capas de cobre y dieléctrico.",
+  "**Stitching via:** via used to connect reference copper regions, often for return continuity/shielding.": "**Stitching via (vía de costura):** vía que une zonas de cobre de referencia, a menudo para dar continuidad al retorno o blindar.",
+  "**Via:** plated interconnect between copper layers.": "**Via (vía):** conexión metalizada entre capas de cobre."
+ }
+}

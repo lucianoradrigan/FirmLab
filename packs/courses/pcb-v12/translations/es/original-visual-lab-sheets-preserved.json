@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "original-visual-lab-sheets-preserved",
+ "reviewed": false,
+ "title": {
+  "en": "Original visual lab sheets (preserved)",
+  "es": "Láminas originales del laboratorio visual (conservadas)"
+ },
+ "texts": {
+  "The following eight fixed-layout pages are preserved from the previous project version for reference. Their screenshots have not been claimed to be editable; the native instructions above supply searchable text and explicit reproducibility requirements. Students must create their own `.kicad_pro`, `.kicad_sch` and `.kicad_pcb` submissions.": "Las ocho páginas siguientes, de diseño fijo, se conservan de la versión anterior del proyecto como referencia. Sus capturas no son editables; las instrucciones nativas anteriores dan texto que se puede buscar y requisitos explícitos de reproducibilidad. Cada estudiante debe crear y entregar su propio `.kicad_pro`, `.kicad_sch` y `.kicad_pcb`.",
+  "[Open the lab sheets (PDF)]{1}": "[Abrir las láminas del laboratorio (PDF)]{1}"
+ }
+}

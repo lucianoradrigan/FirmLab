@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "11-protection-placed-on-the-transient-current-path",
+ "reviewed": false,
+ "title": {
+  "en": "11. Protection placed on the transient-current path",
+  "es": "11. Protección en el camino de la corriente transitoria"
+ },
+ "texts": {
+  "A TVS can be present in the schematic and ineffective in layout if the transient must travel past the protected IC or through a long inductive return before reaching the clamp.": "Un TVS puede estar en el esquemático y no servir en el layout si el transitorio pasa antes por el CI protegido o por un retorno largo e inductivo hasta llegar a él.",
+  "**Review.** Follow the current from the external connector to the protection element and to its intended return/chassis reference. Keep that path short and direct while respecting the product’s grounding/safety architecture.": "**Revisión.** Sigue la corriente desde el conector externo hasta la protección y su retorno o referencia de chasis prevista. Deja ese camino corto y directo, respetando la arquitectura de tierra y seguridad del producto.",
+  "**Evidence before release.** Annotate the transient path at every externally exposed connector and identify the system-level test that will validate it.": "**Evidencia antes de publicar.** Anota el camino del transitorio en cada conector expuesto e identifica el ensayo de sistema que lo validará."
+ }
+}

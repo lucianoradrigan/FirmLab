@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "the-return-path-is-part-of-the-transmission-line",
+ "reviewed": false,
+ "title": {
+  "en": "The return path is part of the transmission line",
+  "es": "El camino de retorno es parte de la línea de transmisión"
+ },
+ "texts": {
+  "The signal conductor and its reference conductor form one electromagnetic structure. Interrupting the reference path changes field geometry, loop inductance, and often impedance even when the signal trace itself is unchanged.": "El conductor de señal y su referencia forman una sola estructura electromagnética. Cortar la referencia cambia la geometría del campo, la inductancia del lazo y a menudo la impedancia, aunque la pista de señal siga igual.",
+  "Electrical length, propagation delay, and the reference path determine when interconnect geometry must be treated as part of the circuit.": "La longitud eléctrica, el retardo y la referencia determinan cuándo la geometría de la conexión se trata como parte del circuito."
+ }
+}

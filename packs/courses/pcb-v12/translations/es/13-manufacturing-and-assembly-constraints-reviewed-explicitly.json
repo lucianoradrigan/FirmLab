@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "13-manufacturing-and-assembly-constraints-reviewed-explicitly",
+ "reviewed": false,
+ "title": {
+  "en": "13. Manufacturing and assembly constraints reviewed explicitly",
+  "es": "13. Fabricación y montaje, revisados de forma explícita"
+ },
+ "texts": {
+  "DRC encodes only the rules that were configured. It does not automatically prove solderability, pick-and-place access, inspection access, paste performance, panelization compatibility, or component availability.": "El DRC solo contiene las reglas que se configuraron. No prueba por sí mismo que se pueda soldar, colocar con máquina e inspeccionar, que la pasta funcione, que el panel sirva ni que los componentes se consigan.",
+  "**Review.** Verify footprints against exact package drawings, inspect solder-mask and paste layers, check copper-to-edge/hole constraints, confirm the real stackup, and review the intended assembly process.": "**Revisión.** Verifica las huellas con los planos exactos de cada encapsulado, mira las capas de máscara y pasta, comprueba las distancias del cobre a bordes y agujeros, confirma el apilado real y revisa el proceso de montaje previsto.",
+  "**Evidence before release.** Complete separate DFM and DFA checks and inspect the exported fabrication/assembly data, not only the PCB editor view.": "**Evidencia antes de publicar.** Haz por separado las revisiones DFM y DFA y mira los datos exportados de fabricación y montaje, no solo el editor de PCB."
+ }
+}

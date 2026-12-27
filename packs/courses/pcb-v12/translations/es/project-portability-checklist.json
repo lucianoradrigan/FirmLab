@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "project-portability-checklist",
+ "reviewed": false,
+ "title": {
+  "en": "Project portability checklist",
+  "es": "Lista para que el proyecto se pueda llevar a otro equipo"
+ },
+ "texts": {
+  "Keep `.kicad_pro`, `.kicad_sch`, and `.kicad_pcb` together.": "Deja juntos `.kicad_pro`, `.kicad_sch` y `.kicad_pcb`.",
+  "Keep custom project symbol and footprint libraries inside the repository when practical.": "Guarda las bibliotecas propias de símbolos y huellas dentro del repositorio cuando sea práctico.",
+  "Prefer project-relative paths through `${KIPRJMOD}` for project-owned libraries and assets.": "Prefiere rutas relativas al proyecto con `${KIPRJMOD}` para las bibliotecas y archivos propios.",
+  "Commit rule files, drawing sheets, scripts, and release notes that are required to reproduce the design.": "Guarda en el control de versiones las reglas, las plantillas de hoja, los scripts y las notas de entrega que hacen falta para reproducir el diseño.",
+  "Do not rely on the automatic backup directory as the only revision history.": "No uses la carpeta de copias automáticas como único historial.",
+  "Tag the source state used to create each manufacturing release.": "Etiqueta el estado de la fuente con el que se creó cada entrega de fabricación."
+ }
+}

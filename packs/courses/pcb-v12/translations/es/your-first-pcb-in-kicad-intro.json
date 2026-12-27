@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "your-first-pcb-in-kicad-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Your First PCB in KiCad",
+  "es": "Tu primera PCB en KiCad"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Complete a small board through the full KiCad project flow: create a project, draw the schematic, assign footprints, run ERC, transfer to PCB, configure basic board rules, place, route, add a ground zone, run DRC, inspect in 3D, and generate fabrication files.": "Completar una placa pequeña con todo el flujo de un proyecto de KiCad: crear el proyecto, dibujar el esquemático, asignar huellas, ejecutar el ERC, pasar a la PCB, configurar las reglas básicas, colocar, trazar, agregar una zona de tierra, ejecutar el DRC, revisar en 3D y generar los archivos de fabricación."
+ }
+}

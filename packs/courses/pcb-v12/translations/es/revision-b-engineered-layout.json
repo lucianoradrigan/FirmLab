@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "revision-b-engineered-layout",
+ "reviewed": false,
+ "title": {
+  "en": "Revision B: engineered layout",
+  "es": "Revisión B: un layout con ingeniería"
+ },
+ "texts": {
+  "Input capacitor closes the hot loop locally; switch-node copper is limited; feedback samples at the intended sense point and avoids the noisy region; output current copper has no narrow bottleneck; probe points are present at input, output, and switch node.": "El condensador de entrada cierra el lazo caliente en el mismo lugar; el cobre del nodo de conmutación es limitado; la realimentación toma la muestra en el punto previsto y evita la zona ruidosa; el cobre de salida no tiene cuellos; hay puntos de medición en la entrada, la salida y el nodo de conmutación."
+ }
+}

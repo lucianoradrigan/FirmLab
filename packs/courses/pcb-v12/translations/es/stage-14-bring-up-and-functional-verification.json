@@ -1,0 +1,40 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "stage-14-bring-up-and-functional-verification",
+ "reviewed": false,
+ "title": {
+  "en": "Stage 14: Bring-up and functional verification",
+  "es": "Etapa 14: puesta en marcha y verificación funcional"
+ },
+ "texts": {
+  "The order of a first power-up. Each stage uses only what the previous one proved. If one fails, stop there: a later test would only hide the cause.": "El orden de un primer encendido. Cada etapa usa solo lo que probó la anterior. Si una falla, detente ahí: una prueba posterior solo escondería la causa.",
+  "**Unpowered inspection.** Compare assembled polarity and orientation against the assembly drawing. Inspect for solder bridges, missing parts and blocked sensor vents. Check rail resistance and continuity to ground, and confirm no unexpected VBUS-to-3.3-V short. Do not infer a fault solely from charging capacitors or a low initial resistance reading.": "**Inspección sin alimentar.** Compara la polaridad y la orientación montadas con el plano. Busca puentes de soldadura, piezas que faltan y aberturas de sensor tapadas. Mide la resistencia de las líneas y la continuidad a tierra, y confirma que no hay un corto inesperado de VBUS a 3.3 V. No deduzcas una falla solo porque los condensadores se están cargando o la primera lectura es baja.",
+  "**First power.** Use a current-limited 5-V source in a controlled fixture; begin at a low current limit and increase only after ruling out faults and accounting for normal startup. Verify 3.3 V at the converter and at the module. Monitor EN, current and temperature; stop if voltage collapses or current/temperature is unexplained. Do not simultaneously connect a PC USB VBUS and a separate supply unless the design explicitly supports it.": "**Primer encendido.** Usa una fuente de 5 V con límite de corriente en un montaje controlado; empieza con un límite bajo y súbelo solo después de descartar fallas y contar con el arranque normal. Verifica 3.3 V en el convertidor y en el módulo. Vigila EN, la corriente y la temperatura; detente si la tensión se hunde o si la corriente o la temperatura no tienen explicación. No conectes a la vez el VBUS de un computador y otra fuente, salvo que el diseño lo admita de forma explícita.",
+  "**Programming.** Confirm EN and GPIO0 logic states; enter the ROM bootloader with buttons. Test enumeration, serial console and flash a minimal ESP-IDF firmware. Check UART fallback using 3.3-V logic and common ground. Repeat normal boot with both USB orientations.": "**Programación.** Confirma los niveles de EN y GPIO0; entra en el cargador de ROM con los botones. Prueba la enumeración y la consola serie, y graba un firmware ESP-IDF mínimo. Comprueba la vía alternativa por UART con lógica de 3.3 V y tierra común. Repite el arranque normal con las dos orientaciones del USB.",
+  "**Sensors.** Read BMI270 identifier and initialization status, then samples and interrupts. Read BME688 at 0x76, verify measurement configuration and compare ambient readings with an independent reference. Capture SPI timing and I2C rise time. For vibration work, document mechanical orientation and reference excitation; for gas/environment measurements, document airflow, warm-up and self-heating conditions.": "**Sensores.** Lee el identificador y el estado de inicialización del BMI270, y después muestras e interrupciones. Lee el BME688 en 0x76, verifica la configuración de medición y compara las lecturas de ambiente con una referencia independiente. Captura los tiempos de SPI y la subida de I2C. Para vibración, documenta la orientación mecánica y la excitación de referencia; para gas o ambiente, documenta el flujo de aire, el calentamiento previo y el calor propio.",
+  "**Radio and thermal.** Enable periodic Wi-Fi transmissions while sampling. Observe module rail droop with a short probe ground, monitor packet errors and sensor bias, compare temperature with radio off/on, and inspect antenna orientation with the actual enclosure. Do not claim RF compliance from RSSI alone.": "**Radio y temperatura.** Activa transmisiones Wi-Fi periódicas mientras tomas muestras. Observa la caída de la línea en el módulo con tierra de sonda corta, vigila los errores de paquetes y el desvío de los sensores, compara la temperatura con la radio apagada y encendida, y mira la orientación de la antena con la carcasa real. No afirmes cumplimiento de RF solo por el RSSI.",
+  "Test": "Prueba",
+  "Acceptance intent": "Criterio de aceptación previsto",
+  "Evidence": "Evidencia",
+  "3.3-V supply": "Alimentación de 3.3 V",
+  "Within module/sensor operating range under boot and radio load; engineering target 3.3 V $\\pm$5%.": "Dentro del intervalo de trabajo del módulo y los sensores durante el arranque y con la radio; meta de ingeniería 3.3 V $\\pm$5%.",
+  "DC + scope trace": "Continua y captura de osciloscopio",
+  "USB": "USB",
+  "Boot and enumerate with both plug orientations; no unintended backfeed.": "Arranca y se enumera con las dos orientaciones del cable; sin corriente inversa.",
+  "Host log": "Registro del computador",
+  "BMI270": "BMI270",
+  "ID, init, valid samples and interrupt; orientation documented.": "ID, inicialización, muestras válidas e interrupción; orientación documentada.",
+  "CSV + SPI trace": "CSV y captura de SPI",
+  "BME688": "BME688",
+  "Correct address, valid samples, documented comparison reference.": "Dirección correcta, muestras válidas, referencia de comparación documentada.",
+  "CSV + I2C trace": "CSV y captura de I2C",
+  "I2C rise time": "Tiempo de subida de I2C",
+  "At actual selected bus speed, meets applicable timing limit.": "A la velocidad real elegida, cumple el límite de tiempo aplicable.",
+  "Scope capture": "Captura de osciloscopio",
+  "Thermal/RF": "Temperatura y RF",
+  "No unreviewed excessive temperature or reset; compare representative load conditions.": "Sin temperatura excesiva ni resets sin revisar; comparar condiciones de carga representativas.",
+  "Temperature, RSSI, current logs": "Registros de temperatura, RSSI y corriente",
+  "Lab task": "Tarea de laboratorio",
+  "Submit the native project and a one-page design-review summary, including one measured result for each major subsystem if hardware is assembled. If fabrication has not occurred, mark the measurement fields as pending; distinguish design intent from physical results. Include a failed test and its diagnostic reasoning if encountered. Do not fill a measured-results column with predicted values.": "Entrega el proyecto nativo y un resumen de una página de la revisión, con un resultado medido por subsistema principal si se montó el hardware. Si no se fabricó, marca los campos de medición como pendientes; distingue la intención de diseño de los resultados físicos. Incluye una prueba fallida y su razonamiento, si la hubo. No llenes una columna de resultados medidos con valores previstos."
+ }
+}

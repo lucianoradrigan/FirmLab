@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "copper-pours-are-not-magic",
+ "reviewed": false,
+ "title": {
+  "en": "Copper pours are not magic",
+  "es": "Los rellenos de cobre no son mágicos"
+ },
+ "texts": {
+  "Review isolated islands, thin necks, accidental capacitive coupling beneath high-impedance nodes, and copper under antennas. A pour connected through one distant narrow path may be “connected” in DRC and still be a poor high-frequency reference.": "Busca islas aisladas, cuellos finos, acoplamiento capacitivo accidental debajo de nodos de alta impedancia y cobre debajo de antenas. Un relleno unido por un solo camino lejano y angosto puede estar «conectado» para el DRC y ser una mala referencia de alta frecuencia.",
+  "Lab task": "Tarea de laboratorio",
+  "Take Project 1 and temporarily create a slot in the ground zone beneath the I$^2$C traces. Sketch the new return path. Then undo the slot and add a signal-layer via; identify where a nearby ground stitching via would help the return transition.": "Toma el Proyecto 1 y crea por un momento una ranura en la zona de tierra debajo de las pistas I$^2$C. Dibuja el nuevo camino de retorno. Luego quita la ranura y agrega una vía de señal; identifica dónde ayudaría una vía de costura de tierra cercana.",
+  "Trace width is an electrical decision": "El ancho de pista es una decisión eléctrica",
+  "Choose copper width from the complete requirement: load and transient current, copper thickness, allowable temperature rise, voltage-drop budget, fabricator minimum geometry, and impedance target when signal integrity requires it. Useful first-order checks are $R=\\rho L/(wt)$ and $P=I^2R$. Then validate against an appropriate current-carrying method and the actual stackup.": "Elige el ancho con el requisito completo: corriente de carga y transitoria, espesor de cobre, aumento de temperatura admisible, presupuesto de caída de tensión, geometría mínima del fabricante e impedancia objetivo si la integridad de señal la pide. Dos comprobaciones útiles de primer orden son $R=\\rho L/(wt)$ y $P=I^2R$. Después valida con un método de capacidad de corriente adecuado y con el apilado real."
+ }
+}

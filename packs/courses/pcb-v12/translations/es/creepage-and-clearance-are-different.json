@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "creepage-and-clearance-are-different",
+ "reviewed": false,
+ "title": {
+  "en": "Creepage and clearance are different",
+  "es": "La fuga superficial y la separación en el aire son distintas"
+ },
+ "texts": {
+  "Visual distinction between creepage (along an insulating surface) and clearance (through air). Required values depend on the applicable standard, voltage, material, pollution degree, altitude, and product context.": "Diferencia visual entre fuga superficial (creepage, sobre una superficie aislante) y separación en el aire (clearance). Los valores exigidos dependen de la norma, la tensión, el material, el grado de contaminación, la altitud y el producto.",
+  "High-voltage designs must meet the applicable safety and insulation requirements independently for both quantities; contamination, material properties, altitude, voltage, and environment can change the required spacing.": "Los diseños de alta tensión deben cumplir los requisitos de seguridad y aislamiento de las dos magnitudes por separado; la contaminación, el material, la altitud, la tensión y el ambiente pueden cambiar la separación exigida."
+ }
+}

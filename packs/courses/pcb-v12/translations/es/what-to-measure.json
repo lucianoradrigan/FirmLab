@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "what-to-measure",
+ "reviewed": false,
+ "title": {
+  "en": "What to measure",
+  "es": "Qué medir"
+ },
+ "texts": {
+  "Input ripple, output ripple, switch-node ringing, load-step response, component temperature, efficiency, and current-limited startup behavior. A successful power board is demonstrated by measurements, not by a DRC screenshot.": "Rizado de entrada y de salida, oscilación del nodo de conmutación, respuesta a un escalón de carga, temperatura de los componentes, eficiencia y arranque con límite de corriente. Una buena placa de potencia se demuestra con mediciones, no con una captura del DRC.",
+  "Advanced topic · awareness": "Tema avanzado · para conocer",
+  "Ringing can arise from parasitic inductance and capacitance forming an unintended resonant network. The ideal relation $f_r=1/(2\\pi\\sqrt{LC})$ is useful for intuition, but real damping and distributed effects require measurement or more detailed models.": "La oscilación puede venir de una inductancia y una capacitancia parásitas que forman una red resonante no deseada. La relación ideal $f_r=1/(2\\pi\\sqrt{LC})$ sirve para la intuición, pero el amortiguamiento real y los efectos distribuidos piden medir o usar modelos más detallados."
+ }
+}

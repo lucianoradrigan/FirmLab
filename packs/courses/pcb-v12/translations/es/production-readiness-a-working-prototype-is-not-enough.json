@@ -1,0 +1,29 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "production-readiness-a-working-prototype-is-not-enough",
+ "reviewed": false,
+ "title": {
+  "en": "Production readiness: a working prototype is not enough",
+  "es": "Listo para producir: un prototipo que funciona no basta"
+ },
+ "texts": {
+  "A board that works once on an engineer’s bench is evidence that the concept can work; it is not yet evidence that the design will remain reliable across real production variation. Before release, ask which variations the design must tolerate and how those margins will be verified.": "Una placa que funciona una vez en el banco de quien la diseñó prueba que el concepto puede funcionar; todavía no prueba que el diseño seguirá siendo fiable con la variación real de producción. Antes de publicar, pregunta qué variaciones debe tolerar el diseño y cómo se verificarán esos márgenes.",
+  "**Variation source**": "**Fuente de variación**",
+  "What can change": "Qué puede cambiar",
+  "Design response": "Respuesta del diseño",
+  "**Components**": "**Componentes**",
+  "tolerance, DC-bias effects, temperature, aging, substitutions": "tolerancia, efecto de la tensión continua, temperatura, envejecimiento, sustituciones",
+  "design margin; approved alternates; worst-case checks": "margen de diseño; alternativas aprobadas; comprobación del peor caso",
+  "**Fabrication**": "**Fabricación**",
+  "trace width, copper thickness, dielectric thickness, via plating, layer registration": "ancho de pista, espesor de cobre y dieléctrico, metalizado de vías, registro entre capas",
+  "use the confirmed process window; include tolerance in impedance/current decisions": "usar el proceso confirmado; incluir la tolerancia en las decisiones de impedancia y corriente",
+  "**Assembly**": "**Montaje**",
+  "placement accuracy, solder volume, reflow profile, orientation handling": "precisión de colocación, volumen de soldadura, perfil de refusión, manejo de la orientación",
+  "review courtyard/paste/orientation data; validate using the intended assembly process": "revisar courtyard, pasta y orientación; validar con el proceso de montaje previsto",
+  "**Environment**": "**Entorno**",
+  "temperature, humidity, vibration, cable conditions": "temperatura, humedad, vibración, condiciones del cable",
+  "define representative tests and acceptance limits before release": "definir ensayos representativos y límites de aceptación antes de publicar",
+  "Engineering rule": "Regla de ingeniería",
+  "Production readiness requires **margin, repeatability, traceability, and verification across variation**. A clean DRC and one successful prototype are necessary evidence, not the complete release argument.": "Estar listo para producir exige **margen, repetibilidad, trazabilidad y verificación frente a la variación**. Un DRC limpio y un prototipo exitoso son evidencia necesaria, no el argumento completo."
+ }
+}

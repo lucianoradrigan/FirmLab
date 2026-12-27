@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "three-learning-levels",
+ "reviewed": false,
+ "title": {
+  "en": "Three learning levels",
+  "es": "Tres niveles de aprendizaje"
+ },
+ "texts": {
+  "**CORE**": "**BÁSICO**",
+  "**INTERMEDIATE**": "**INTERMEDIO**",
+  "**ADVANCED**": "**AVANZADO**",
+  "Must be mastered": "Hay que dominarlo",
+  "Understand and apply": "Entender y aplicar",
+  "Know when it matters": "Saber cuándo importa"
+ }
+}

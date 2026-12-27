@@ -1,0 +1,33 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "stage-9-transfer-and-configure-the-pcb-stackup",
+ "reviewed": false,
+ "title": {
+  "en": "Stage 9: Transfer and configure the PCB stackup",
+  "es": "Etapa 9: transferir y configurar el apilado de la PCB"
+ },
+ "texts": {
+  "In the PCB Editor, use Tools $\\rightarrow$ Update PCB from Schematic (F8); review the change list before applying it. Place the imported footprints temporarily outside the outline. The thin ratsnest lines are electrical connections, not copper tracks. Draw a closed board outline on Edge.Cuts; start with 65 by 45 mm and adapt to actual module, USB shell, enclosure and mounting-hole dimensions. Use dimension tools and lock the mechanical features once verified.": "En el Editor de placas (*PCB Editor*), usa **Herramientas → Actualizar placa desde esquema** (*Tools → Update PCB from Schematic*, F8); revisa la lista de cambios antes de aplicarla. Deja las huellas importadas un momento fuera del contorno. Las líneas finas son conexiones eléctricas pendientes, no pistas de cobre. Dibuja un contorno cerrado en Edge.Cuts; empieza con 65 por 45 mm y adáptalo al módulo, el conector USB, la carcasa y los agujeros reales. Usa las herramientas de cotas y bloquea lo mecánico cuando esté verificado.",
+  "Conceptual four-layer stack. Dielectric thicknesses are not to scale; obtain the exact stack from the PCB manufacturer.": "Apilado conceptual de cuatro capas. Los espesores de dieléctrico no están a escala; pide el apilado exacto al fabricante de la PCB.",
+  "KiCad": "KiCad",
+  "Open File $\\rightarrow$ Board Setup. Configure four copper layers under Board Stackup; fill in actual core/prepreg and copper thickness under Physical Stackup. Under Design Rules, define global minimum constraints from the manufacturer’s capability table. Add net classes, then assign actual nets using patterns or explicit entries. Use the differential pair calculator or manufacturer impedance service for the USB geometry. Do not accept default values solely because KiCad permits them.": "Abre **Archivo → Configuración de placa** (*File → Board Setup*). Configura cuatro capas de cobre en Apilado de la placa (*Board Stackup*); en Apilado físico (*Physical Stackup*) pon los espesores reales de núcleo, prepreg y cobre. En Reglas de diseño (*Design Rules*), define los mínimos globales según la tabla de capacidades del fabricante. Agrega las clases y asigna las redes reales con patrones o una a una. Usa la calculadora de pares diferenciales o el servicio de impedancia del fabricante para la geometría USB. No aceptes los valores de fábrica solo porque KiCad los permita.",
+  "Class": "Clase",
+  "Starting width / gap": "Ancho y separación iniciales",
+  "Design basis": "Base del diseño",
+  "DEFAULT": "DEFAULT",
+  "0.25 / 0.20 mm": "0.25 / 0.20 mm",
+  "General local signals; verify spacing capability.": "Señales locales generales; verificar la separación que admite el proceso.",
+  "POWER": "POWER",
+  "0.60 / 0.25 mm": "0.60 / 0.25 mm",
+  "Initial rail routing, then check current, length and temperature.": "Trazado inicial de alimentación; después comprobar corriente, longitud y temperatura.",
+  "SPI": "SPI",
+  "Short, same-reference routing; minimize clock stubs.": "Trazado corto con la misma referencia; ramales de reloj mínimos.",
+  "USB": "USB",
+  "Fabricator calculated": "Calculado por el fabricante",
+  "90-$\\Omega$ differential, stackup-specific width and gap.": "Diferencial de 90 $\\Omega$, con ancho y separación propios del apilado.",
+  "Via": "Vía",
+  "0.60 pad / 0.30 drill mm": "0.60 pad / 0.30 taladro mm",
+  "Illustrative through via; verify annular ring and drill tolerance.": "Vía pasante ilustrativa; verificar el anillo anular y la tolerancia del taladro.",
+  "*Numerical entries are educational starting constraints, not certified manufacturing limits. Match the final supplier’s finished copper, solder mask, spacing, drill and impedance requirements.*": "*Los números son restricciones didácticas para empezar, no límites de fabricación certificados. Ajústalos al cobre terminado, la máscara, las separaciones, los taladros y la impedancia del proveedor final.*"
+ }
+}

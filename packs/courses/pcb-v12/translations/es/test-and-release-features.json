@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "test-and-release-features",
+ "reviewed": false,
+ "title": {
+  "en": "Test and release features",
+  "es": "Elementos de prueba y de entrega"
+ },
+ "texts": {
+  "Include rail test points, reset/programming access, communication test points, current-measurement options where appropriate, and clear revision/board identifiers. A four-layer board that is hard to probe will be hard to debug.": "Incluye puntos de prueba en las líneas, acceso a reset y programación, puntos de prueba de comunicación, opciones para medir corriente donde convenga e identificadores claros de revisión y placa. Una placa de cuatro capas difícil de medir será difícil de depurar."
+ }
+}

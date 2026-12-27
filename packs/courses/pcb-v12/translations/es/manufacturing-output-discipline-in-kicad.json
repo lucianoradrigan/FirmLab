@@ -1,0 +1,15 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "manufacturing-output-discipline-in-kicad",
+ "reviewed": false,
+ "title": {
+  "en": "Manufacturing-output discipline in KiCad",
+  "es": "Disciplina con las salidas de fabricación en KiCad"
+ },
+ "texts": {
+  "The PCB Editor can generate Gerbers, drill data, component-placement files, PDF/SVG drawings, STEP models, and structured manufacturing formats. KiCad 10 can also make variant-aware outputs for designs that have different fitted component configurations.": "El Editor de placas puede generar Gerber, taladros, posiciones, dibujos PDF/SVG, modelos STEP y formatos de fabricación estructurados. KiCad 10 también puede crear salidas por variante cuando un diseño tiene distintas configuraciones montadas.",
+  "For a student release, the minimum manufacturing package normally includes the plotted copper/mask/silkscreen layers, board outline, drill data, and whatever BOM/position information the assembler requests. The release is not complete until those exported files have been opened and inspected independently.": "En una entrega de estudiantes, el paquete mínimo suele incluir las capas de cobre, máscara y serigrafía, el contorno, los taladros y la BOM y las posiciones que pida el ensamblador. La entrega no está completa hasta abrir y revisar esos archivos por separado.",
+  "Check your design": "Revisa tu diseño",
+  "Before sending a board out, confirm: correct board revision; correct plotted layers; closed board outline; drill files present; polarity/orientation visible where needed; DNP/variant intent correct; BOM and position data correspond to the same source revision; and the package has been inspected outside the PCB editor.": "Antes de enviar una placa, confirma: la revisión correcta; las capas correctas; el contorno cerrado; que estén los taladros; la polaridad y orientación visibles donde haga falta; los DNP y variantes correctos; que la BOM y las posiciones sean de la misma revisión de la fuente; y que el paquete se revisó fuera del editor de PCB."
+ }
+}

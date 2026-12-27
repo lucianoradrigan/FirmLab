@@ -1,0 +1,29 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "interactive-router-quick-reference",
+ "reviewed": false,
+ "title": {
+  "en": "Interactive-router quick reference",
+  "es": "Consulta rápida del enrutador interactivo"
+ },
+ "texts": {
+  "**Mode/tool**": "**Modo o herramienta**",
+  "What it does": "Qué hace",
+  "When it is useful": "Cuándo sirve",
+  "**Shove**": "**Empujar (Shove)**",
+  "Routes while moving movable copper out of the way and respecting rules": "Traza apartando el cobre móvil y respetando las reglas",
+  "Efficient ordinary routing after placement is stable": "Trazado común y rápido cuando la colocación está estable",
+  "**Walk Around**": "**Rodear (Walk Around)**",
+  "Finds a legal path without moving existing obstacles": "Busca un camino legal sin mover los obstáculos",
+  "When existing routing should remain fixed": "Cuando lo ya trazado debe quedar fijo",
+  "**Highlight Collisions**": "**Resaltar colisiones (Highlight Collisions)**",
+  "Manual routing with conflicts highlighted": "Trazado manual con los conflictos resaltados",
+  "Special geometry, free-angle work, or deliberate manual control": "Geometría especial, ángulos libres o control manual a propósito",
+  "**Differential pair**": "**Par diferencial**",
+  "Routes the two members as a pair": "Traza los dos miembros como un par",
+  "Interfaces with a defined differential geometry": "Interfaces con una geometría diferencial definida",
+  "**Length/skew tuner**": "**Ajuste de longitud o desfase**",
+  "Adds controlled tuning patterns": "Agrega patrones de ajuste controlados",
+  "Only when a real timing/skew target requires it": "Solo cuando lo pide una meta real de tiempo o desfase"
+ }
+}

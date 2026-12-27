@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "the-0-omega-resistor-as-a-practical-design-tool",
+ "reviewed": false,
+ "title": {
+  "en": "The 0-\\Omega resistor as a practical design tool",
+  "es": "La resistencia de 0 \\Omega como herramienta práctica"
+ },
+ "texts": {
+  "A zero-ohm resistor can act as a configurable link, isolation point, current-measurement location, or prototype rework option. It is useful when its purpose is explicit in the schematic and documentation rather than added as an unexplained patch point.": "Una resistencia de cero ohmios puede servir de enlace configurable, punto de aislamiento, lugar para medir corriente u opción de retrabajo del prototipo. Es útil cuando su propósito está escrito en el esquemático y la documentación, y no cuando es un parche sin explicar.",
+  "A practical visual reference for the 0-$\\Omega$ link resistor as a configurable short, debug aid, or PCB routing option.": "Referencia visual práctica de la resistencia de 0 $\\Omega$ como puente configurable, ayuda de depuración u opción de trazado."
+ }
+}

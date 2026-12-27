@@ -8,7 +8,7 @@
 // its own step, its router is disposed of, and the tests keep their limits.
 const PAGES = import.meta.glob(["../app/routes/**/*-route.tsx", "../features/{colegio,study}/*{Page,Home,Layout}.tsx", "../content/lessons/*.ts", "../content/chip/index.ts"]);
 // What the pages fetch once they are open: the texts of each language and the index of the theory.
-const TEXTS = import.meta.glob(["../locales/*/*.json", "../locales/es/content/**/*.json", "../../../../packs/courses/*/theory/index.json"]);
+const TEXTS = import.meta.glob(["../locales/*/*.json", "../locales/es/content/**/*.json", "../../../../packs/courses/*/theory/index.json", "../../../../packs/courses/*/theory/es/titles.json"]);
 
 /** For `beforeAll(warmApp, WARM_MS)`. */
 export async function warmApp(): Promise<void> {

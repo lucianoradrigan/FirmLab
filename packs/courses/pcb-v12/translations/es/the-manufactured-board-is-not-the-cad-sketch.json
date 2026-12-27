@@ -1,0 +1,18 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "the-manufactured-board-is-not-the-cad-sketch",
+ "reviewed": false,
+ "title": {
+  "en": "The manufactured board is not the CAD sketch",
+  "es": "La placa fabricada no es el dibujo del CAD"
+ },
+ "texts": {
+  "Copper, mask, paste and silkscreen are distinct geometries": "Cobre, máscara, pasta y serigrafía son geometrías distintas",
+  "In a surface-mount footprint, *copper* defines the metallized land, *solder mask* defines the region where solder is permitted to wet, *solder paste* defines an assembly stencil deposit, and *silkscreen* carries non-functional human-readable markings. A solder-mask opening may be larger than a copper land for a non-solder-mask-defined pad; other pad technologies use different decisions. The stencil aperture may deliberately cover less than the full exposed copper on a large thermal pad. These layers must be checked individually in the CAM output and matched to the assembler’s process.": "En una huella de montaje superficial, el *cobre* define el pad metálico, la *máscara de soldadura* define dónde puede mojar la soldadura, la *pasta* define lo que deposita el esténcil y la *serigrafía* lleva marcas legibles sin función eléctrica. La abertura de máscara puede ser mayor que el cobre en un pad no definido por máscara; otras tecnologías deciden distinto. La abertura del esténcil puede cubrir, a propósito, menos que todo el cobre de un pad térmico grande. Estas capas se revisan una por una en la salida CAM y se ajustan al proceso del ensamblador.",
+  "Layer roles, not a manufacturing-scale footprint. A real solder-paste aperture is independently defined and may differ from copper/mask.": "Función de las capas; no es una huella a escala. La abertura real de pasta se define por separado y puede no coincidir con el cobre ni con la máscara.",
+  "Check your design": "Revisa tu diseño",
+  "The fab drawing should state overall board thickness and tolerance, ordered layer stackup, dielectric and copper thickness (finished versus starting foil), surface finish, finished holes, plating, solder-mask process, required impedance test, controlled-depth structures if any, and critical via filling/capping. The assembly drawing should specify solder-paste design, polarity, acceptable reflow and inspection criteria as needed.": "El plano de fabricación debe indicar el espesor total y su tolerancia, el apilado en orden, los espesores de dieléctrico y cobre (terminado o lámina inicial), el acabado, los agujeros terminados, el metalizado, el proceso de máscara, la prueba de impedancia exigida, las estructuras de profundidad controlada si las hay y el relleno o tapado de vías críticas. El plano de montaje debe indicar, según haga falta, el diseño de pasta, la polaridad y los criterios aceptables de refusión e inspección.",
+  "Common mistake": "Error común",
+  "Calling a PCB “4 layers, 1.6 mm, FR-4” a controlled-impedance specification. Impedance also depends on dielectric thicknesses, real permittivity versus frequency, trace/space geometry, copper thickness, resin/glass construction, solder mask and manufacturing tolerances. Request the manufacturer’s actual stackup before final routing.": "Decir que «4 capas, 1.6 mm, FR-4» es una especificación de impedancia controlada. La impedancia depende también de los espesores del dieléctrico, de la permitividad real en frecuencia, del ancho y la separación, del espesor de cobre, de la resina y el vidrio, de la máscara y de las tolerancias. Pide el apilado real al fabricante antes del trazado final."
+ }
+}

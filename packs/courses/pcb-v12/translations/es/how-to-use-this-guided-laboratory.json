@@ -1,0 +1,32 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "how-to-use-this-guided-laboratory",
+ "reviewed": false,
+ "title": {
+  "en": "How to use this guided laboratory",
+  "es": "Cómo usar este laboratorio guiado"
+ },
+ "texts": {
+  "Use Chapter [17]{1} as the electrical specification for the ESP32-S3-WROOM-1 node with BMI270 (SPI), BME688 (I2C), USB-C and a 3.3-V buck converter. Start with revision A (USB power only). The optional battery, RS-485 and analog modules are independent extensions, not prerequisites for a working base node. The earlier Guided Lab A illustrates a simpler two-layer LDO-based board. The cropped visual references below come from that lab and are **instructional UI reconstructions, not live KiCad screenshots of the four-layer board**. Use them to locate workflow elements, not to copy electrical connections or claim a passed check. The thirty conditional screenshot slots elsewhere in the handbook remain reserved for genuine captures.": "Usa el Capítulo [17]{1} como especificación eléctrica del nodo ESP32-S3-WROOM-1 con BMI270 (SPI), BME688 (I2C), USB-C y un convertidor buck de 3.3 V. Empieza con la revisión A (solo alimentación USB). Los módulos opcionales de batería, RS-485 y analógico son ampliaciones independientes, no requisitos del nodo base. El Laboratorio guiado A anterior muestra una placa más simple, de dos capas y con LDO. Las referencias visuales recortadas de abajo vienen de ese laboratorio y son **reconstrucciones didácticas de la interfaz, no capturas reales de KiCad de la placa de cuatro capas**. Úsalas para encontrar los elementos del flujo, no para copiar conexiones ni afirmar que una comprobación pasó. Los treinta espacios condicionales para capturas del handbook siguen reservados para capturas auténticas.",
+  "Gate": "Control",
+  "Work product": "Qué se entrega",
+  "Completion evidence": "Evidencia de que está completo",
+  "Project and libraries": "Proyecto y bibliotecas",
+  "Reopen on another PC": "Abrirlo otra vez en otro computador",
+  "Schematic and footprint mapping": "Esquemático y asignación de huellas",
+  "ERC + pad audit": "ERC y auditoría de pads",
+  "Stackup, placement, rule set": "Apilado, colocación y reglas",
+  "Board setup + ratsnest": "Configuración de placa y conexiones pendientes",
+  "Critical routes and copper zones": "Pistas críticas y zonas de cobre",
+  "Net and return review": "Revisión de redes y retornos",
+  "Verification and mechanical review": "Verificación y revisión mecánica",
+  "DRC + fault injection": "DRC e inyección de una falla",
+  "Manufacturing release": "Entrega de fabricación",
+  "Independent Gerber check": "Revisión independiente de los Gerber",
+  "Physical verification": "Verificación física",
+  "Measured bring-up log": "Registro medido de la puesta en marcha",
+  "**Laboratory convention.** Each numbered action refers to the active editor named in the stage. Hotkeys refer to default English KiCad 10 mappings; inspect Preferences or the menus if a key differs. Keep copies at each gate. Values in the worked project are candidates to be checked against datasheets and the chosen fabricator, not universal constraints.": "**Convención del laboratorio.** Cada acción numerada se refiere al editor activo que nombra la etapa. Los atajos son los de KiCad 10 de fábrica; si una tecla es distinta, mira las Preferencias o los menús. Guarda copias en cada control. Los valores del proyecto resuelto son candidatos que se comprueban con las hojas de datos y el fabricante elegido, no constantes universales.",
+  "Check your design": "Revisa tu diseño",
+  "Do not advance to the next gate until the current deliverable can be inspected. If a required component, rule or board file is missing, record the blocker. Do not substitute a mock screenshot for evidence.": "No pases al control siguiente hasta que el entregable actual se pueda revisar. Si falta un componente, una regla o un archivo de placa, anota el bloqueo. No reemplaces la evidencia con una captura simulada."
+ }
+}

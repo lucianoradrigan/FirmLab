@@ -1,0 +1,23 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "bring-up-run-sheet",
+ "reviewed": false,
+ "title": {
+  "en": "Bring-up run sheet",
+  "es": "Hoja de puesta en marcha"
+ },
+ "texts": {
+  "Step": "Paso",
+  "Measurement / action": "Medición o acción",
+  "Expected": "Esperado",
+  "Stop limit": "Límite para detenerse",
+  "Result / evidence": "Resultado o evidencia",
+  "Unpowered visual inspection": "Inspección visual sin alimentar",
+  "Rail-to-ground resistance": "Resistencia de línea a tierra",
+  "Initial current limit": "Límite inicial de corriente",
+  "Primary rails": "Líneas principales",
+  "Reset / clock / debug": "Reset, reloj y depuración",
+  "Interfaces": "Interfaces",
+  "Load / thermal check": "Comprobación de carga y temperatura"
+ }
+}

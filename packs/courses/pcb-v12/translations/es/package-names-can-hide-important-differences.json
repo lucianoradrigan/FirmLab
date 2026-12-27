@@ -1,0 +1,30 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "package-names-can-hide-important-differences",
+ "reviewed": false,
+ "title": {
+  "en": "Package names can hide important differences",
+  "es": "El nombre del encapsulado puede esconder diferencias importantes"
+ },
+ "texts": {
+  "**Label**": "**Nombre**",
+  "What still needs checking": "Qué falta comprobar",
+  "Typical failure": "Falla típica",
+  "**SOIC-8**": "**SOIC-8**",
+  "body width, lead pitch, exposed pad?": "ancho del cuerpo, paso de los terminales, ¿pad expuesto?",
+  "package too wide/narrow": "encapsulado demasiado ancho o angosto",
+  "**QFN-32**": "**QFN-32**",
+  "body size, pitch, EP dimensions, pin 1": "tamaño del cuerpo, paso, medidas del EP, pin 1",
+  "wrong EP or rotation": "EP o giro equivocado",
+  "**SOT-23**": "**SOT-23**",
+  "pin count and manufacturer pin numbering": "cantidad de pines y numeración del fabricante",
+  "functional pins swapped": "pines funcionales intercambiados",
+  "**Connector**": "**Conector**",
+  "mating direction, locating posts, hole diameters": "dirección de acople, postes de posición, diámetros de los agujeros",
+  "footprint mirrored or inaccessible": "huella en espejo o inaccesible",
+  "metric versus imperial naming, hand-assembly needs": "nombre métrico o imperial, necesidades de montaje a mano",
+  "wrong physical size": "tamaño físico equivocado",
+  "Common mistake": "Error común",
+  "Selecting a footprint because the library name “looks right.” The footprint must be verified against the exact mechanical drawing of the part that will be purchased.": "Elegir una huella porque el nombre de la biblioteca «se ve bien». La huella se verifica con el plano mecánico exacto de la pieza que se va a comprar."
+ }
+}

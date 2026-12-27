@@ -14,7 +14,9 @@
 - **The PCB handbook shows the real KiCad:** its thirty screenshot slots and Appendix H now carry KiCad 10's own windows, on the
   projects of the tutorials. The drawings of Chapter 17 that imitate KiCad say so.
 - **A figure in every long section of the PCB handbook:** twenty-five drawings of our own. Thirteen replace figures whose license did not let us show them.
-  The Web view of both handbooks now shows the captions of their drawings, with the same number as the book.
+  The Web view of the handbook now shows the captions of their drawings, with the same number as the book.
+- **The PCB handbook in Spanish:** its 268 sections, in the Web view, with KiCad's menus in both languages. It is a translation made with AI
+  that the author has not reviewed yet, and the page says so; the English original is one click away. The book (PDF) stays in English.
 - **Five small layout exercises** (PCB › Small exercises): bring a capacitor to its pin, separate two tracks, free the antenna, choose a
   width and go around a cut in the plane, with the mouse, a finger or the keyboard. A simplified model: it does not replace the DRC.
 - **Find the fault** (PCB › Find the fault): the handbook's fifteen failure modes and eight diagnosis cases, each with a KiCad board

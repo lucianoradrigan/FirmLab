@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "15-final-review-includes-the-actual-release-outputs",
+ "reviewed": false,
+ "title": {
+  "en": "15. Final review includes the actual release outputs",
+  "es": "15. La revisión final incluye las salidas reales de la entrega"
+ },
+ "texts": {
+  "The last failure mode is assuming that a finished layout is already a verified layout. Automated checks cannot judge every current loop, noise-coupling path, thermal path, or release-data mismatch.": "El último modo de falla es suponer que un layout terminado ya es un layout verificado. Las comprobaciones automáticas no pueden juzgar cada lazo de corriente, acoplamiento de ruido, camino térmico o dato de entrega que no coincide.",
+  "**Review.** Review the board by subsystem and physical mechanism, involve an independent reviewer where practical, inspect the actual exported manufacturing and assembly files, and establish one release baseline for schematic, PCB, BOM, fabrication data, assembly data, and test plan.": "**Revisión.** Revisa la placa por subsistema y por mecanismo físico, suma a una persona independiente cuando se pueda, mira los archivos de fabricación y montaje que de verdad se exportaron y fija una sola base de entrega para esquemático, PCB, BOM, fabricación, montaje y plan de pruebas.",
+  "**Evidence before release.** Record reviewer, source revision/tag, exported archive checksum or filename/version, outstanding deviations, and retest requirements.": "**Evidencia antes de publicar.** Anota quién revisó, la revisión o etiqueta de la fuente, la suma de verificación o el nombre y versión del archivo exportado, las desviaciones pendientes y lo que hay que volver a probar."
+ }
+}

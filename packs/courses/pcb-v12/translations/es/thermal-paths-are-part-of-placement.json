@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "thermal-paths-are-part-of-placement",
+ "reviewed": false,
+ "title": {
+  "en": "Thermal paths are part of placement",
+  "es": "Los caminos térmicos son parte de la colocación"
+ },
+ "texts": {
+  "Copper spreads heat, thermal vias move heat between layers, and exposed pads often depend on the recommended land pattern for both electrical and thermal performance. Open vias in soldered thermal pads may wick solder unless the assembly process intentionally manages them.": "El cobre reparte el calor, las vías térmicas lo pasan entre capas y los pads expuestos suelen depender de la huella recomendada, tanto en lo eléctrico como en lo térmico. Las vías abiertas en pads térmicos soldados pueden llevarse la soldadura, salvo que el proceso de montaje lo controle a propósito.",
+  "Lab task": "Tarea de laboratorio",
+  "For Project 2, annotate a regulator schematic with: input hot loop, switch node, output current path, feedback sense path, and heat-flow path. Do not start PCB placement until these five paths are explicit.": "En el Proyecto 2, anota sobre el esquemático del regulador: lazo caliente de entrada, nodo de conmutación, camino de la corriente de salida, camino de la realimentación y camino del calor. No empieces a colocar hasta que estos cinco caminos sean explícitos."
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "8-switching-regulator-hot-loops-kept-physically-small",
+ "reviewed": false,
+ "title": {
+  "en": "8. Switching-regulator hot loops kept physically small",
+  "es": "8. Lazos calientes del regulador, físicamente pequeños"
+ },
+ "texts": {
+  "A switching regulator can use the correct schematic and still ring or radiate because parasitic loop inductance and switching-node capacitance form a resonant structure. The high-$di/dt$ input loop is especially important.": "Un regulador conmutado puede tener el esquemático correcto y aun así oscilar o radiar, porque la inductancia parásita del lazo y la capacitancia del nodo de conmutación forman una estructura resonante. El lazo de entrada, con $di/dt$ alto, es especialmente importante.",
+  "**Review.** Trace the input-capacitor loop through both forward and return paths. Keep switch-node copper no larger than needed for current/thermal requirements. Route feedback away from the switching node and sample the intended point.": "**Revisión.** Sigue el lazo del condensador de entrada de ida y de vuelta. Deja el cobre del nodo de conmutación no más grande de lo que piden la corriente y el calor. Aleja la realimentación de ese nodo y toma la muestra en el punto previsto.",
+  "**Evidence before release.** Annotate the hot loop, switch node, output-current path, feedback path, and heat-flow path before approving placement.": "**Evidencia antes de publicar.** Anota el lazo caliente, el nodo de conmutación, la corriente de salida, la realimentación y el flujo de calor antes de aprobar la colocación."
+ }
+}

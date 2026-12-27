@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "logical-domain-versus-physical-domain",
+ "reviewed": false,
+ "title": {
+  "en": "Logical domain versus physical domain",
+  "es": "Dominio lógico y dominio físico"
+ },
+ "texts": {
+  "A correct schematic symbol is not enough: the symbol-to-footprint pin mapping must match the physical package exactly.": "Un símbolo correcto no basta: la correspondencia de pines entre símbolo y huella debe coincidir exactamente con el encapsulado físico."
+ }
+}

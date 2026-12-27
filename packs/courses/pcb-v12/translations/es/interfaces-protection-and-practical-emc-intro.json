@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "interfaces-protection-and-practical-emc-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Interfaces, Protection, and Practical EMC",
+  "es": "Interfaces, protección y EMC práctica"
+ },
+ "texts": {
+  "***INTERMEDIATE***": "***INTERMEDIO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Apply basic electrical requirements for common board interfaces, place protection components by transient-current path, and recognize layout features that can increase radiated or conducted noise.": "Aplicar los requisitos eléctricos básicos de las interfaces comunes, colocar las protecciones según el camino de la corriente transitoria y reconocer elementos del layout que pueden aumentar el ruido radiado o conducido."
+ }
+}

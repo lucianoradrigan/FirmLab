@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "production-readiness",
+ "reviewed": false,
+ "title": {
+  "en": "Production readiness",
+  "es": "Preparación para producir"
+ },
+ "texts": {
+  "Component tolerances and relevant derating / DC-bias effects have adequate margin.": "Las tolerancias y el efecto de la tensión continua tienen margen suficiente.",
+  "Critical fabrication tolerances (trace, dielectric, copper, via, registration, impedance) are understood.": "Se entienden las tolerancias críticas de fabricación (pista, dieléctrico, cobre, vía, registro, impedancia).",
+  "The intended assembly process has been considered for spacing, paste, orientation, and component height.": "Se consideró el proceso de montaje previsto en distancias, pasta, orientación y altura.",
+  "DFM, DFA, and DFT each have explicit review evidence.": "DFM, DFA y DFT tienen cada uno evidencia explícita de revisión.",
+  "Environmental or operating-condition tests required for release are defined.": "Están definidos los ensayos de ambiente o de condiciones de trabajo que exige la entrega.",
+  "Any design change after validation has a defined retest scope.": "Todo cambio posterior a la validación tiene definido qué se vuelve a probar."
+ }
+}

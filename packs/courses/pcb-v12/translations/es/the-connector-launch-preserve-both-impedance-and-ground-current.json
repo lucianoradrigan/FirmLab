@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "the-connector-launch-preserve-both-impedance-and-ground-current",
+ "reviewed": false,
+ "title": {
+  "en": "The connector launch: preserve both impedance and ground-current geometry",
+  "es": "La transición del conector: conserva la impedancia y la geometría de la corriente de tierra"
+ },
+ "texts": {
+  "The microstrip reference treats a transition as a field transformation as well as an impedance transformation. That distinction is important on a PCB. A connector may have a nominal 50 $\\Omega$ rating and the PCB trace may have a nominal 50 $\\Omega$ geometry, yet the region between them can still contain excess series inductance or shunt capacitance.": "La referencia sobre microstrip trata una transición como transformación del campo además de la impedancia. Esa distinción importa en una PCB. Un conector puede ser nominalmente de 50 $\\Omega$ y la pista también de 50 $\\Omega$, y aun así la zona entre los dos puede tener inductancia en serie o capacitancia a tierra de más.",
+  "Why a ground gap matters": "Por qué importa un hueco en la tierra",
+  "In a coaxial-to-microstrip transition, current on the outer conductor must transfer into the PCB reference plane. If the mechanical flange, board edge, or ground contact leaves a gap, the return current is forced to take a longer path. The added path length increases discontinuity reactance even though the signal pin may appear to connect cleanly.": "En una transición de coaxial a microstrip, la corriente del conductor exterior debe pasar al plano de referencia de la PCB. Si la brida, el borde de la placa o el contacto de tierra dejan un hueco, el retorno toma un camino más largo. Ese camino extra aumenta la reactancia de la discontinuidad aunque el pin de señal parezca bien conectado.",
+  "Diagram: Good launch return, short ground transfer small discontinuity, Ground contact gap, return detour added inductive behavior": "Diagrama: buen retorno en la transición, paso corto a tierra, discontinuidad pequeña; hueco en el contacto de tierra, rodeo del retorno, comportamiento inductivo agregado",
+  "What changes the launch electrically": "Qué cambia eléctricamente la transición",
+  "The launch is affected by center-pin length and width, pad size, plane clearance/antipad, substrate thickness, nearby ground contacts, via geometry, and connector mounting. The correct geometry is therefore connector- and stackup-specific. Vendor evaluation footprints are useful starting points, but any meaningful stackup change can require re-evaluation.": "Influyen la longitud y el ancho del pin central, el tamaño del pad, la abertura del plano o antipad, el espesor del sustrato, los contactos de tierra cercanos, las vías y el montaje del conector. Por eso la geometría correcta es propia de cada conector y apilado. Las huellas de evaluación del fabricante son buenos puntos de partida, pero un cambio importante de apilado puede exigir evaluarla otra vez.",
+  "Check your design": "Revisa tu diseño",
+  "Before routing from an SMA or similar RF connector, confirm: connector mounting style; recommended land pattern; actual substrate height to the reference plane; pad/antipad geometry; continuity of ground contact into the plane; and how the launch will be represented in simulation or measurement.": "Antes de trazar desde un SMA o conector de RF parecido, confirma: el tipo de montaje; la huella recomendada; la altura real del sustrato hasta el plano de referencia; la geometría de pad y antipad; la continuidad del contacto de tierra hasta el plano; y cómo se representará la transición en la simulación o la medición."
+ }
+}

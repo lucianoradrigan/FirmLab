@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "switching-regulators-find-the-hot-loop",
+ "reviewed": false,
+ "title": {
+  "en": "Switching regulators: find the hot loop",
+  "es": "Reguladores conmutados: encuentra el lazo caliente"
+ },
+ "texts": {
+  "The input switching loop carries fast current edges. Keep the input capacitor, switching devices, and their return path compact. Control the switch-node copper area because it experiences high $dv/dt$ and can couple electric fields into nearby sensitive circuitry.": "El lazo de conmutación de entrada lleva flancos rápidos de corriente. Mantén compactos el condensador de entrada, los transistores y su retorno. Controla el área de cobre del nodo de conmutación, porque tiene $dv/dt$ alto y puede acoplar campos eléctricos a circuitos sensibles cercanos."
+ }
+}

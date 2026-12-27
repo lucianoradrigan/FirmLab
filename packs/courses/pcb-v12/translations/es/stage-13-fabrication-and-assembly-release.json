@@ -1,0 +1,31 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "stage-13-fabrication-and-assembly-release",
+ "reviewed": false,
+ "title": {
+  "en": "Stage 13: Fabrication and assembly release",
+  "es": "Etapa 13: entrega de fabricación y montaje"
+ },
+ "texts": {
+  "Open the 3D viewer (Alt+3 in standard mappings) and check connector access, component orientation, height and mechanical interference. Use the drawing and a mechanical model rather than assuming the viewer contains every part. Inspect silk labels, pin 1, voltage markings, board revision and sensor axes; keep text off exposed pads. Verify assembly houses can place and inspect LGA and exposed-pad devices.": "Abre el visor 3D (Alt+3 en los atajos de fábrica) y comprueba el acceso a conectores, la orientación, la altura y los choques mecánicos. Usa el plano y un modelo mecánico; no supongas que el visor tiene todas las piezas. Revisa los rótulos, el pin 1, las tensiones marcadas, la revisión de la placa y los ejes de los sensores; deja el texto fuera de los pads expuestos. Verifica que el ensamblador pueda colocar e inspeccionar dispositivos LGA y con pad expuesto.",
+  "KiCad": "KiCad",
+  "In PCB Editor, open File $\\rightarrow$ Fabrication Outputs (or the Plot dialog). Plot Gerbers for F.Cu, In1.Cu, In2.Cu, B.Cu, F.Mask, B.Mask, F.SilkS, B.SilkS as applicable, and Edge.Cuts. Generate Excellon drills, distinguishing plated and non-plated holes per supplier requirements. For assembly, include the relevant paste layers, BOM, component position files and assembly drawings. Use a common origin and consistent units; do not plot the dimension or courtyard layers as copper. Inspect the exported package in GerbView.": "En el Editor de placas, abre **Archivo → Salidas de fabricación** (*File → Fabrication Outputs*) o el cuadro Trazar (*Plot*). Genera Gerber de F.Cu, In1.Cu, In2.Cu, B.Cu, F.Mask, B.Mask, F.SilkS, B.SilkS según corresponda, y Edge.Cuts. Genera los taladros Excellon, con agujeros metalizados y no metalizados separados como pida el proveedor. Para el montaje, incluye las capas de pasta necesarias, la BOM, las posiciones y los planos de montaje. Usa un origen común y unidades coherentes; no saques las capas de cotas o courtyard como cobre. Revisa el paquete exportado en GerbView.",
+  "Deliverable": "Entregable",
+  "Independent release check": "Comprobación independiente de la entrega",
+  "Gerbers + drill files": "Gerber y taladros",
+  "4 copper layers, masks, silk, single closed outline, hole plating, registration, no unwanted copper near antenna.": "4 capas de cobre, máscaras, serigrafía, un solo contorno cerrado, metalizado, registro, sin cobre indeseado cerca de la antena.",
+  "Stackup specification": "Especificación del apilado",
+  "Material, thickness, copper, impedance requirement and tolerance, manufacturer-approved geometry.": "Material, espesor, cobre, impedancia y tolerancia pedidas, geometría aprobada por el fabricante.",
+  "BOM": "BOM",
+  "Exact MPN, quantity, refdes, DNP flags, footprint and acceptable substitutes.": "MPN exacto, cantidad, referencia, marcas DNP, huella y sustitutos aceptables.",
+  "Pick-and-place": "Posiciones",
+  "Coordinate origin, rotation convention, side and units; inspect critical devices.": "Origen de coordenadas, convención de giro, lado y unidades; revisar los dispositivos críticos.",
+  "Assembly drawing": "Plano de montaje",
+  "Pin 1, polarity, USB mounting, vent clearance and test pads.": "Pin 1, polaridad, montaje del USB, abertura del sensor despejada y pads de prueba.",
+  "Native project": "Proyecto nativo",
+  "Schematic, PCB, project settings, libraries, revision, ERC/DRC reports and source notes.": "Esquemático, PCB, ajustes, bibliotecas, revisión, informes de ERC y DRC y notas de origen.",
+  "One release, three readers. Each one receives only what it needs, and all of it carries the same revision. The native project is kept, not sent, unless the supplier asks for it.": "Una entrega, tres lectores. Cada uno recibe solo lo que necesita, y todo lleva la misma revisión. El proyecto nativo se guarda, no se envía, salvo que el proveedor lo pida.",
+  "**Gerber review sequence.** Start from Edge.Cuts and drills. Add the outer layers, then inner copper. Verify the antenna opening on every relevant layer, actual plane copper, pad connections and solder-mask clearance. Overlay paste with top copper for the LGA pads and exposed pads. Confirm BOM/position reference designators match, and preview the manufacturer assembly mapping; rotations are not universal between tools.": "**Orden para revisar los Gerber.** Empieza por Edge.Cuts y los taladros. Agrega las capas exteriores y después el cobre interior. Verifica la abertura de la antena en cada capa, el cobre real de los planos, las conexiones de los pads y la separación de la máscara. Superpón la pasta y el cobre superior en los pads LGA y expuestos. Confirma que las referencias de la BOM y las posiciones coinciden y mira la vista previa del ensamblador; los giros no son universales entre herramientas.",
+  "*The file tree is a proposed release structure. These outputs must be generated from the student’s real KiCad PCB; no Gerbers or DRC reports are supplied by this chapter.*": "*El árbol de archivos es una propuesta de estructura para la entrega. Estas salidas se generan desde tu PCB real de KiCad; este capítulo no entrega Gerber ni informes de DRC.*"
+ }
+}

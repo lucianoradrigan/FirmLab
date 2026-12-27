@@ -4,8 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Icon } from "@/ui/Icon";
 import { CourseContext } from "./course-context";
-import { courseIndexQuery, locate, minutesOf, webUnitHref, unitQuery } from "./data";
+import { courseIndexQuery, locate, minutesOf, spanishUnitQuery, webUnitHref, unitQuery } from "./data";
 import { placeId, TheoryBlocks } from "./TheoryBlocks";
+import { useOriginal, useSpanishOffered, useTitles } from "./theory-language";
+import { TranslationNote } from "./TranslationNote";
 import styles from "./theory.module.css";
 import { faultOfUnit } from "@/domain/pcb/faults";
 import { texTitle } from "@/domain/tex-title";
@@ -14,7 +16,13 @@ import { texTitle } from "@/domain/tex-title";
 export function UnitPage({ course, unitId, at }: { course: string; unitId: string; at: string | null }) {
   const { t } = useTranslation("theory");
   const { data: index } = useSuspenseQuery(courseIndexQuery(course));
-  const { data: unit } = useSuspenseQuery(unitQuery(course, unitId));
+  const { data: source } = useSuspenseQuery(unitQuery(course, unitId));
+  const offered = useSpanishOffered(course);
+  const { data: translated } = useSuspenseQuery(spanishUnitQuery(course, unitId, offered));
+  const original = useOriginal();
+  const titles = useTitles(course, index.language);
+  const spanish = translated && !original ? translated : null;
+  const unit = spanish?.unit ?? source;
   const place = locate(index, unitId);
   const fault = faultOfUnit(course, unitId);
 
@@ -30,16 +38,18 @@ export function UnitPage({ course, unitId, at }: { course: string; unitId: strin
   return (
     <CourseContext value={course}>
       <div className={styles.reader}>
-        <article className={styles.article} lang={index.language} aria-labelledby="th-unit-title">
+        <article className={styles.article} lang={spanish?.language ?? index.language} aria-labelledby="th-unit-title">
           <header className={styles.header}>
             <p className={styles.kicker} lang={undefined}>
-              <Link to={`/theory/${course}`}>{index.title}</Link>
+              <Link to={`/theory/${course}`} lang={index.language}>
+                {index.title}
+              </Link>
               {place ? (
-                <>
+                <span lang={titles.lang}>
                   {" · "}
                   {place.group.n ? `${place.group.n} ` : ""}
-                  {texTitle(place.group.title)}
-                </>
+                  {titles.group(place.group)}
+                </span>
               ) : null}
             </p>
             <h2 id="th-unit-title">
@@ -47,7 +57,7 @@ export function UnitPage({ course, unitId, at }: { course: string; unitId: strin
               {texTitle(unit.title)}
             </h2>
             <p className={styles.meta}>
-              {t("minutes", { count: minutesOf(unit.words) })} · <span>{t("language")}</span>
+              {t("minutes", { count: minutesOf(unit.words) })} · <span>{t(spanish ? "translated" : "language")}</span>
             </p>
             {fault ? (
               <p className={styles.meta}>
@@ -55,6 +65,9 @@ export function UnitPage({ course, unitId, at }: { course: string; unitId: strin
               </p>
             ) : null}
           </header>
+          {translated ? (
+            <TranslationNote spanish={spanish !== null} reviewed={translated.reviewed} pending={translated.pending} />
+          ) : null}
           <TheoryBlocks blocks={unit.blocks} />
           {unit.notes.length ? (
             <section className={styles.notes} aria-label={t("notes")}>
@@ -74,7 +87,7 @@ export function UnitPage({ course, unitId, at }: { course: string; unitId: strin
               <Icon name="back" size={16} />
               <span>
                 <small>{t("previous")}</small>
-                <span lang={index.language}>{texTitle(place.previous.title)}</span>
+                <span lang={titles.lang}>{titles.unit(place.previous)}</span>
               </span>
             </Link>
           ) : (
@@ -84,7 +97,7 @@ export function UnitPage({ course, unitId, at }: { course: string; unitId: strin
             <Link to={webUnitHref(course, place.next.id)} rel="next" className={styles.next}>
               <span>
                 <small>{t("next")}</small>
-                <span lang={index.language}>{texTitle(place.next.title)}</span>
+                <span lang={titles.lang}>{titles.unit(place.next)}</span>
               </span>
               <Icon name="arrow" size={16} />
             </Link>

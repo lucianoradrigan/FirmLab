@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "6-copper-pours-with-a-defined-electrical-purpose",
+ "reviewed": false,
+ "title": {
+  "en": "6. Copper pours with a defined electrical purpose",
+  "es": "6. Zonas de cobre con un propósito eléctrico definido"
+ },
+ "texts": {
+  "Copper that fills empty board area is not automatically useful. A floating island can couple capacitively; a ground island connected by one thin neck can be poor at high frequency; copper under a high-impedance node can add unwanted capacitance; copper under an antenna can violate the module’s field assumptions.": "El cobre que llena un área vacía no es útil por sí mismo. Una isla flotante puede acoplarse de forma capacitiva; una isla de tierra unida por un cuello delgado puede ser mala en alta frecuencia; el cobre debajo de un nodo de alta impedancia agrega capacitancia; el cobre debajo de una antena puede romper lo que el módulo supone sobre el campo.",
+  "**Review.** Assign each zone a purpose: return/reference, current carrying, heat spreading, shielding, chassis connection, or another explicit function. Remove or manage islands and narrow necks.": "**Revisión.** Da un propósito a cada zona: retorno o referencia, llevar corriente, repartir calor, blindar, unir el chasis u otra función explícita. Quita o controla las islas y los cuellos angostos.",
+  "**Evidence before release.** Inspect the filled-zone result, not only the zone outline, and check antenna/module keepouts after refill.": "**Evidencia antes de publicar.** Mira el resultado del relleno, no solo el contorno de la zona, y comprueba las áreas libres de antena y módulo después de rellenar."
+ }
+}

@@ -1,4 +1,4 @@
-import type { CourseIndex, Unit, UnitEntry } from "@firmlab/pack-schema/theory";
+import type { CourseIndex, CourseTitles, TranslatedUnit, Unit, UnitEntry } from "@firmlab/pack-schema/theory";
 import { queryOptions } from "@tanstack/react-query";
 
 // The course handbooks' theory, converted from LaTeX by packages/content-tools and committed in
@@ -12,6 +12,11 @@ const INDEXES = import.meta.glob<CourseIndex>("../../../../../packs/courses/*/th
 });
 const UNITS = import.meta.glob<Unit>("../../../../../packs/courses/*/theory/units/*.json", { import: "default" });
 
+// The Spanish of a translated handbook (theory/es/), only loaded when the guide is in Spanish.
+const TITLES_ES = import.meta.glob<CourseTitles>("../../../../../packs/courses/*/theory/es/titles.json", { import: "default" });
+const UNITS_ES = import.meta.glob<TranslatedUnit>("../../../../../packs/courses/*/theory/es/units/*.json", { import: "default" });
+
+const titlesEsKey = (course: string) => `${PREFIX}${course}/theory/es/titles.json`;
 const indexKey = (course: string) => `${PREFIX}${course}/theory/index.json`;
 const unitKey = (course: string, unit: string) => `${PREFIX}${course}/theory/units/${unit}.json`;
 
@@ -43,6 +48,25 @@ export const unitQuery = (course: string, unit: string) =>
       if (!load) throw new Error(`No unit "${unit}" in course "${course}"`);
       return load();
     },
+    staleTime: "static",
+    gcTime: 10 * 60_000,
+  });
+
+export const hasSpanish = (course: string): boolean => titlesEsKey(course) in TITLES_ES;
+
+/** The course's titles in Spanish, or null to use the handbook's own. */
+export const courseTitlesQuery = (course: string, spanish: boolean) =>
+  queryOptions({
+    queryKey: ["theory", course, "titles", spanish] as const,
+    queryFn: async () => (spanish ? ((await TITLES_ES[titlesEsKey(course)]?.()) ?? null) : null),
+    staleTime: "static",
+  });
+
+/** A unit in Spanish, or null if the course has no translation or it was not asked for. */
+export const spanishUnitQuery = (course: string, unit: string, spanish: boolean) =>
+  queryOptions({
+    queryKey: ["theory", course, "unit", unit, "es", spanish] as const,
+    queryFn: async () => (spanish ? ((await UNITS_ES[`${PREFIX}${course}/theory/es/units/${unit}.json`]?.()) ?? null) : null),
     staleTime: "static",
     gcTime: 10 * 60_000,
   });

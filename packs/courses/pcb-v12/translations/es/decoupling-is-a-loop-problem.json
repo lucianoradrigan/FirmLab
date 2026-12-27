@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "decoupling-is-a-loop-problem",
+ "reviewed": false,
+ "title": {
+  "en": "Decoupling is a loop problem",
+  "es": "El desacoplo es un problema de lazo"
+ },
+ "texts": {
+  "Diagram: 100 nF, IC power pin, high-frequency current, return, Short geometry low connection inductance |Z_L|=2 fL; at 100 MHz, 5 nH 3.1\\\\": "Diagrama: 100 nF, pin de alimentación del CI, corriente de alta frecuencia, retorno; una geometría corta da una inductancia de conexión baja: a 100 MHz, 5 nH son unos 3.1 ohmios",
+  "Engineering rule": "Regla de ingeniería",
+  "Visual proximity is not enough. Evaluate the entire path from plane or source to capacitor to IC pin and back through the reference connection.": "Que se vea cerca no basta. Evalúa todo el camino: del plano o la fuente al condensador, al pin del CI y de vuelta por la conexión de referencia."
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "optional-automation-jlcpcb-tools",
+ "reviewed": false,
+ "title": {
+  "en": "Optional automation: JLCPCB Tools",
+  "es": "Automatización opcional: JLCPCB Tools"
+ },
+ "texts": {
+  "The community JLCPCB Tools plugin can automate generation of Gerber, Excellon, BOM, and CPL data and can assist with part-number assignment. Treat automation as a productivity layer on top of a manufacturing workflow you already understand.": "El complemento comunitario JLCPCB Tools puede automatizar los Gerber, Excellon, BOM y CPL, y ayudar a asignar números de parte. Trata la automatización como una capa de productividad sobre un flujo de fabricación que ya entiendes."
+ }
+}

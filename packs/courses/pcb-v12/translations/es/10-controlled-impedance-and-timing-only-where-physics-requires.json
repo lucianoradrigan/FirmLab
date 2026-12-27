@@ -1,0 +1,15 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "10-controlled-impedance-and-timing-only-where-physics-requires",
+ "reviewed": false,
+ "title": {
+  "en": "10. Controlled impedance and timing only where physics requires it",
+  "es": "10. Impedancia y tiempos controlados solo donde la física lo pide"
+ },
+ "texts": {
+  "At sufficiently fast edges or long propagation delays, a PCB trace behaves as a transmission line. An impedance discontinuity reflects part of the traveling wave:": "Con flancos bastante rápidos o retardos largos, una pista se comporta como línea de transmisión. Una discontinuidad de impedancia refleja parte de la onda:",
+  "A 50 $\\Omega$ line terminated in 100 $\\Omega$ gives $\\Gamma\\approx 1/3$.": "Una línea de 50 $\\Omega$ terminada en 100 $\\Omega$ da $\\Gamma\\approx 1/3$.",
+  "**Review.** Use the actual interface impedance, termination, and skew requirements. Do not add serpentine routing only for symmetry. Confirm the stackup used to calculate controlled impedance.": "**Revisión.** Usa la impedancia, la terminación y el desfase reales de la interfaz. No agregues serpentinas solo por simetría. Confirma el apilado con el que se calculó la impedancia controlada.",
+  "**Evidence before release.** For each controlled interface, record target impedance, reference layer, stackup revision, and the timing/skew requirement that justified any length matching.": "**Evidencia antes de publicar.** En cada interfaz controlada, anota la impedancia objetivo, la capa de referencia, la revisión del apilado y el requisito de tiempo o desfase que justificó igualar longitudes."
+ }
+}

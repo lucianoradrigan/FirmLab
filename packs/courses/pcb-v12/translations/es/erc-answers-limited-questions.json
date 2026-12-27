@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "erc-answers-limited-questions",
+ "reviewed": false,
+ "title": {
+  "en": "ERC answers limited questions",
+  "es": "El ERC responde preguntas limitadas"
+ },
+ "texts": {
+  "ERC helps find disconnected pins, conflicting electrical types, missing power-drive relationships, and other schematic consistency problems. It does not prove that the circuit is electrically stable, thermally safe, manufacturable, or correctly laid out.": "El ERC ayuda a encontrar pines sin conectar, tipos eléctricos en conflicto, alimentaciones sin fuente y otros problemas de consistencia. No prueba que el circuito sea estable, térmicamente seguro, fabricable ni que tenga un buen layout."
+ }
+}

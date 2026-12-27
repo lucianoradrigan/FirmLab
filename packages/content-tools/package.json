@@ -9,6 +9,7 @@
   "scripts": {
     "prepare-theory": "node src/cli.ts prepare",
     "convert-theory": "node src/cli.ts convert",
+    "translate-theory": "node src/cli.ts translate",
     "test": "vitest run",
     "check": "vitest run"
   },

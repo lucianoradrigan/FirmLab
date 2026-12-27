@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "review-placement-before-routing",
+ "reviewed": false,
+ "title": {
+  "en": "Review placement before routing",
+  "es": "Revisa la colocación antes de trazar"
+ },
+ "texts": {
+  "Highlight only the critical nets. If their paths are long, cross functional boundaries, or require detours around component clusters, move parts now. Routing is cheaper to redo when almost no routing exists.": "Resalta solo las redes críticas. Si sus caminos son largos, cruzan límites funcionales o tienen que rodear grupos de componentes, mueve las piezas ahora. Rehacer el trazado cuesta menos cuando casi no hay trazado.",
+  "Check your design": "Revisa tu diseño",
+  "Can each connector be plugged in? Are polarity/orientation marks visible? Are hot components separated from heat-sensitive parts? Is there room for rework? Can an oscilloscope probe reach the important nodes? Are antennas and mechanical keepouts respected?": "¿Se puede enchufar cada conector? ¿Se ven las marcas de polaridad y orientación? ¿Están los componentes calientes lejos de los sensibles al calor? ¿Hay espacio para reparar? ¿Llega una sonda de osciloscopio a los nodos importantes? ¿Se respetan las antenas y las áreas mecánicas restringidas?"
+ }
+}

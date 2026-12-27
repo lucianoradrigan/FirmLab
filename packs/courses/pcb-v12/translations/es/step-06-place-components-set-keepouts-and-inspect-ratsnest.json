@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-06-place-components-set-keepouts-and-inspect-ratsnest",
+ "reviewed": false,
+ "title": {
+  "en": "Step 06: Place components, set keepouts and inspect ratsnest",
+  "es": "Paso 06: coloca los componentes, define las áreas libres y mira las conexiones pendientes"
+ },
+ "texts": {
+  "Move the USB-C connector to its mechanical board edge and rotate to the correct insertion direction. Place the module with the antenna outside or at the board edge as permitted by its integration guide. Lock the critical mechanical footprints after review.": "Mueve el conector USB-C a su borde mecánico y gíralo a la dirección correcta. Coloca el módulo con la antena fuera o en el borde, como permita su guía de integración. Bloquea las huellas mecánicas críticas después de revisarlas.",
+  "Create the required antenna rule area using Place $\\rightarrow$ Add Rule Area (or the rule-area toolbar tool). Select the affected copper layers and prohibit tracks, vias, pours and other objects where required. Inspect the footprint’s existing keepout before adding a second one.": "Crea el área de reglas de la antena con **Añadir → Dibujar áreas de reglas** (*Place → Add Rule Area*) o con la herramienta de la barra. Elige las capas de cobre afectadas y prohíbe pistas, vías, rellenos y otros objetos donde haga falta. Mira el área libre que ya trae la huella antes de agregar otra.",
+  "Place the USB ESD protection directly behind the connector, with a short ground path. Keep the buck VIN bypass, switching node, inductor and output capacitors arranged according to the regulator’s layout guidance. Keep module decoupling at the relevant supply pads.": "Pon la protección ESD del USB justo detrás del conector, con un camino corto a tierra. Ordena el condensador de VIN, el nodo de conmutación, el inductor y los condensadores de salida del buck según la guía del regulador. Deja el desacoplo del módulo en sus pads de alimentación.",
+  "Position BMI270 with a recorded axis direction and appropriate mechanical coupling. Place BME688 where ambient air can reach it, away from heat sources. Place buttons and test points where they remain accessible in the enclosure.": "Coloca el BMI270 con la dirección de los ejes anotada y un acoplamiento mecánico adecuado. Pon el BME688 donde le llegue el aire del ambiente, lejos de fuentes de calor. Deja los botones y puntos de prueba accesibles dentro de la carcasa.",
+  "Inspect the unrouted ratsnest. Use M/R to reduce crossings and create routing channels; verify courtyard and mechanical clearances. Save the unrouted G2 layout before drawing tracks.": "Mira las conexiones pendientes sin trazar. Usa M/R para reducir cruces y abrir canales de trazado; verifica los courtyards y las distancias mecánicas. Guarda el layout G2 sin trazar antes de dibujar pistas.",
+  "KiCad 10.0.8: board outline, component groups, antenna keepout and ratsnest of `Telemetry_Node` prior to routing. The real placement must include the exact sensors and buck components.": "KiCad 10.0.8: contorno, grupos de componentes, área libre de la antena y conexiones pendientes de `Telemetry_Node` antes del trazado. La colocación real debe incluir los sensores y los componentes del buck exactos.",
+  "Check your design": "Revisa tu diseño",
+  "**Evidence to submit:** Save a top-side placement screenshot, a zoom of the antenna restriction and a power-stage zoom. Record the keepout dimensions and source, orientation of the IMU and mechanical assumptions.": "**Evidencia para entregar:** guarda una captura de la colocación superior, otra de la restricción de la antena y otra de la etapa de potencia. Anota las medidas y la fuente del área libre, la orientación de la IMU y los supuestos mecánicos."
+ }
+}

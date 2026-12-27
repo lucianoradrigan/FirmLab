@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "protection-devices-belong-at-the-entry-point",
+ "reviewed": false,
+ "title": {
+  "en": "Protection devices belong at the entry point",
+  "es": "Las protecciones van en el punto de entrada"
+ },
+ "texts": {
+  "Diagram: External connector, TVS / protection, Protected IC, short transient path to reference/chassis as designed": "Diagrama: conector externo, TVS o protección, CI protegido, camino corto del transitorio a la referencia o al chasis según el diseño",
+  "A TVS device can be electrically present but physically ineffective if the transient current must travel a long inductive path before it reaches the protection component.": "Un TVS puede estar conectado eléctricamente y no servir físicamente si el transitorio debe recorrer un camino largo e inductivo antes de llegar a él."
+ }
+}

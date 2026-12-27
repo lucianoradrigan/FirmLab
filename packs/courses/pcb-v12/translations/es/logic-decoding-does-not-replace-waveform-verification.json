@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "logic-decoding-does-not-replace-waveform-verification",
+ "reviewed": false,
+ "title": {
+  "en": "Logic decoding does not replace waveform verification",
+  "es": "Decodificar la lógica no reemplaza verificar la forma de onda"
+ },
+ "texts": {
+  "A logic analyzer is excellent for answering protocol questions: Was an I$^2$C address acknowledged? Did SPI clock the expected number of bits? Did a reset or interrupt occur at the expected time? But a successful digital decode does not prove that the analog waveform has adequate margin. When an interface is intermittent, combine protocol evidence with voltage, edge-shape, and timing measurements when needed.": "Un analizador lógico es excelente para preguntas de protocolo: ¿se reconoció una dirección I$^2$C? ¿Dio SPI la cantidad esperada de ciclos? ¿Ocurrió un reset o una interrupción a tiempo? Pero que la decodificación digital salga bien no prueba que la forma de onda analógica tenga margen. Si una interfaz falla a veces, combina la evidencia de protocolo con mediciones de tensión, forma del flanco y tiempos.",
+  "Check your design": "Revisa tu diseño",
+  "For each communication interface, identify one tool for protocol evidence and one method for electrical evidence. Example: logic analyzer for I$^2$C transaction decoding, oscilloscope for rise time and logic-level margin.": "Para cada interfaz de comunicación, elige una herramienta de evidencia de protocolo y un método de evidencia eléctrica. Por ejemplo: analizador lógico para decodificar I$^2$C, y osciloscopio para el tiempo de subida y el margen de niveles."
+ }
+}

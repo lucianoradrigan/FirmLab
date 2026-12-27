@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "trace-corner-geometry-convention-versus-priority",
+ "reviewed": false,
+ "title": {
+  "en": "Trace corner geometry: convention versus priority",
+  "es": "Esquinas de las pistas: costumbre y prioridad"
+ },
+ "texts": {
+  "Clean 45-degree routing is a useful convention, especially for readability and manufacturing consistency. However, students should not treat one 90-degree corner as a universal catastrophic error.": "Trazar a 45 grados es una costumbre útil, sobre todo por legibilidad y consistencia de fabricación. Pero una esquina de 90 grados no es un error catastrófico universal.",
+  "Common mistake": "Error común",
+  "A 90-degree corner does not automatically ruin a signal.": "Una esquina de 90 grados no arruina la señal automáticamente.",
+  "Priority": "Prioridad",
+  "First control return continuity, loop area, placement, decoupling, trace geometry, and actual impedance/timing requirements.": "Controla primero la continuidad del retorno, el área del lazo, la colocación, el desacoplo, la geometría de la pista y los requisitos reales de impedancia y tiempo."
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "oscilloscope-probing-loop-area-can-become-the-signal",
+ "reviewed": false,
+ "title": {
+  "en": "Oscilloscope probing: loop area can become the signal",
+  "es": "Sondas de osciloscopio: el área del lazo puede volverse la señal"
+ },
+ "texts": {
+  "The source guide emphasizes a common high-speed measurement error: a long probe ground lead forms a relatively large inductive loop. On a node with fast $di/dt$ or $dv/dt$, that loop can pick up magnetic field or create its own resonance, showing ringing that changes when the probe lead is moved.": "La guía de origen insiste en un error común al medir señales rápidas: el cable largo de tierra de la sonda forma un lazo inductivo bastante grande. En un nodo con $di/dt$ o $dv/dt$ alto, ese lazo puede captar campo magnético o crear su propia resonancia, y mostrar una oscilación que cambia al mover el cable.",
+  "A useful diagnostic is to repeat the same measurement with a short ground spring or another low-inductance connection. If the apparent ringing changes dramatically with probe geometry, treat the original waveform as suspect until the measurement setup has been validated.": "Un diagnóstico útil es repetir la misma medición con un resorte de tierra corto u otra conexión de baja inductancia. Si la oscilación aparente cambia mucho con la geometría de la sonda, trata la forma de onda original como sospechosa hasta validar el montaje de medición.",
+  "Diagram: Large probe loop, long ground lead more loop inductance / pickup, Short ground spring, smaller loop more trustworthy fast-edge measurement": "Diagrama: lazo grande de la sonda, un cable de tierra largo da más inductancia y captación; resorte de tierra corto, un lazo más chico mide los flancos rápidos con más confianza"
+ }
+}

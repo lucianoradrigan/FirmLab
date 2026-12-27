@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "when-a-trace-becomes-a-transmission-line",
+ "reviewed": false,
+ "title": {
+  "en": "When a trace becomes a transmission line",
+  "es": "Cuándo una pista pasa a ser una línea de transmisión"
+ },
+ "texts": {
+  "A PCB trace does not become a transmission line because of its label or because the clock frequency looks high. The important comparison is the electrical length of the interconnect versus the time scale of the signal edge or RF waveform.": "Una pista no se vuelve línea de transmisión por su nombre ni porque la frecuencia del reloj parezca alta. La comparación importante es la longitud eléctrica de la conexión frente a la escala de tiempo del flanco o de la onda de RF.",
+  "Core relationships": "Relaciones centrales",
+  "Use these as engineering estimates; the actual interconnect is defined by geometry, material, and frequency.": "Úsalas como estimaciones de ingeniería; la conexión real la definen la geometría, el material y la frecuencia.",
+  "Diagram: Lumped approximation Interconnect electrically short; voltage/current nearly uniform., Transition region Delay no longer negligible; reflections and return path matter., Transmission-line behavior Wave propagation, Z_0, discontinuities, and termination dominate.": "Diagrama: aproximación concentrada, conexión eléctricamente corta, tensión y corriente casi uniformes; zona de transición, el retardo ya cuenta, importan las reflexiones y el retorno; comportamiento de línea, dominan la propagación, Z_0, las discontinuidades y la terminación.",
+  "Engineering rule": "Regla de ingeniería",
+  "A moderate-frequency digital interface can still require transmission-line treatment if its rise/fall time is fast. Conversely, a short RF connection may be electrically small at one frequency and significant at another. Do not decide from clock frequency alone.": "Una interfaz digital de frecuencia moderada puede necesitar tratamiento de línea de transmisión si su flanco es rápido. Y al revés, una conexión corta de RF puede ser eléctricamente pequeña a una frecuencia e importante a otra. No decidas solo por la frecuencia del reloj."
+ }
+}

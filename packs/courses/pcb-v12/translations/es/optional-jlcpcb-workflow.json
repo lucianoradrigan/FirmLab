@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "optional-jlcpcb-workflow",
+ "reviewed": false,
+ "title": {
+  "en": "Optional JLCPCB workflow",
+  "es": "Flujo opcional con JLCPCB"
+ },
+ "texts": {
+  "The community JLCPCB Tools plugin for KiCad can create Gerber and Excellon files, BOM, and CPL data, assign LCSC part numbers using the JLCPCB parts database, and work with KiCad 10 named design variants. Treat this as a productivity layer on top of a manufacturing workflow you already understand.": "El complemento comunitario JLCPCB Tools para KiCad puede crear Gerber y Excellon, BOM y CPL, asignar números de parte LCSC con la base de datos de JLCPCB y trabajar con las variantes con nombre de KiCad 10. Trátalo como una capa de productividad sobre un flujo de fabricación que ya entiendes."
+ }
+}

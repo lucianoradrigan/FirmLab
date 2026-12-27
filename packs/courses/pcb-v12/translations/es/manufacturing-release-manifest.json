@@ -1,0 +1,26 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "manufacturing-release-manifest",
+ "reviewed": false,
+ "title": {
+  "en": "Manufacturing release manifest",
+  "es": "Manifiesto de la entrega de fabricación"
+ },
+ "texts": {
+  "**Field**": "**Campo**",
+  "Release value": "Valor de la entrega",
+  "**Project / board name**": "**Nombre del proyecto o placa**",
+  "**PCB revision**": "**Revisión de la PCB**",
+  "**Source commit / tag**": "**Commit o etiqueta de la fuente**",
+  "**KiCad version**": "**Versión de KiCad**",
+  "**Fabricator / stackup revision**": "**Fabricante y revisión del apilado**",
+  "**Gerber + drill archive**": "**Archivo de Gerber y taladros**",
+  "**BOM revision**": "**Revisión de la BOM**",
+  "**Position/CPL revision**": "**Revisión de posiciones o CPL**",
+  "**Assembly drawing / notes**": "**Plano o notas de montaje**",
+  "**Review record**": "**Registro de revisión**",
+  "**Bring-up / acceptance plan**": "**Plan de puesta en marcha y aceptación**",
+  "**Known deviations**": "**Desviaciones conocidas**",
+  "**Release date / approver**": "**Fecha y persona que aprueba**"
+ }
+}

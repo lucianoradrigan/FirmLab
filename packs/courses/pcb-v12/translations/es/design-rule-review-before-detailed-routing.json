@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "design-rule-review-before-detailed-routing",
+ "reviewed": false,
+ "title": {
+  "en": "Design-rule review before detailed routing",
+  "es": "Revisar las reglas antes del trazado detallado"
+ },
+ "texts": {
+  "Before committing to a dense layout, review the rule database itself.": "Antes de comprometerte con un layout denso, revisa la propia base de reglas.",
+  "Check your design": "Revisa tu diseño",
+  "Do global constraints match the intended fabricator with reasonable margin?": "¿Coinciden las restricciones globales con el fabricante previsto, con un margen razonable?",
+  "Are power, high-current, controlled-impedance, and sensitive nets grouped intentionally?": "¿Están agrupadas a propósito las redes de potencia, corriente alta, impedancia controlada y sensibles?",
+  "Are important spatial restrictions encoded as rule areas rather than remembered informally?": "¿Están las restricciones espaciales importantes escritas como áreas de reglas, en lugar de recordarse de memoria?",
+  "Are hard requirements expressed as enforceable rules rather than only preferred net-class defaults?": "¿Están los requisitos obligatorios escritos como reglas exigibles, y no solo como valores preferidos de una clase?",
+  "For high-speed nets, does the stackup correspond to the real reference plane and dielectric geometry?": "En las redes de alta velocidad, ¿corresponde el apilado al plano de referencia y al dieléctrico reales?",
+  "Can another engineer identify where every non-default rule value came from?": "¿Puede otra persona saber de dónde salió cada valor que no es el de fábrica?"
+ }
+}

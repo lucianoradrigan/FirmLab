@@ -1,0 +1,21 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "kicad-10-tuning-profiles-connect-stackup-to-routing-geometry",
+ "reviewed": false,
+ "title": {
+  "en": "KiCad 10 tuning profiles connect stackup to routing geometry",
+  "es": "Los perfiles de ajuste de KiCad 10 unen el apilado con la geometría de trazado"
+ },
+ "texts": {
+  "KiCad 10 adds a useful bridge between high-speed theory and layout practice through tuning profiles. A tuning profile can define per-layer single-ended or differential geometry, select reference layers, and store propagation delay for tracks and vias. When the profile is assigned to a net class, the interactive router can use those geometries and the tuning tools can work in the time domain.": "KiCad 10 agrega con los perfiles de ajuste un puente útil entre la teoría de alta velocidad y el layout. Un perfil define por capa la geometría simple o diferencial, elige capas de referencia y guarda el retardo de propagación de pistas y vías. Cuando se asigna a una clase de red, el enrutador usa esas geometrías y las herramientas de ajuste trabajan en el tiempo.",
+  "For a controlled-impedance route, the workflow should be:": "Para una pista de impedancia controlada, el flujo debería ser:",
+  "Configure the real board stackup with dielectric thicknesses and materials.": "Configurar el apilado real, con espesores y materiales del dieléctrico.",
+  "Define the target interface impedance from the component/interface specification.": "Definir la impedancia objetivo con la especificación del componente o de la interfaz.",
+  "Create a tuning profile and calculate or enter the per-layer geometry.": "Crear un perfil de ajuste y calcular o escribir la geometría de cada capa.",
+  "Assign that tuning profile to the relevant net class.": "Asignar ese perfil a la clase de red correspondiente.",
+  "Add a custom rule if an actual delay, length, or skew window must be enforced.": "Agregar una regla personalizada si hay que exigir un intervalo real de retardo, longitud o desfase.",
+  "Route, tune only as required, and run DRC with the intended rule severity enabled.": "Trazar, ajustar solo lo necesario y ejecutar el DRC con la severidad prevista activa.",
+  "Common mistake": "Error común",
+  "Creating a “90-ohm” or “50-ohm” net class by copying a trace width from another board. Controlled impedance is a stackup result: dielectric thickness, material properties, copper geometry, solder mask, and manufacturer process all matter.": "Crear una clase «90 ohmios» o «50 ohmios» copiando el ancho de otra placa. La impedancia controlada es un resultado del apilado: importan el espesor y el material del dieléctrico, la geometría del cobre, la máscara y el proceso del fabricante."
+ }
+}

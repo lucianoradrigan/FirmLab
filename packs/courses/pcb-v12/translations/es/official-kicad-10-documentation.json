@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "official-kicad-10-documentation",
+ "reviewed": false,
+ "title": {
+  "en": "Official KiCad 10 documentation",
+  "es": "Documentación oficial de KiCad 10"
+ },
+ "texts": {
+  "Menu names and defaults can differ with patch release, platform and localization. The following official manuals are the source for the software workflow; the figures in this appendix are separately labelled instructional references.": "Los nombres de menú y los valores de fábrica pueden cambiar con la versión, la plataforma y el idioma. Los siguientes manuales oficiales son la fuente del flujo de trabajo; las figuras de este apéndice son referencias didácticas rotuladas aparte.",
+  "[https://docs.kicad.org/10.0/en/getting_started_in_kicad/getting_started_in_kicad.html]{1}": "[https://docs.kicad.org/10.0/en/getting_started_in_kicad/getting_started_in_kicad.html]{1}",
+  "[https://docs.kicad.org/10.0/en/eeschema/eeschema.html]{1}": "[https://docs.kicad.org/10.0/en/eeschema/eeschema.html]{1}",
+  "[https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html]{1}": "[https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html]{1}",
+  "[https://docs.kicad.org/10.0/en/gerbview/gerbview.html]{1}": "[https://docs.kicad.org/10.0/en/gerbview/gerbview.html]{1}"
+ }
+}

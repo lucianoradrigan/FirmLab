@@ -1,0 +1,30 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-13-capture-name-insert-and-validate-the-evidence",
+ "reviewed": false,
+ "title": {
+  "en": "Step 13: Capture, name, insert and validate the evidence",
+  "es": "Paso 13: captura, nombra, inserta y valida la evidencia"
+ },
+ "texts": {
+  "Open the specified project revision and editor. Choose a readable zoom; include relevant title, layer visibility, net names, rule values and selected objects. Prefer a native screenshot at 1600 pixels wide or greater. Use the operating system’s screenshot utility and save losslessly as PNG.": "Abre la revisión del proyecto y el editor indicados. Elige un zoom legible; incluye el título, las capas visibles, los nombres de red, los valores de las reglas y los objetos seleccionados que importen. Es mejor una captura nativa de 1600 píxeles de ancho o más. Usa la herramienta de captura del sistema operativo y guarda sin pérdida, en PNG.",
+  "Keep the raw image in the project evidence directory. If a teaching annotation is useful, copy the PNG and add numbered callouts or arrows without covering pads or error text. Mark any joined before/after images with their revision identifiers. Never modify an error count.": "Guarda la imagen en bruto en la carpeta de evidencia del proyecto. Si sirve anotarla, copia el PNG y agrega números o flechas sin tapar pads ni textos de error. Marca las imágenes unidas de antes y después con su revisión. Nunca modifiques un conteo de errores.",
+  "Open `assets/kicad_tutorials/README.md`. Copy the applicable file into `assets/kicad_tutorials/` using the exact filename (case sensitive). The 30 existing conditional figure slots will use the PNG when present; unmatched slots remain explicitly labelled placeholders. Do not rename the LaTeX figure label.": "Abre `assets/kicad_tutorials/README.md`. Copia el archivo correspondiente en `assets/kicad_tutorials/` con su nombre exacto (distingue mayúsculas). Los 30 espacios condicionales usarán el PNG cuando exista; los que falten siguen rotulados como pendientes. No cambies la etiqueta de la figura en LaTeX.",
+  "Recompile `main.tex` in Overleaf (pdfLaTeX) or use `latexmk -pdf main.tex` locally. Inspect each changed figure at normal zoom. If text is too small, crop the raw screenshot around the relevant panel or use multiple detailed views; do not upscale a low-resolution capture as a substitute for a new one.": "Compila otra vez `main.tex` en Overleaf (pdfLaTeX) o usa `latexmk -pdf main.tex` en tu equipo. Mira cada figura cambiada con zoom normal. Si el texto es muy pequeño, recorta la captura en bruto alrededor del panel o usa varias vistas; no amplíes una captura de baja resolución en lugar de hacer una nueva.",
+  "Complete the evidence log, linking each capture to CAD file, gate, revision, ERC/DRC report, design assumption and reviewer. Preserve actual raw reports and Gerbers separately. Compare the final PDF against the evidence log; a capture alone never authorizes manufacturing.": "Completa el registro de evidencia y une cada captura con el archivo CAD, el control, la revisión, el informe de ERC o DRC, el supuesto de diseño y quién revisó. Conserva aparte los informes en bruto y los Gerber reales. Compara el PDF final con el registro; una captura sola nunca autoriza a fabricar.",
+  "Field": "Campo",
+  "Example (illustrative record, not a result)": "Ejemplo (registro ilustrativo, no un resultado)",
+  "Capture": "Captura",
+  "Revision / gate": "Revisión y control",
+  "revA-test01 / G4 (disposable copy)": "revA-test01 / G4 (copia desechable)",
+  "Action": "Acción",
+  "Change one supply-track width below the training minimum": "Cambiar el ancho de una pista de alimentación por debajo del mínimo de práctica",
+  "Expected / observed": "Esperado y observado",
+  "Expected width violation; observed: fill from real DRC": "Esperado: violación de ancho; observado: se completa con el DRC real",
+  "Resolution": "Solución",
+  "Restore width, re-run, attach corrected report": "Restaurar el ancho, repetir y adjuntar el informe corregido",
+  "Review": "Revisión",
+  "Name/date and open issues; fill during laboratory": "Nombre, fecha y asuntos abiertos; se completa durante el laboratorio",
+  "*A blank machine-readable capture log is supplied in examples/kicad_protocol/capture_log.csv.*": "*En examples/kicad_protocol/capture_log.csv hay un registro de capturas en blanco que un programa puede leer.*"
+ }
+}

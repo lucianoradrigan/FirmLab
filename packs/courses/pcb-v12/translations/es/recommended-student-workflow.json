@@ -1,0 +1,25 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "recommended-student-workflow",
+ "reviewed": false,
+ "title": {
+  "en": "Recommended student workflow",
+  "es": "Flujo de trabajo recomendado para estudiantes"
+ },
+ "texts": {
+  "Create project and revision structure.": "Crea el proyecto y la estructura de revisiones.",
+  "Capture schematic with readable functional blocks.": "Dibuja el esquemático en bloques funcionales legibles.",
+  "Annotate and assign exact footprints.": "Numera los componentes y asigna las huellas exactas.",
+  "Run ERC and document exceptions.": "Ejecuta el ERC y documenta las excepciones.",
+  "Update PCB from schematic.": "Actualiza la PCB desde el esquemático.",
+  "Configure stackup, constraints, and net classes.": "Configura el apilado, las restricciones y las clases de red.",
+  "Place mechanical features and critical components.": "Coloca la mecánica y los componentes críticos.",
+  "Route critical current/signal paths, then ordinary nets.": "Traza los caminos críticos de corriente y señal, y después las redes comunes.",
+  "Add/fill zones and review return-path continuity.": "Agrega y rellena zonas y revisa la continuidad del retorno.",
+  "Run DRC; resolve or document every issue.": "Ejecuta el DRC; resuelve o documenta cada aviso.",
+  "Inspect the board in 3D.": "Mira la placa en 3D.",
+  "Generate Gerbers and drill files; generate BOM/position data if assembling.": "Genera los Gerber y los taladros; y la BOM y las posiciones si habrá montaje.",
+  "Inspect the exported package in GerbView.": "Revisa el paquete exportado en GerbView.",
+  "Tag/version the exact release used for manufacturing.": "Etiqueta la versión exacta que se usó para fabricar."
+ }
+}

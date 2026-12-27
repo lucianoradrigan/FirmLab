@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "assembly-bring-up-and-debugging-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Assembly, Bring-Up, and Debugging",
+  "es": "Montaje, puesta en marcha y depuración"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Plan a controlled first power-up, instrument the board before failure occurs, isolate subsystems, use measurement tools without introducing misleading artifacts, and preserve a traceable record of rework and evidence.": "Planear un primer encendido controlado, instrumentar la placa antes de que ocurra una falla, aislar subsistemas, usar los instrumentos sin introducir artefactos engañosos y conservar un registro rastreable de los retrabajos y la evidencia."
+ }
+}

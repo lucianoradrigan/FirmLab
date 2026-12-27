@@ -1,0 +1,28 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "short-review-questions-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Short Review Questions",
+  "es": "Preguntas cortas de repaso"
+ },
+ "texts": {
+  "Why can two boards with the same schematic behave differently?": "¿Por qué dos placas con el mismo esquemático pueden comportarse distinto?",
+  "What is the difference between a net and a current loop?": "¿Qué diferencia hay entre una red y un lazo de corriente?",
+  "Why is a decoupling capacitor not judged only by visual distance from an IC?": "¿Por qué un condensador de desacoplo no se juzga solo por su distancia visual al CI?",
+  "What information must be checked before trusting a footprint?": "¿Qué información hay que comprobar antes de confiar en una huella?",
+  "Why can splitting a ground plane make a noise problem worse?": "¿Por qué dividir un plano de tierra puede empeorar un problema de ruido?",
+  "What is the difference between creepage and clearance?": "¿Qué diferencia hay entre fuga superficial (creepage) y separación (clearance)?",
+  "Why should a high-current path be reviewed end-to-end?": "¿Por qué se revisa de extremo a extremo un camino de corriente alta?",
+  "What is the high-$di/dt$ loop in a switching regulator and why is its area important?": "¿Cuál es el lazo con $di/dt$ alto de un regulador conmutado y por qué importa su área?",
+  "What can ERC detect, and what can it not prove?": "¿Qué puede detectar el ERC y qué no puede demostrar?",
+  "What does DRC check that ERC cannot?": "¿Qué comprueba el DRC que el ERC no puede?",
+  "Why should Gerber files be inspected after export?": "¿Por qué hay que revisar los Gerber después de exportarlos?",
+  "What is the purpose of a net class?": "¿Para qué sirve una clase de red?",
+  "When is length matching justified?": "¿Cuándo se justifica igualar longitudes?",
+  "Why is edge rate more relevant than clock frequency for transmission-line effects?": "¿Por qué la rapidez del flanco importa más que la frecuencia del reloj en los efectos de línea de transmisión?",
+  "What measurements would you make if an MCU resets when a motor starts?": "¿Qué medirías si un MCU se reinicia cuando arranca un motor?",
+  "**Design. Review. Measure. Learn.**": "**Diseña. Revisa. Mide. Aprende.**",
+  "A PCB is finished only when the physical implementation has been verified against the system requirements.": "Una PCB está terminada solo cuando su implementación física se verificó frente a los requisitos del sistema."
+ }
+}

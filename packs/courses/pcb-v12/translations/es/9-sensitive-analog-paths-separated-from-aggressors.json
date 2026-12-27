@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "9-sensitive-analog-paths-separated-from-aggressors",
+ "reviewed": false,
+ "title": {
+  "en": "9. Sensitive analog paths separated from aggressors",
+  "es": "9. Caminos analógicos sensibles, lejos de los agresores"
+ },
+ "texts": {
+  "Noise can couple capacitively from changing voltage, inductively from changing current, conductively through shared supply/return impedance, or by radiation. High-impedance and low-amplitude analog nodes are particularly vulnerable.": "El ruido puede acoplarse por capacitancia cuando cambia una tensión, por inductancia cuando cambia una corriente, por conducción a través de impedancias compartidas de alimentación o retorno, o por radiación. Los nodos analógicos de alta impedancia y poca amplitud son los más vulnerables.",
+  "**Review.** Keep the analog front end close to its sensor/ADC, keep high-impedance nodes short, and separate them from switch nodes, inductors, motor/PWM paths, and fast clocks. Check shared return impedance as carefully as physical distance.": "**Revisión.** Deja la entrada analógica cerca de su sensor o ADC, los nodos de alta impedancia cortos y todo separado de nodos de conmutación, inductores, motor o PWM y relojes rápidos. Comprueba la impedancia de retorno compartida con tanto cuidado como la distancia.",
+  "**Evidence before release.** Identify the three strongest expected aggressors and the most sensitive victim node; explain the coupling path you are preventing.": "**Evidencia antes de publicar.** Identifica los tres agresores más fuertes previstos y el nodo víctima más sensible; explica el acoplamiento que estás evitando."
+ }
+}

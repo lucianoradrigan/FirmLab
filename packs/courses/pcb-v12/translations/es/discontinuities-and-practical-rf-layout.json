@@ -1,0 +1,37 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "discontinuities-and-practical-rf-layout",
+ "reviewed": false,
+ "title": {
+  "en": "Discontinuities and practical RF layout",
+  "es": "Discontinuidades y layout práctico de RF"
+ },
+ "texts": {
+  "A controlled-impedance trace is uniform only while its geometry and reference environment remain uniform. Pads, vias, bends, width changes, branches, and connector launches alter the local electric and magnetic fields and behave like reactive discontinuities.": "Una pista de impedancia controlada es uniforme solo mientras lo sean su geometría y su referencia. Los pads, vías, curvas, cambios de ancho, ramales y transiciones de conector alteran los campos eléctrico y magnético locales y se comportan como discontinuidades reactivas.",
+  "**Discontinuity**": "**Discontinuidad**",
+  "Typical local effect": "Efecto local típico",
+  "**Width step**": "**Escalón de ancho**",
+  "local capacitance / inductance change": "cambio local de capacitancia o inductancia",
+  "**Via transition**": "**Cambio de capa por vía**",
+  "barrel + pad parasitics and return-path transition": "parásitos del barril y del pad, y transición del retorno",
+  "**Bend**": "**Curva**",
+  "field crowding and geometry change": "concentración del campo y cambio de geometría",
+  "**Pad / component**": "**Pad o componente**",
+  "local capacitance + package parasitics": "capacitancia local y parásitos del encapsulado",
+  "**T-junction**": "**Unión en T**",
+  "branch discontinuity": "discontinuidad del ramal",
+  "**Connector launch**": "**Transición del conector**",
+  "three-dimensional transition into the PCB": "transición tridimensional hacia la PCB",
+  "Connector launches are field transitions": "La salida de un conector es una transición de campo",
+  "A coaxial connector or SMA launch is not merely a mechanical attachment to a 50 $\\Omega$ trace. The connector’s center pin, launch pad, nearby ground contacts, via field, plane opening, and trace geometry form a three-dimensional transition. A good launch preserves both impedance and the field/return-current path through the interface.": "Un conector coaxial o SMA no es solo una unión mecánica a una pista de 50 $\\Omega$. El pin central, el pad, los contactos de tierra cercanos, las vías, la abertura del plano y la pista forman una transición tridimensional. Una buena transición conserva la impedancia y también el camino del campo y del retorno.",
+  "Diagram: coax / SMA, launch pad, controlled line, reference plane, nearby ground contacts / vias, manage geometry + return-current transition": "Diagrama: coaxial o SMA, pad de la transición, línea controlada, plano de referencia, contactos de tierra y vías cercanos; cuidar la geometría y la transición del retorno",
+  "Check your design": "Revisa tu diseño",
+  "For an RF connector launch, review the connector vendor’s recommended footprint, the fabricator stackup, the ground-contact path, pad/antipad geometry, via placement, and any EM-model or measurement evidence. Do not assume that a nominal 50 $\\Omega$ trace remains 50 $\\Omega$ through the connector pad by itself.": "En la transición de un conector de RF, revisa la huella recomendada por su fabricante, el apilado, el camino del contacto de tierra, la geometría de pad y antipad, las vías y cualquier evidencia de modelo EM o medición. No supongas que una pista nominal de 50 $\\Omega$ sigue siendo de 50 $\\Omega$ a través del pad del conector.",
+  "Solder mask": "Máscara de soldadura",
+  "Solder mask is part of the electromagnetic geometry above a surface transmission line. For precision RF routing, include it in the impedance model when its effect is relevant or follow the fabricator’s controlled-impedance recommendation.": "La máscara forma parte de la geometría electromagnética sobre una línea de superficie. En RF de precisión, inclúyela en el modelo de impedancia cuando su efecto importe, o sigue la recomendación de impedancia controlada del fabricante.",
+  "Ground continuity": "Continuidad de la tierra",
+  "Keep a high-integrity reference below RF lines. At layer changes or grounded coplanar structures, nearby ground vias can help the return current transition and suppress unwanted field spreading.": "Mantén una referencia íntegra debajo de las líneas de RF. En los cambios de capa o las estructuras coplanares con tierra, las vías cercanas ayudan a la transición del retorno y limitan la dispersión del campo.",
+  "Advanced topic · awareness": "Tema avanzado · para conocer",
+  "Full-wave or 2.5D/3D EM analysis becomes increasingly valuable for connector launches, antenna feeds, coupled lines, filters, resonant structures, dense via fields, and geometries whose dimensions are a meaningful fraction of wavelength. Do not simulate everything; simulate the structures whose field behavior dominates risk.": "El análisis EM de onda completa, 2.5D o 3D, vale cada vez más en transiciones de conector, alimentaciones de antena, líneas acopladas, filtros, estructuras resonantes, grupos densos de vías y geometrías cuyo tamaño es una fracción importante de la longitud de onda. No simules todo; simula las estructuras cuyo campo domina el riesgo."
+ }
+}

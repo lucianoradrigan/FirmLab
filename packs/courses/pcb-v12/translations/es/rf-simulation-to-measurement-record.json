@@ -1,0 +1,23 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "rf-simulation-to-measurement-record",
+ "reviewed": false,
+ "title": {
+  "en": "RF simulation-to-measurement record",
+  "es": "Registro de simulación y medición de RF"
+ },
+ "texts": {
+  "Item": "Elemento",
+  "Simulation assumption": "Supuesto de la simulación",
+  "As-built / measurement": "Lo construido o medido",
+  "Difference / action": "Diferencia o acción",
+  "Stackup / $\\varepsilon_r$": "Apilado / $\\varepsilon_r$",
+  "Trace geometry": "Geometría de la pista",
+  "Connector / launch": "Conector y transición",
+  "Calibration reference plane": "Plano de referencia de la calibración",
+  "$S_{11}$ requirement": "Requisito de $S_{11}$",
+  "$S_{21}$ requirement": "Requisito de $S_{21}$",
+  "Touchstone file ID": "Identificador del archivo Touchstone",
+  "The value of these records is continuity between revisions. A later engineer should be able to answer what was built, what was measured, what changed, and why the next revision differs without reconstructing the story from memory.": "El valor de estos registros es la continuidad entre revisiones. Otra persona debería poder responder más adelante qué se construyó, qué se midió, qué cambió y por qué la revisión siguiente es distinta, sin reconstruir la historia de memoria."
+ }
+}

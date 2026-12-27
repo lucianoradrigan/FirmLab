@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "layer-transitions-need-a-return-transition",
+ "reviewed": false,
+ "title": {
+  "en": "Layer transitions need a return transition",
+  "es": "Un cambio de capa necesita un cambio del retorno"
+ },
+ "texts": {
+  "When a high-frequency signal changes reference layers, its return current also needs a short connection between those references. A nearby stitching via is a common solution when both references are ground.": "Cuando una señal de alta frecuencia cambia de capa de referencia, su retorno también necesita una conexión corta entre esas referencias. Una vía de costura cercana es una solución común cuando las dos son tierra."
+ }
+}

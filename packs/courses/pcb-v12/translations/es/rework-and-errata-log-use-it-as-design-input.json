@@ -1,0 +1,22 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "rework-and-errata-log-use-it-as-design-input",
+ "reviewed": false,
+ "title": {
+  "en": "Rework and errata log - use it as design input",
+  "es": "Registro de retrabajos y erratas: úsalo como dato de diseño"
+ },
+ "texts": {
+  "A rework that makes the prototype function is only the beginning. The fix must be translated back into the design source or explicitly rejected with a reason. The next PCB revision should not depend on remembering which wire was added on the bench.": "Un retrabajo que hace funcionar el prototipo es solo el comienzo. El arreglo debe volver a la fuente del diseño o rechazarse con una razón. La revisión siguiente no debe depender de recordar qué cable se agregó en el banco.",
+  "ID": "ID",
+  "Condition": "Condición",
+  "Symptom / evidence": "Síntoma o evidencia",
+  "Rework tried": "Retrabajo probado",
+  "Disposition for next revision": "Qué se decide para la revisión siguiente",
+  "*Source basis: *PCB Design Engineering Guide*, bring-up, lab-technique, version-control, and rework guidance. The run-sheet and worksheet formats are handbook implementations of that workflow.*": "*Fuente: *PCB Design Engineering Guide*, guías de puesta en marcha, técnica de laboratorio, control de versiones y retrabajo. Las hojas de ensayo y de trabajo son la versión de este handbook de ese flujo.*",
+  "Common mistake": "Error común",
+  "Changing firmware, hardware, probe setup, and supply conditions simultaneously. Change one thing at a time and keep a short fault log so the evidence remains interpretable.": "Cambiar a la vez el firmware, el hardware, la sonda y la alimentación. Cambia una cosa cada vez y lleva un registro corto de fallas para que la evidencia se pueda interpretar.",
+  "Lab task": "Tarea de laboratorio",
+  "Write a bring-up checklist for Project 1 before the board exists. Specify expected rail voltages, maximum current limit for first power, where to measure, what must be true before programming, and the fallback action if the current limit is reached.": "Escribe la lista de puesta en marcha del Proyecto 1 antes de que exista la placa. Especifica las tensiones esperadas, el límite de corriente del primer encendido, dónde medir, qué debe cumplirse antes de programar y qué hacer si se llega al límite de corriente."
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "routing-and-reference-paths",
+ "reviewed": false,
+ "title": {
+  "en": "Routing and reference paths",
+  "es": "Trazado y referencias"
+ },
+ "texts": {
+  "High-current paths meet drop and thermal requirements end-to-end.": "Los caminos de corriente alta cumplen la caída y la temperatura de extremo a extremo.",
+  "Critical signals have continuous reference return paths.": "Las señales críticas tienen un retorno continuo.",
+  "Plane splits and voids do not interrupt important return currents.": "Las divisiones y huecos del plano no cortan retornos importantes.",
+  "Layer changes include appropriate return-path transitions.": "Los cambios de capa incluyen una transición adecuada del retorno.",
+  "Differential/controlled-impedance routes use confirmed stackup geometry.": "Las pistas diferenciales o de impedancia controlada usan la geometría del apilado confirmado.",
+  "Length matching follows an actual timing/skew budget.": "El ajuste de longitud sigue un presupuesto real de tiempo o desfase.",
+  "Copper pours have no unintended floating islands or narrow high-impedance necks.": "Las zonas de cobre no tienen islas flotantes ni cuellos angostos de alta impedancia."
+ }
+}

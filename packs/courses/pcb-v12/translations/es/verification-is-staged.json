@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "verification-is-staged",
+ "reviewed": false,
+ "title": {
+  "en": "Verification is staged",
+  "es": "La verificación se hace por etapas"
+ },
+ "texts": {
+  "Verification should happen throughout the project rather than as one final button press. ERC checks the schematic database, DRC checks the board database, the 3D viewer checks mechanical plausibility, and exported manufacturing files need an independent review because export itself can introduce mistakes.": "La verificación ocurre durante todo el proyecto, no como un botón final. El ERC comprueba el esquemático, el DRC comprueba la placa, el visor 3D comprueba si el montaje es posible, y los archivos exportados necesitan una revisión aparte, porque exportar también puede introducir errores."
+ }
+}

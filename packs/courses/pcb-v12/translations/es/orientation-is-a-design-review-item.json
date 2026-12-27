@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "orientation-is-a-design-review-item",
+ "reviewed": false,
+ "title": {
+  "en": "Orientation is a design-review item",
+  "es": "La orientación se revisa como parte del diseño"
+ },
+ "texts": {
+  "Pin 1, diode polarity, electrolytic polarity, LED cathode/anode, connector orientation, and switch numbering should be visible in both the CAD view and silkscreen. When an assembly file is generated, component rotation conventions also need review.": "El pin 1, la polaridad de diodos y electrolíticos, el cátodo y el ánodo del LED, la orientación de los conectores y la numeración de los interruptores deben verse en el CAD y en la serigrafía. Si se genera un archivo de montaje, también se revisan las convenciones de giro.",
+  "KiCad": "KiCad",
+  "KiCad keeps symbols and footprints in separate libraries. Use the Assign Footprints workflow for ordinary parts and the Footprint Editor when a verified custom land pattern is required. Project-specific libraries are useful for custom components that should travel with the design.": "KiCad guarda los símbolos y las huellas en bibliotecas separadas. Usa Asignar huellas (Assign Footprints) para las piezas comunes y el Editor de huellas (Footprint Editor) cuando haga falta una huella propia verificada. Las bibliotecas del proyecto sirven para componentes propios que deben viajar con el diseño.",
+  "Lab task": "Tarea de laboratorio",
+  "Choose one QFN IC, one connector, and one through-hole terminal block. For each, capture the datasheet mechanical drawing and complete a footprint verification sheet: package name, pitch, body, pad/hole sizes, pin-1 convention, and selected KiCad footprint.": "Elige un CI QFN, un conector y una bornera de agujero pasante. De cada uno, captura el plano mecánico de la hoja de datos y completa una hoja de verificación: encapsulado, paso, cuerpo, tamaño de pads y agujeros, convención del pin 1 y huella de KiCad elegida."
+ }
+}

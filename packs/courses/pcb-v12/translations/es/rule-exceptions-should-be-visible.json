@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "rule-exceptions-should-be-visible",
+ "reviewed": false,
+ "title": {
+  "en": "Rule exceptions should be visible",
+  "es": "Las excepciones a las reglas deben verse"
+ },
+ "texts": {
+  "A local override may be legitimate around a fine-pitch footprint or unusual connector. Document why the exception exists. A hidden override that only one designer remembers is a future manufacturing defect.": "Una excepción local puede ser legítima alrededor de una huella de paso fino o un conector raro. Documenta por qué existe. Una excepción escondida que recuerda una sola persona es un futuro defecto de fabricación.",
+  "Lab task": "Tarea de laboratorio",
+  "Create a Project 1 rules table before opening KiCad. Then implement it as Board Setup constraints and net classes. Include a short sentence explaining the origin of every non-default value.": "Haz una tabla de reglas del Proyecto 1 antes de abrir KiCad. Después aplícala como restricciones de Board Setup y clases de red. Explica en una frase corta de dónde sale cada valor que no sea el de fábrica."
+ }
+}

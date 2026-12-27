@@ -1,0 +1,21 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "the-project-ladder",
+ "reviewed": false,
+ "title": {
+  "en": "The project ladder",
+  "es": "La escalera de proyectos"
+ },
+ "texts": {
+  "The handbook uses three projects of increasing complexity. The same core ideas reappear at a higher level each time.": "El handbook usa tres proyectos de complejidad creciente. Las mismas ideas centrales vuelven cada vez en un nivel más alto.",
+  "**PROJECT 1**": "**PROYECTO 1**",
+  "**PROJECT 2**": "**PROYECTO 2**",
+  "**PROJECT 3**": "**PROYECTO 3**",
+  "2-layer student board": "Placa estudiantil de 2 capas",
+  "2-layer power board": "Placa de potencia de 2 capas",
+  "4-layer capstone": "Proyecto final de 4 capas",
+  "LDO, LED, button, I$^2$C sensor": "LDO, LED, botón, sensor I$^2$C",
+  "Buck regulator and load": "Regulador buck y carga",
+  "MCU, sensor/ADC, bus, motor": "MCU, sensor/ADC, bus, motor"
+ }
+}

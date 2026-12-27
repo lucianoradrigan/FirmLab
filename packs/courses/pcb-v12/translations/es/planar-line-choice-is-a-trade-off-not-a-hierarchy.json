@@ -1,0 +1,29 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "planar-line-choice-is-a-trade-off-not-a-hierarchy",
+ "reviewed": false,
+ "title": {
+  "en": "Planar-line choice is a trade-off, not a hierarchy",
+  "es": "Elegir la línea plana es un compromiso, no una jerarquía"
+ },
+ "texts": {
+  "The microstrip reference compares planar structures by achievable impedance, conductor/dielectric/radiation loss, tolerance sensitivity, component mounting, and fabrication constraints. The important PCB lesson is not that one structure is always superior, but that each changes what dimensions and return paths control the field.": "La referencia sobre microstrip compara estructuras planas por la impedancia que se puede lograr, las pérdidas de conductor, dieléctrico y radiación, la sensibilidad a tolerancias, el montaje de componentes y las restricciones de fabricación. La lección no es que una estructura sea siempre superior, sino que cada una cambia qué medidas y retornos controlan el campo.",
+  "**Structure**": "**Estructura**",
+  "Practical strengths": "Ventajas prácticas",
+  "Practical cautions": "Cuidados prácticos",
+  "**Microstrip**": "**Microstrip**",
+  "simple routing and probing; direct connection to surface components": "trazado y medición simples; conexión directa a componentes de superficie",
+  "fields partly in air; exposed to nearby structures; depends strongly on plane spacing and material": "campos en parte en el aire; expuesta a estructuras cercanas; depende mucho de la distancia al plano y del material",
+  "**Grounded CPW**": "**CPW con tierra**",
+  "same-layer ground can help launch integration and local field control": "la tierra en la misma capa ayuda a la transición y al control local del campo",
+  "gap dimension and via-ground continuity become additional controlled geometry": "el espacio y la continuidad de las vías de tierra pasan a ser geometría controlada",
+  "**Stripline**": "**Stripline**",
+  "fields are more contained between references": "los campos quedan más contenidos entre las referencias",
+  "requires internal-layer access and via transitions to surface components/connectors": "exige capas internas y vías hacia los componentes o conectores de superficie",
+  "**Slotline / CPS**": "**Slotline / CPS**",
+  "useful in specialized balanced or transition structures": "útil en estructuras balanceadas o de transición especializadas",
+  "not a default general-purpose PCB interconnect; mode behavior and transitions require RF-specific analysis": "no es una conexión de uso general en PCB; sus modos y transiciones piden análisis propio de RF",
+  "Advanced topic · awareness": "Tema avanzado · para conocer",
+  "The source text discusses slotline, coplanar structures, coupled microstrip, DGS, and SIW in depth. These are valuable RF/microwave structures but are intentionally kept as awareness topics here. Use the original RF references when a project deliberately employs those structures.": "El texto de origen trata a fondo slotline, estructuras coplanares, microstrip acoplada, DGS y SIW. Son estructuras valiosas de RF y microondas, pero aquí quedan a propósito como temas para conocer. Usa las referencias originales de RF cuando un proyecto las emplee a propósito."
+ }
+}

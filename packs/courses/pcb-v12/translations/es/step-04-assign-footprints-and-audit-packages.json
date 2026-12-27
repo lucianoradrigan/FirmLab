@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-04-assign-footprints-and-audit-packages",
+ "reviewed": false,
+ "title": {
+  "en": "Step 04: Assign footprints and audit packages",
+  "es": "Paso 04: asigna las huellas y audita los encapsulados"
+ },
+ "texts": {
+  "Open Tools $\\rightarrow$ Assign Footprints in Schematic Editor. Select a component in the middle list; filter the right-hand footprint list by library, name and pin count. Preview the selected footprint before assigning it.": "Abre **Herramientas → Asignar huellas** (*Tools → Assign Footprints*) en el Editor de esquemas. Selecciona un componente en la lista del medio; filtra la lista derecha por biblioteca, nombre y cantidad de pines. Mira la vista previa de la huella antes de asignarla.",
+  "For the WROOM-1 module confirm the antenna version (not WROOM-1U), pad numbering, ground pad and keepout. For the receptacle confirm exact manufacturer drawing, board-edge offset, shell tabs and data-pad mapping. For BMI270/BME688 compare LGA pitch, pin 1, mask and paste.": "En el módulo WROOM-1 confirma la versión de antena (no WROOM-1U), la numeración de pads, el pad de tierra y el área libre. En el receptáculo confirma el plano exacto del fabricante, la distancia al borde, las lengüetas y los pads de datos. En BMI270 y BME688 compara el paso LGA, el pin 1, la máscara y la pasta.",
+  "For a missing footprint open Footprint Editor, create a project-local library and footprint, set a suitable grid, then draw copper pads, F.Fab outline, F.CrtYd and silkscreen pin-1 indication using the recommended land pattern. Check the exposed pad number and paste windows, where applicable.": "Si falta una huella, abre el Editor de huellas (*Footprint Editor*), crea una biblioteca y una huella del proyecto, elige una rejilla adecuada y dibuja los pads, el contorno en F.Fab, F.CrtYd y la marca del pin 1 en la serigrafía según la huella recomendada. Comprueba el número del pad expuesto y las ventanas de pasta donde corresponda.",
+  "Apply assignments and save. Use the footprint preview or editor to cross-check the symbol pin number, footprint pad number and manufacturer pin function. For each IC record the check in the BOM or review table.": "Aplica las asignaciones y guarda. Con la vista previa o el editor, compara el número de pin del símbolo, el número de pad de la huella y la función del pin según el fabricante. Anota la comprobación de cada CI en la BOM o en la tabla de revisión.",
+  "Re-run ERC and save the G1 checkpoint. Resolve missing footprint assignments before transfer. A footprint that matches a symbol name is not necessarily the correct physical package.": "Ejecuta otra vez el ERC y guarda el control G1. Resuelve las huellas que falten antes de transferir. Una huella que coincide con el nombre del símbolo no es necesariamente el encapsulado físico correcto.",
+  "KiCad 10.0.8: Assign Footprints, with the libraries, the symbols and the footprint of each one. The listed parts belong to `Telemetry_Node`, not to the BOM of the worked project.": "KiCad 10.0.8: Asignar huellas, con las bibliotecas, los símbolos y la huella de cada uno. Las piezas de la lista son de `Telemetry_Node`, no de la BOM del proyecto resuelto.",
+  "Check your design": "Revisa tu diseño",
+  "**Evidence to submit:** Capture the actual assignment dialog and the footprint detail. For the QFN exercise use `custom_qfn_footprint.png` with pad numbers, exposed pad and fabrication/courtyard layers visible.": "**Evidencia para entregar:** captura el cuadro real de asignación y el detalle de la huella. En el ejercicio QFN usa `custom_qfn_footprint.png`, con los números de pad, el pad expuesto y las capas de fabricación y courtyard a la vista."
+ }
+}

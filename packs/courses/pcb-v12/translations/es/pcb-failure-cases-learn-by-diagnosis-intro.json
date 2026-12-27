@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "pcb-failure-cases-learn-by-diagnosis-intro",
+ "reviewed": false,
+ "title": {
+  "en": "PCB Failure Cases: Learn by Diagnosis",
+  "es": "Casos de falla en PCB: aprender diagnosticando"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Diagnose common board failures by tracing the mechanism from symptom to physical cause, evidence, and corrective action. Avoid fixing symptoms with arbitrary component changes.": "Diagnosticar fallas comunes de placas siguiendo el mecanismo desde el síntoma hasta la causa física, la evidencia y la corrección. Evitar tapar síntomas cambiando componentes sin criterio."
+ }
+}

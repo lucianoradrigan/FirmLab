@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "isolation-features-are-cheap-insurance",
+ "reviewed": false,
+ "title": {
+  "en": "Isolation features are cheap insurance",
+  "es": "Los elementos de aislamiento son un seguro barato"
+ },
+ "texts": {
+  "Zero-ohm links, removable jumpers, series resistors, or solder bridges can isolate rails and buses during bring-up. They also support configuration variants without creating an entirely different PCB.": "Los enlaces de cero ohmios, los puentes removibles, las resistencias en serie o los puentes de soldadura aíslan líneas y buses durante la puesta en marcha. También permiten variantes sin crear una PCB distinta."
+ }
+}

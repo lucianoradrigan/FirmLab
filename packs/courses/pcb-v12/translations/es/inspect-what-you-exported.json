@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "inspect-what-you-exported",
+ "reviewed": false,
+ "title": {
+  "en": "Inspect what you exported",
+  "es": "Revisa lo que exportaste"
+ },
+ "texts": {
+  "Open the exact Gerber and drill package that will be submitted. Confirm copper layers, board outline, solder-mask openings, silkscreen placement, drill alignment, and whether assembly files match the same design revision.": "Abre el paquete exacto de Gerber y taladros que se va a enviar. Confirma las capas de cobre, el contorno, las aberturas de máscara, la serigrafía, la alineación de los taladros y si los archivos de montaje son de la misma revisión."
+ }
+}

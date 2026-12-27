@@ -1,0 +1,24 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "four-physical-effects-worth-recognizing-everywhere",
+ "reviewed": false,
+ "title": {
+  "en": "Four physical effects worth recognizing everywhere",
+  "es": "Cuatro efectos físicos que conviene reconocer en todas partes"
+ },
+ "texts": {
+  "**Effect**": "**Efecto**",
+  "Working relationship": "Relación útil",
+  "What it means on a PCB": "Qué significa en una PCB",
+  "**Resistive heating**": "**Calentamiento resistivo**",
+  "Narrow or long copper produces voltage drop and temperature rise.": "El cobre angosto o largo produce caída de tensión y sube la temperatura.",
+  "**Inductive voltage**": "**Tensión inductiva**",
+  "Fast current changes make connection inductance important.": "Los cambios rápidos de corriente hacen importante la inductancia de las conexiones.",
+  "**Capacitive current**": "**Corriente capacitiva**",
+  "Fast voltage changes couple current into nearby conductors.": "Los cambios rápidos de tensión acoplan corriente a los conductores cercanos.",
+  "**Thermal rise**": "**Aumento de temperatura**",
+  "Dissipation, copper, airflow, package, and board construction determine temperature.": "La disipación, el cobre, el flujo de aire, el encapsulado y la construcción de la placa determinan la temperatura.",
+  "Why?": "¿Por qué?",
+  "At DC, a short copper connection may look almost ideal. At high edge rates, the same connection can have enough inductive impedance to disturb a supply rail. That is why a PCB designer thinks in loops and return paths, not only in nodes and nets.": "En continua, una conexión corta de cobre puede parecer casi ideal. Con flancos muy rápidos, esa misma conexión puede tener impedancia inductiva suficiente para perturbar una línea de alimentación. Por eso quien diseña una PCB piensa en lazos y caminos de retorno, no solo en nodos y redes."
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "placement-drives-routing-quality",
+ "reviewed": false,
+ "title": {
+  "en": "Placement drives routing quality",
+  "es": "La colocación determina la calidad del trazado"
+ },
+ "texts": {
+  "A realistic placement comparison. The useful lesson is not visual neatness by itself, but shorter critical paths, clearer functional zoning, and easier return-current management.": "Una comparación realista de colocaciones. La lección útil no es el orden visual, sino caminos críticos más cortos, zonas funcionales más claras y un retorno más fácil de manejar.",
+  "Placement is an electrical decision disguised as a packaging problem. Long or crossing airwires are symptoms, but the deeper issue is whether components that exchange large, fast, or sensitive currents are physically arranged to make those paths short and predictable.": "La colocación es una decisión eléctrica disfrazada de problema de espacio. Las líneas de conexión largas o cruzadas son síntomas; el asunto de fondo es si los componentes que intercambian corrientes grandes, rápidas o sensibles están puestos de modo que esos caminos sean cortos y previsibles."
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "a-pcb-is-a-manufactured-laminate",
+ "reviewed": false,
+ "title": {
+  "en": "A PCB is a manufactured laminate",
+  "es": "Una PCB es un laminado fabricado"
+ },
+ "texts": {
+  "The board is a stack of copper conductors and dielectric material. The arrangement of those layers determines routing space, reference-plane proximity, impedance possibilities, and part of the thermal behavior before any trace is drawn.": "La placa es una pila de conductores de cobre y material dieléctrico. El orden de esas capas determina el espacio para trazar, la cercanía al plano de referencia, las impedancias posibles y parte del comportamiento térmico, antes de dibujar una sola pista.",
+  "Original four-layer stackup illustration. Exact dielectric thickness and copper weight are manufacturing parameters, not decorative labels.": "Ilustración original de un apilado de cuatro capas. El espesor exacto del dieléctrico y el peso del cobre son parámetros de fabricación, no etiquetas decorativas.",
+  "Layer count is not a quality metric": "La cantidad de capas no mide la calidad",
+  "More layers can improve routing density, reference continuity, and power distribution, but only when each layer has a defined electrical purpose. Additional layers also increase cost, fabrication complexity, and the number of interfaces that must be verified. Choose the stackup from requirements, not from a belief that more layers are automatically better.": "Más capas pueden mejorar la densidad de trazado, la continuidad de la referencia y la distribución de alimentación, pero solo si cada capa tiene un propósito eléctrico definido. También aumentan el costo, la complejidad de fabricación y lo que hay que verificar. Elige el apilado por los requisitos, no por creer que más capas son siempre mejores."
+ }
+}

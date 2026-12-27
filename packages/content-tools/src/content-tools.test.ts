@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mathLines, slug } from "./convert.ts";
-import { captionedDrawings, countSectioning, stripComment, tikzAlt } from "./latex.ts";
+import { captionedDrawings, countSectioning, plainColumns, stripComment, tikzAlt } from "./latex.ts";
 
 describe("latex", () => {
   it("strips comments but not escaped percent signs", () => {
@@ -39,6 +39,14 @@ b`);
       `\\begin{figure}${image}\\caption{T}\\end{figure}\n\\end{center}\n`,
     );
     expect(captionedDrawings(String.raw`${image} text \captionof{table}{T}`)).toBe(String.raw`${image} text \captionof{table}{T}`);
+  });
+});
+
+describe("a table's columns", () => {
+  it("lose their alignment, which would eat a cell's first digit", () => {
+    expect(plainColumns(String.raw`\begin{tabular}{>{\centering\arraybackslash}p{2cm}l}2-layer & x`)).toBe(
+      String.raw`\begin{tabular}{p{2cm}l}2-layer & x`,
+    );
   });
 });
 

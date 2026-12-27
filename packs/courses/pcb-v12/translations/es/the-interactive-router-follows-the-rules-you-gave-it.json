@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "the-interactive-router-follows-the-rules-you-gave-it",
+ "reviewed": false,
+ "title": {
+  "en": "The interactive router follows the rules you gave it",
+  "es": "El enrutador interactivo sigue las reglas que le diste"
+ },
+ "texts": {
+  "The router can work in Shove, Walk Around, or Highlight Collisions mode. In Shove mode it can move existing movable tracks and vias to create a legal path; in Walk Around it avoids obstacles without moving them; Highlight Collisions leaves more decisions to the designer and makes conflicts explicit. The tool becomes more useful when the rule database is credible, because routing then begins with meaningful widths, gaps, and clearances rather than arbitrary defaults.": "El enrutador trabaja en modo Shove, Walk Around o Highlight Collisions. En Shove puede mover pistas y vías existentes para abrir un camino legal; en Walk Around rodea los obstáculos sin moverlos; Highlight Collisions deja más decisiones a quien diseña y muestra los conflictos. La herramienta sirve más cuando las reglas son creíbles, porque el trazado empieza con anchos y separaciones con sentido, no con valores arbitrarios."
+ }
+}

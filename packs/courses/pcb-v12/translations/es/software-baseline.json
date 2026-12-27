@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "software-baseline",
+ "reviewed": false,
+ "title": {
+  "en": "Software baseline",
+  "es": "Versión de referencia del software"
+ },
+ "texts": {
+  "The KiCad material is aligned with the official KiCad 10 documentation, using the 10.0.6 reference manuals as the version-specific baseline for this edition. The handbook emphasizes workflow and engineering decisions rather than memorizing button locations, since appearance and details can vary between KiCad revisions.": "El material de KiCad sigue la documentación oficial de KiCad 10; esta edición toma como base los manuales de referencia de 10.0.6. El handbook da importancia al flujo de trabajo y a las decisiones de ingeniería, no a memorizar dónde está cada botón, porque el aspecto y los detalles pueden cambiar entre revisiones de KiCad."
+ }
+}

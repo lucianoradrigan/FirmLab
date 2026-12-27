@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "verification-and-manufacturing-outputs-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Verification and Manufacturing Outputs",
+  "es": "Verificación y salidas de fabricación"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Verify the schematic and physical database in stages, inspect the assembled intent in 3D, generate fabrication and assembly outputs, apply basic DFM/DFA/DFT reasoning, and distinguish a working prototype from a production-ready design.": "Verificar por etapas el esquemático y la base de datos física, revisar en 3D lo que se quiere montar, generar las salidas de fabricación y montaje, aplicar un razonamiento básico de DFM, DFA y DFT, y distinguir un prototipo que funciona de un diseño listo para producir."
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "case-6-regulator-rings-strongly",
+ "reviewed": false,
+ "title": {
+  "en": "Case 6 - Regulator rings strongly",
+  "es": "Caso 6: el regulador oscila mucho"
+ },
+ "texts": {
+  "Use a short probe connection first. Then inspect the hot-loop geometry, switch-node area, capacitor placement and package, and any snubber recommended or justified by measurement. Separate measurement artifacts from real ringing.": "Usa primero una conexión corta de la sonda. Después mira la geometría del lazo caliente, el área del nodo de conmutación, la posición y el encapsulado de los condensadores y el snubber, si se recomienda o las mediciones lo justifican. Separa los artefactos de medición de la oscilación real."
+ }
+}

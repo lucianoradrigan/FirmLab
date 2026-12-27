@@ -1,0 +1,20 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "when-a-signal-changes-layer-where-does-its-return-current-flow",
+ "reviewed": false,
+ "title": {
+  "en": "When a signal changes layer, where does its return current flow?",
+  "es": "Cuando una señal cambia de capa, ¿por dónde va su retorno?"
+ },
+ "texts": {
+  "At low frequencies the return current may occupy a broad conductor area; as edge rate increases, field energy and displacement currents favor paths near the outgoing conductor. Changing signal layer can change the reference plane that supports the electric and magnetic fields. A signal via without a usable nearby reference transition creates a local discontinuity and can enlarge the effective return loop.": "A bajas frecuencias el retorno puede ocupar una zona ancha del conductor; al subir la velocidad del flanco, la energía del campo y las corrientes de desplazamiento favorecen caminos cercanos al conductor de ida. Cambiar de capa puede cambiar el plano que sostiene los campos eléctrico y magnético. Una vía de señal sin una transición de referencia útil cerca crea una discontinuidad local y puede agrandar el lazo de retorno.",
+  "Concept of a reference-preserving transition on a stackup where both reference layers are *the same net*. Drawing is not to scale.": "Idea de una transición que conserva la referencia, en un apilado donde las dos capas de referencia son *la misma red*. El dibujo no está a escala.",
+  "Two different plane situations": "Dos situaciones distintas de planos",
+  "**GND to GND:** place a ground stitching via close to the signal transition, subject to fabrication clearance and signal integrity, so the reference return can stay close to the signal via. An arbitrary via count without geometric proximity is not equivalent.": "**De GND a GND:** pon una vía de costura de tierra cerca de la transición, según la separación de fabricación y la integridad de señal, para que el retorno siga junto a la vía de señal. Una cantidad cualquiera de vías lejanas no equivale.",
+  "**GND to a power plane:** *never directly short the planes* just to make an RF return. A properly designed plane-to-plane decoupling path may supply AC return continuity, but its impedance and placement require PDN analysis. Prefer layer assignments and reference topology that avoid an avoidable reference change for fast signals.": "**De GND a un plano de alimentación:** *nunca unas los planos directamente* solo para crear un retorno de RF. Un desacoplo bien diseñado entre planos puede dar continuidad al retorno de alterna, pero su impedancia y su posición exigen un análisis de la PDN. Prefiere asignar capas y referencias que eviten cambios de referencia innecesarios en las señales rápidas.",
+  "Engineering rule": "Regla de ingeniería",
+  "Every fast signal needs an intentional reference conductor along its entire route, including vias, connector launch and any intervening slot or split. The net names of adjacent planes matter as much as their geometric proximity.": "Toda señal rápida necesita un conductor de referencia intencional en todo su recorrido, incluidas las vías, la salida del conector y cualquier ranura o división. Los nombres de red de los planos vecinos importan tanto como su cercanía.",
+  "Lab task": "Tarea de laboratorio",
+  "On your actual stackup, mark the dominant reference plane for every high-speed signal segment. For each signal-layer transition write a one-line return-path justification. Draw the nearest acceptable ground stitching via for GND/GND transitions, and explain any GND/power transitions without accidentally shorting nets.": "En tu apilado real, marca el plano de referencia dominante de cada tramo de señal de alta velocidad. Para cada cambio de capa escribe en una línea la justificación del retorno. Dibuja la vía de costura aceptable más cercana en las transiciones GND/GND, y explica las transiciones GND/alimentación sin poner redes en corto por accidente."
+ }
+}

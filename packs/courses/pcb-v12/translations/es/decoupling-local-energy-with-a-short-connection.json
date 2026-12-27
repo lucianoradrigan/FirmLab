@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "decoupling-local-energy-with-a-short-connection",
+ "reviewed": false,
+ "title": {
+  "en": "Decoupling: local energy with a short connection",
+  "es": "Desacoplo: energía local con una conexión corta"
+ },
+ "texts": {
+  "Multiple capacitor values can be useful, but “100 nF + 1 $\\mu$F + 10 $\\mu$F” is not a universal recipe. Real capacitors have ESR, ESL, self-resonance, package dependence, and DC-bias behavior. Use the IC vendor’s recommendations as the starting point and measure critical rails.": "Usar varios valores de condensador puede ser útil, pero «100 nF + 1 $\\mu$F + 10 $\\mu$F» no es una receta universal. Los condensadores reales tienen ESR, ESL, autorresonancia, dependencia del encapsulado y del voltaje aplicado. Parte de las recomendaciones del fabricante del CI y mide las líneas críticas."
+ }
+}

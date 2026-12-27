@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "case-8-board-passes-drc-but-cannot-be-assembled",
+ "reviewed": false,
+ "title": {
+  "en": "Case 8 - Board passes DRC but cannot be assembled",
+  "es": "Caso 8: la placa pasa el DRC pero no se puede montar"
+ },
+ "texts": {
+  "Examples include connector body collisions with the enclosure, ignored courtyard overlap, inaccessible test pads, unsupported via-in-pad, unsuitable paste openings, or unavailable components. DRC only checks what has been encoded as a rule.": "Ejemplos: conectores que chocan con la carcasa, courtyards superpuestos que se ignoraron, pads de prueba inaccesibles, vías en el pad que el proceso no admite, aberturas de pasta inadecuadas o componentes que no se consiguen. El DRC solo comprueba lo que se escribió como regla.",
+  "Engineering rule": "Regla de ingeniería",
+  "Debugging question sequence: What is the symptom? Under what condition does it occur? Which current or field changes at that moment? What measurement would distinguish the leading hypotheses? Change one variable, then repeat.": "Secuencia de preguntas para depurar: ¿cuál es el síntoma? ¿En qué condición ocurre? ¿Qué corriente o campo cambia en ese momento? ¿Qué medición distinguiría las hipótesis principales? Cambia una variable y repite."
+ }
+}

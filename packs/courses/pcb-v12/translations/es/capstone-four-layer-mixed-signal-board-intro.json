@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "capstone-four-layer-mixed-signal-board-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Capstone: Four-Layer Mixed-Signal Board",
+  "es": "Proyecto final: placa mixta de cuatro capas"
+ },
+ "texts": {
+  "***INTERMEDIATE***": "***INTERMEDIO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Integrate the handbook’s placement, return-path, power, interface, thermal, manufacturing, and verification principles into a four-layer mixed-signal board, then pass an independent pre-fabrication design review.": "Integrar los principios de colocación, retorno, alimentación, interfaces, temperatura, fabricación y verificación en una placa mixta de cuatro capas, y pasar una revisión de diseño independiente antes de fabricar."
+ }
+}

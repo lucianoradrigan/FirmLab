@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "visual-pcb-design-roadmap",
+ "reviewed": false,
+ "title": {
+  "en": "Visual PCB design roadmap",
+  "es": "Mapa visual del diseño de una PCB"
+ },
+ "texts": {
+  "Diagram: Requirements, Schematic capture, Footprints + placement, Routing + return paths, Verification + DRC, Manufacturing outputs, Assembly + bring-up, Measure + debug, Revise + iterate": "Diagrama: requisitos, captura del esquemático, huellas y colocación, trazado y caminos de retorno, verificación y DRC, salidas de fabricación, montaje y puesta en marcha, medir y depurar, revisar y repetir",
+  "Engineering rule": "Regla de ingeniería",
+  "Do not copy a layout rule without understanding the physical mechanism and the constraints of the actual circuit, package, stackup, and manufacturer.": "No copies una regla de layout sin entender el mecanismo físico y las restricciones del circuito, el encapsulado, el apilado y el fabricante reales."
+ }
+}

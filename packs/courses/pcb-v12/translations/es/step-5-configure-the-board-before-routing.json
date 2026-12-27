@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-5-configure-the-board-before-routing",
+ "reviewed": false,
+ "title": {
+  "en": "Step 5 - Configure the board before routing",
+  "es": "Paso 5: configurar la placa antes de trazar"
+ },
+ "texts": {
+  "Before placement, set the number of copper layers, board stackup assumptions, global constraints, and net classes. Match these constraints to the intended fabricator’s capabilities.": "Antes de colocar, fija la cantidad de capas de cobre, los supuestos del apilado, las restricciones globales y las clases de red. Haz que coincidan con lo que puede hacer el fabricante previsto.",
+  "KiCad": "KiCad",
+  "For Project 1, use two layers and simple conservative rules. Create at least two net classes: `Default` and `Power`. The point is to learn that rules are attached to engineering intent, not chosen ad hoc while routing.": "En el Proyecto 1, usa dos capas y reglas simples y conservadoras. Crea al menos dos clases de red: `Default` y `Power`. La idea es aprender que las reglas nacen de una intención de ingeniería y no se inventan mientras se traza."
+ }
+}

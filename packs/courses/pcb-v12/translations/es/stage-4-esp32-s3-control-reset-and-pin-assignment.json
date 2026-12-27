@@ -1,0 +1,32 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "stage-4-esp32-s3-control-reset-and-pin-assignment",
+ "reviewed": false,
+ "title": {
+  "en": "Stage 4: ESP32-S3 control, reset and pin assignment",
+  "es": "Etapa 4: control ESP32-S3, reset y asignación de pines"
+ },
+ "texts": {
+  "Select U1’s exact module symbol and footprint, including its ground pad arrangement. Connect all specified ground pins and the exposed ground pad according to the module integration guide. At EN, use a 10-k$\\Omega$ pull-up to 3.3 V and a 1-$\\mu$F capacitor to GND as a starting reset delay. A normally open RESET switch pulls EN low. A second switch pulls GPIO0 low; a 10-k$\\Omega$ pull-up keeps the BOOT input high during normal reset. To enter the ROM downloader, hold BOOT, pulse RESET, then release BOOT. Verify other strapping pins (GPIO3, GPIO45, GPIO46) against the module requirements; do not connect loads that alter their sampled logic states.": "Elige el símbolo y la huella exactos del módulo U1, incluida la disposición de su pad de tierra. Conecta todos los pines de tierra especificados y el pad expuesto según la guía de integración. En EN, usa un pull-up de 10 k$\\Omega$ a 3.3 V y un condensador de 1 $\\mu$F a GND como retardo inicial de reset. Un pulsador RESET normalmente abierto lleva EN a nivel bajo. Un segundo pulsador lleva GPIO0 a nivel bajo; un pull-up de 10 k$\\Omega$ mantiene alto BOOT en un reset normal. Para entrar en el cargador de ROM, mantén BOOT, pulsa RESET y suelta BOOT. Verifica los demás pines de configuración (GPIO3, GPIO45, GPIO46) con los requisitos del módulo; no conectes cargas que cambien los niveles que se leen al arrancar.",
+  "Proposed reset and boot networks; switch contacts close to GND when pressed. The reset timing depends on actual rail rise and EN thresholds.": "Redes de reset y arranque propuestas; al pulsar, los contactos cierran a GND. El tiempo de reset depende de la subida real de la línea y de los umbrales de EN.",
+  "Net": "Red",
+  "U1 GPIO / pad": "GPIO o pad de U1",
+  "Other endpoint": "Otro extremo",
+  "USB D$-$ / D$+$": "USB D$-$ / D$+$",
+  "USB-C through ESD and optional series resistors": "USB-C a través de ESD y resistencias opcionales en serie",
+  "IMU CS / MOSI": "IMU CS / MOSI",
+  "BMI270 CSB (12), SDx (14)": "BMI270 CSB (12), SDx (14)",
+  "IMU SCK / MISO": "IMU SCK / MISO",
+  "BMI270 SCx (13), SDO (1)": "BMI270 SCx (13), SDO (1)",
+  "IMU INT1": "IMU INT1",
+  "BMI270 INT1 (4)": "BMI270 INT1 (4)",
+  "ENV SDA / SCL": "ENV SDA / SCL",
+  "BME688 SDI (3), SCK (4)": "BME688 SDI (3), SCK (4)",
+  "UART TX / RX": "UART TX / RX",
+  "Header RX/TX, 3.3-V logic only": "Conector RX/TX, solo lógica de 3.3 V",
+  "BOOT0 / EN": "BOOT0 / EN",
+  "0 / 27; EN / 3": "0 / 27; EN / 3",
+  "Reset/BOOT switches and bias": "Pulsadores de reset y BOOT y sus resistencias",
+  "GPIO numbers are not module pad numbers. UART0 TX/RX are module pads 37/36, respectively; connect all module GND pads (1, 40, 41) and supply pad 2. Verify all unused pins. GPIO35–37 may be reserved by particular flash/PSRAM variants. Add a labeled GND pin to the UART header and no 5-V injection path. Keep test pads on EN, GPIO0, 3V3 and GND. Reserve an LED only after reviewing spare pins and reset behavior.": "Los números de GPIO no son los números de pad del módulo. UART0 TX/RX son los pads 37/36, respectivamente; conecta todos los pads GND del módulo (1, 40, 41) y el pad 2 de alimentación. Verifica todos los pines sin usar. Los GPIO35–37 pueden estar reservados en algunas variantes de flash y PSRAM. Agrega un pin GND rotulado al conector UART y ningún camino que inyecte 5 V. Deja pads de prueba en EN, GPIO0, 3V3 y GND. Reserva un LED solo después de revisar los pines libres y el comportamiento en el reset."
+ }
+}

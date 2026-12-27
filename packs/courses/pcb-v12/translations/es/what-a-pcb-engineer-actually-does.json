@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "what-a-pcb-engineer-actually-does",
+ "reviewed": false,
+ "title": {
+  "en": "What a PCB engineer actually does",
+  "es": "Qué hace en realidad quien diseña PCB"
+ },
+ "texts": {
+  "The design process connects requirements to manufactured hardware: circuit architecture, component selection, schematic capture, footprint verification, placement, routing, stackup and plane decisions, design-rule verification, manufacturing release, bring-up, and revision control. In a small team one engineer may perform most of these roles; in a larger organization schematic, layout, SI/PI, mechanical, manufacturing, and test specialists collaborate.": "El proceso de diseño une los requisitos con el hardware fabricado: arquitectura del circuito, elección de componentes, captura del esquemático, verificación de huellas, colocación, trazado, decisiones de apilado y planos, verificación de reglas, entrega a fabricación, puesta en marcha y control de revisiones. En un equipo pequeño, una persona puede hacer casi todo; en una organización grande colaboran especialistas en esquemático, layout, SI/PI, mecánica, fabricación y ensayos.",
+  "Check your design": "Revisa tu diseño",
+  "Before touching the PCB editor, answer: What are the power rails? Where are the largest currents? Which nodes are sensitive? Which interfaces leave the board? Which components are mechanically constrained? What must be measured during bring-up?": "Antes de tocar el editor de PCB, responde: ¿cuáles son las líneas de alimentación? ¿Dónde están las corrientes más grandes? ¿Qué nodos son sensibles? ¿Qué interfaces salen de la placa? ¿Qué componentes tienen una posición mecánica obligada? ¿Qué habrá que medir en la puesta en marcha?",
+  "Lab task": "Tarea de laboratorio",
+  "Pick any circuit you built on a breadboard. On one sheet of paper, draw the main current loops and identify at least one node that would be sensitive to noise. The goal is not precise layout yet; it is to begin thinking physically.": "Elige un circuito que hayas armado en protoboard. En una hoja de papel, dibuja los lazos de corriente principales e identifica al menos un nodo sensible al ruido. Todavía no se busca un layout preciso, sino empezar a pensar físicamente."
+ }
+}

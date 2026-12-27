@@ -1,0 +1,15 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "touchstone-as-the-bridge-between-simulation-and-hardware",
+ "reviewed": false,
+ "title": {
+  "en": "Touchstone as the bridge between simulation and hardware",
+  "es": "Touchstone como puente entre simulación y hardware"
+ },
+ "texts": {
+  "A two-port Touchstone file stores complex $S_{11}$, $S_{21}$, $S_{12}$, and $S_{22}$ versus frequency together with the reference impedance and data format. It can represent either a simulated block or a measured DUT, which makes it useful for replacing an ideal schematic element with measured hardware behavior.": "Un archivo Touchstone de dos puertos guarda $S_{11}$, $S_{21}$, $S_{12}$ y $S_{22}$ complejos en función de la frecuencia, junto con la impedancia de referencia y el formato de los datos. Puede representar un bloque simulado o un DUT medido, y por eso sirve para reemplazar un elemento ideal del esquemático por el comportamiento medido del hardware.",
+  "Conceptual `.s2p` structure": "Estructura conceptual de un `.s2p`",
+  "! comments{br}# GHz S RI R 50{br}frequency  Re(S11) Im(S11) Re(S21) Im(S21) Re(S12) Im(S12) Re(S22) Im(S22)": "! comments{br}# GHz S RI R 50{br}frequency  Re(S11) Im(S11) Re(S21) Im(S21) Re(S12) Im(S12) Re(S22) Im(S22)",
+  "The exact representation may use real/imaginary, magnitude/angle, or dB/angle formats. The important practice is to keep units, reference impedance, port definition, and reference plane documented with the file.": "La representación exacta puede ser real e imaginaria, magnitud y ángulo, o dB y ángulo. Lo importante es documentar junto al archivo las unidades, la impedancia de referencia, la definición de los puertos y el plano de referencia."
+ }
+}

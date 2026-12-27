@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { Icon } from "@/ui/Icon";
 import { COURSE_IDS, courseIndexQuery } from "../data";
 import { PracticeCard } from "../PracticeCard";
+import { useTitles } from "../theory-language";
 import { useTheoryProgress } from "./theory-progress";
 import { readerHref, type View } from "./reader-href";
 import styles from "./reader.module.css";
@@ -32,11 +33,13 @@ export function TheorySidebar({ course, current, view, onNavigate }: SidebarProp
   const { t } = useTranslation("theory");
   const id = useId();
   const { data: index } = useSuspenseQuery(courseIndexQuery(course));
+  const titles = useTitles(course, index.language);
   const read = useTheoryProgress();
   const [query, setQuery] = useState("");
   const q = fold(query.trim());
   const hits = q
-    ? index.groups.flatMap((g) => g.units.filter((u) => fold(`${u.n ?? ""} ${texTitle(u.title)}`).includes(q)).map((u) => ({ g, u })))
+    ? // A translated handbook is found by either title: the Spanish shown or the English of the book.
+      index.groups.flatMap((g) => g.units.filter((u) => fold(`${u.n ?? ""} ${titles.unit(u)} ${texTitle(u.title)}`).includes(q)).map((u) => ({ g, u })))
     : [];
   const done = (unit: string) => read.has(`${course}/${unit}`);
 
@@ -61,12 +64,12 @@ export function TheorySidebar({ course, current, view, onNavigate }: SidebarProp
           <p className={styles.small} role="status">
             {t("reader.results", { count: hits.length })}
           </p>
-          <ol lang={index.language}>
+          <ol lang={titles.lang}>
             {hits.slice(0, 40).map(({ u }) => (
               <li key={u.id}>
                 <Link to={readerHref(course, u.id, view)} onClick={onNavigate}>
                   {u.n ? <span className={styles.number}>{u.n}</span> : null}
-                  {texTitle(u.title)}
+                  {titles.unit(u)}
                 </Link>
               </li>
             ))}
@@ -80,15 +83,15 @@ export function TheorySidebar({ course, current, view, onNavigate }: SidebarProp
             return (
               <details key={`${g.id}-${here ? "open" : "closed"}`} open={here}>
                 <summary>
-                  <span lang={index.language}>
+                  <span lang={titles.lang}>
                     {g.n ? <span className={styles.number}>{g.n}</span> : null}
-                    {texTitle(g.title)}
+                    {titles.group(g)}
                   </span>
                   <span className={styles.count} aria-label={t("reader.progress", { done: count, count: g.units.length })}>
                     {count}/{g.units.length}
                   </span>
                 </summary>
-                <ol lang={index.language}>
+                <ol lang={titles.lang}>
                   {g.units.map((u) => (
                     <li key={u.id}>
                       <Link
@@ -100,7 +103,7 @@ export function TheorySidebar({ course, current, view, onNavigate }: SidebarProp
                           {done(u.id) ? <Icon name="check" size={12} /> : null}
                         </span>
                         {u.n ? <span className={styles.number}>{u.n}</span> : null}
-                        <span>{texTitle(u.title)}</span>
+                        <span>{titles.unit(u)}</span>
                         {done(u.id) ? <span className={styles.visuallyHidden}>{t("reader.read")}</span> : null}
                       </Link>
                     </li>

@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "schematic-to-pcb-synchronization",
+ "reviewed": false,
+ "title": {
+  "en": "Schematic-to-PCB synchronization",
+  "es": "Sincronizar el esquemático con la PCB"
+ },
+ "texts": {
+  "Use **Update PCB from Schematic** (`F8`) as the normal forward-annotation path. The modern KiCad workflow communicates directly between schematic and PCB data and does not require an exported netlist for ordinary KiCad projects. After applying an update, inspect what was added, removed, renamed, or replaced before continuing layout.": "Usa **Actualizar placa desde esquema** (*Update PCB from Schematic*, `F8`) como camino normal. El flujo moderno de KiCad comunica directamente los datos del esquemático y la PCB, y no necesita exportar una lista de redes en proyectos comunes. Después de actualizar, mira qué se agregó, quitó, renombró o reemplazó antes de seguir con el layout.",
+  "KiCad": "KiCad",
+  "Suggested checkpoint: run ERC, save the schematic, update the PCB with `F8`, inspect the change report, then commit or continue layout. This creates a visible boundary between electrical changes and physical-layout changes.": "Control sugerido: ejecuta el ERC, guarda el esquemático, actualiza la PCB con `F8`, mira el informe de cambios y después guarda una revisión o sigue con el layout. Así queda un límite visible entre los cambios eléctricos y los físicos."
+ }
+}

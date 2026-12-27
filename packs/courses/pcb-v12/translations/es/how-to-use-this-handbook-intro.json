@@ -1,0 +1,21 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "how-to-use-this-handbook-intro",
+ "reviewed": false,
+ "title": {
+  "en": "How to Use This Handbook",
+  "es": "Cómo usar este handbook"
+ },
+ "texts": {
+  "This handbook is designed for students who already know basic circuit theory and electronics but are beginning to turn schematics into manufacturable printed circuit boards. It is intentionally visual: the goal is to develop engineering judgement, not to memorize isolated layout rules.": "Este handbook es para estudiantes que ya conocen la teoría básica de circuitos y la electrónica, y que empiezan a convertir esquemáticos en placas de circuito impreso fabricables. Es visual a propósito: la meta es desarrollar criterio de ingeniería, no memorizar reglas de layout sueltas.",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "By the end of the handbook you should be able to:": "Al terminar el handbook deberías poder:",
+  "translate a small circuit from requirements to schematic, footprint assignment, PCB layout, verification, and manufacturing outputs;": "llevar un circuito pequeño desde los requisitos hasta el esquemático, las huellas, el layout, la verificación y las salidas de fabricación;",
+  "explain how resistance, inductance, capacitance, return current, and heat affect layout decisions;": "explicar cómo la resistencia, la inductancia, la capacitancia, la corriente de retorno y el calor afectan las decisiones de layout;",
+  "choose and verify symbols, packages, and footprints against a datasheet;": "elegir y verificar símbolos, encapsulados y huellas con la hoja de datos;",
+  "organize placement by functional and electrical relationships;": "organizar la colocación según las relaciones funcionales y eléctricas;",
+  "route ordinary digital, analog, power, and common communication interfaces with appropriate reference paths;": "trazar interfaces comunes digitales, analógicas, de potencia y de comunicación con caminos de referencia adecuados;",
+  "use KiCad 10 to configure board rules, perform ERC/DRC, inspect the 3D model, and generate manufacturing data;": "usar KiCad 10 para configurar reglas de placa, ejecutar ERC y DRC, revisar el modelo 3D y generar datos de fabricación;",
+  "plan a safe first power-up and diagnose common PCB failures.": "planear un primer encendido seguro y diagnosticar fallas comunes de una PCB."
+ }
+}

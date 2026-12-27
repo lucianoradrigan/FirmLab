@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "a-staged-verification-and-release-loop",
+ "reviewed": false,
+ "title": {
+  "en": "A staged verification and release loop",
+  "es": "Un ciclo de verificación y entrega por etapas"
+ },
+ "texts": {
+  "Diagram: ERC / schematic, DRC / layout, 3D + DFM/DFA, Export + inspect, Build + bring-up, Validate + release, production findings feed the next revision": "Diagrama: ERC y esquemático, DRC y layout, 3D con DFM/DFA, exportar y revisar, construir y poner en marcha, validar y publicar; lo que se encuentra en producción alimenta la revisión siguiente"
+ }
+}

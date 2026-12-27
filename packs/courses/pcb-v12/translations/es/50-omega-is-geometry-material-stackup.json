@@ -1,0 +1,27 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "50-omega-is-geometry-material-stackup",
+ "reviewed": false,
+ "title": {
+  "en": "50 \\Omega is geometry + material + stackup",
+  "es": "50 \\Omega es geometría, material y apilado"
+ },
+ "texts": {
+  "A controlled-impedance target is not a universal trace width. The same width can produce different impedance on a different stackup, with a different dielectric thickness, copper thickness, solder mask, or dielectric constant.": "Una impedancia objetivo no es un ancho de pista universal. El mismo ancho puede dar otra impedancia con otro apilado, espesor de dieléctrico o de cobre, máscara o constante dieléctrica.",
+  "Diagram: solder mask, W, t, _r,\\\\, reference plane, h": "Diagrama: sección de una microstrip con máscara de soldadura, ancho W, espesor t, altura h, permitividad del dieléctrico y plano de referencia",
+  "Controlled impedance": "Impedancia controlada",
+  "Conceptually,": "Conceptualmente,",
+  "Geometry and dielectric environment determine the distributed inductance and capacitance. The practical workflow is therefore: **fabricator stackup $\\rightarrow$ impedance solver $\\rightarrow$ routing geometry $\\rightarrow$ fabrication tolerance**.": "La geometría y el dieléctrico determinan la inductancia y la capacitancia distribuidas. Por eso el flujo práctico es: **apilado del fabricante → solucionador de impedancia → geometría de trazado → tolerancia de fabricación**.",
+  "**Variable**": "**Variable**",
+  "Why it matters": "Por qué importa",
+  "phase velocity, wavelength, impedance": "velocidad de fase, longitud de onda, impedancia",
+  "dielectric loss": "pérdida en el dieléctrico",
+  "impedance and field confinement": "impedancia y confinamiento del campo",
+  "**$t$ / copper roughness**": "**$t$ / rugosidad del cobre**",
+  "conductor loss and impedance correction": "pérdida del conductor y corrección de impedancia",
+  "**Solder mask**": "**Máscara de soldadura**",
+  "additional dielectric above surface traces": "dieléctrico adicional sobre las pistas de superficie",
+  "Common mistake": "Error común",
+  "“I used 0.30 mm because another 50 $\\Omega$ board used 0.30 mm.” That width is only meaningful together with the other board’s stackup and materials. In a real project, request the intended stackup and controlled-impedance capability from the manufacturer before final routing.": "«Usé 0.30 mm porque otra placa de 50 $\\Omega$ usaba 0.30 mm». Ese ancho solo tiene sentido con el apilado y los materiales de la otra placa. En un proyecto real, pide al fabricante el apilado previsto y su capacidad de impedancia controlada antes del trazado final."
+ }
+}

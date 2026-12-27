@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "case-study-switching-regulator-pcb-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Case Study: Switching Regulator PCB",
+  "es": "Caso de estudio: PCB de un regulador conmutado"
+ },
+ "texts": {
+  "***INTERMEDIATE***": "***INTERMEDIO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Apply the handbook’s physical reasoning to a two-layer buck-regulator board and explain how identical schematics can produce different ripple, ringing, thermal behavior, and EMI.": "Aplicar el razonamiento físico del handbook a una placa buck de dos capas y explicar cómo esquemáticos idénticos pueden dar distinto rizado, oscilación, comportamiento térmico y EMI."
+ }
+}

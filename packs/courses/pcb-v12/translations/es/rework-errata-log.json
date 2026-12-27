@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "rework-errata-log",
+ "reviewed": false,
+ "title": {
+  "en": "Rework / errata log",
+  "es": "Registro de retrabajos y erratas"
+ },
+ "texts": {
+  "ID": "ID",
+  "Board / condition": "Placa y condición",
+  "Symptom / evidence": "Síntoma o evidencia",
+  "Rework / experiment": "Retrabajo o experimento",
+  "Source change / disposition": "Cambio en la fuente o decisión"
+ }
+}

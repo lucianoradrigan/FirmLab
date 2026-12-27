@@ -1,0 +1,23 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "same-schematic-different-results",
+ "reviewed": false,
+ "title": {
+  "en": "Same schematic, different results",
+  "es": "El mismo esquemático, resultados distintos"
+ },
+ "texts": {
+  "A schematic defines intended connectivity. A PCB defines geometry, current paths, field containment, parasitic elements, and the physical context in which the circuit operates.": "Un esquemático define las conexiones que se quieren. Una PCB define la geometría, los caminos de corriente, dónde quedan los campos, los elementos parásitos y el entorno físico en que trabaja el circuito.",
+  "Diagram: 5 V input, 3.3 V regulator, MCU, Sensor": "Diagrama: entrada de 5 V, regulador de 3.3 V, MCU, sensor",
+  "long current loop / larger loop area;": "lazo de corriente largo, con más área;",
+  "long regulator-to-load path;": "camino largo entre el regulador y la carga;",
+  "decoupling far from MCU supply pins;": "desacoplo lejos de los pines de alimentación del MCU;",
+  "sensor placed near noisy switching current;": "sensor colocado cerca de una corriente de conmutación ruidosa;",
+  "possible reference-plane void beneath a critical signal.": "posible hueco en el plano de referencia debajo de una señal crítica.",
+  "short power and return paths;": "caminos cortos de alimentación y retorno;",
+  "compact power loop and local decoupling;": "lazo de potencia compacto y desacoplo local;",
+  "continuous reference plane beneath critical signals;": "plano de referencia continuo debajo de las señales críticas;",
+  "sensitive sensor region separated from strong switching fields.": "zona del sensor separada de los campos de conmutación fuertes.",
+  "Engineering takeaway: the schematic defines connectivity; PCB geometry determines current paths, coupling, and return-path quality.": "Conclusión de ingeniería: el esquemático define las conexiones; la geometría de la PCB determina los caminos de corriente, el acoplamiento y la calidad del retorno."
+ }
+}

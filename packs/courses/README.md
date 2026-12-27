@@ -10,6 +10,7 @@ Fuentes LaTeX (Overleaf) de los handbooks del curso, del mismo autor, publicados
 | Archivo | Qué es |
 |---|---|
 | `<curso>/theory/` | La teoría que lee la guía (`#/theory`), **generada** por `make theory` desde el LaTeX: `index.json`, una `units/<sección>.json` por sección y `figures/<hash>.svg` (los dibujos TikZ compilados). No se edita a mano: se corrige el `.tex` y se regenera. Ver [`docs/teoria.md`](../../docs/teoria.md) |
+| `pcb-v12/translations/es/` | La traducción al español del handbook de PCB, escrita aparte y ligada a cada texto del original. **Sin revisar por el autor** (`"reviewed": false`). `content-tools translate` la une a la teoría en `theory/es/`, que es generada. Ver [`docs/teoria.md`](../../docs/teoria.md) |
 | `pcb-v12/kicad/` | Proyectos KiCad 10 de referencia: un shield de 2 capas para la DevKitC‑1 y una copia con un error de DRC conocido. Los **genera** `make kicad-ref` (`generate.py` + `build.sh`) junto con sus vistas (`views/`). Ver [`docs/kicad.md`](../../docs/kicad.md) |
 | `map.json` | Escrito a mano: qué laboratorios, placas y piezas del kit llevan a la práctica cada sección. Lo validan los tests |
 

@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "schematic-and-component-data",
+ "reviewed": false,
+ "title": {
+  "en": "Schematic and component data",
+  "es": "Esquemático y datos de componentes"
+ },
+ "texts": {
+  "Requirements and external interfaces are documented.": "Los requisitos y las interfaces externas están documentados.",
+  "Exact orderable part numbers and package codes are defined.": "Están definidos los números de parte exactos y los códigos de encapsulado.",
+  "Recommended operating conditions, not absolute maximum ratings, drive the design.": "Guían el diseño las condiciones recomendadas de trabajo, no los valores máximos absolutos.",
+  "Power pins, exposed pads, reset/boot pins, and unused inputs are handled intentionally.": "Los pines de alimentación, pads expuestos, pines de reset y arranque y entradas sin usar se tratan a propósito.",
+  "Footprints are verified against exact package drawings.": "Las huellas se verificaron con los planos exactos de cada encapsulado.",
+  "ERC has been run; every exception has a recorded reason.": "Se ejecutó el ERC; cada excepción tiene una razón anotada."
+ }
+}

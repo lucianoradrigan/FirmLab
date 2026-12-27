@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "a-datasheet-reading-order-for-pcb-work",
+ "reviewed": false,
+ "title": {
+  "en": "A datasheet reading order for PCB work",
+  "es": "Un orden para leer la hoja de datos al hacer una PCB"
+ },
+ "texts": {
+  "When choosing a new part, do not read the datasheet linearly from page 1. Scan first for the sections that constrain the board.": "Al elegir una pieza nueva, no leas la hoja de datos en orden desde la página 1. Busca primero las secciones que condicionan la placa.",
+  "**Orderable part number and package code.** Confirm the exact suffix.": "**Número de parte y código de encapsulado.** Confirma el sufijo exacto.",
+  "**Pinout and pin descriptions.** Check power, exposed pad, NC, and reserved pins.": "**Pinout y descripción de los pines.** Revisa alimentación, pad expuesto, NC y pines reservados.",
+  "**Recommended operating conditions.** These are design targets; absolute maximum ratings are damage limits.": "**Condiciones de operación recomendadas.** Son metas de diseño; los valores máximos absolutos son límites de daño.",
+  "**Application circuit.** Identify required capacitors, pull-ups, protection, bootstrap parts, feedback components, and recommended topology.": "**Circuito de aplicación.** Identifica los condensadores, pull-ups, protecciones, piezas de bootstrap, componentes de realimentación y la topología recomendada.",
+  "**Layout recommendations.** For regulators, ADCs, RF parts, and fast interfaces, these can be as important as the circuit diagram.": "**Recomendaciones de layout.** En reguladores, ADC, piezas de RF e interfaces rápidas pueden ser tan importantes como el circuito.",
+  "**Mechanical drawing and recommended land pattern.** Verify body, lead/pad size, pitch, tolerances, thermal pad, paste openings, and pin-1 marker.": "**Plano mecánico y huella recomendada.** Verifica cuerpo, tamaño de terminal y pad, paso, tolerancias, pad térmico, aberturas de pasta y marca del pin 1.",
+  "**Thermal data.** Understand what reference board was used before applying $\\theta_{JA}$ blindly.": "**Datos térmicos.** Averigua qué placa de referencia se usó antes de aplicar $\\theta_{JA}$ a ciegas."
+ }
+}

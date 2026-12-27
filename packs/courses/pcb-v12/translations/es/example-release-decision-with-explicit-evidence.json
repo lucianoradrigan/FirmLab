@@ -1,0 +1,41 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "example-release-decision-with-explicit-evidence",
+ "reviewed": false,
+ "title": {
+  "en": "Example release decision with explicit evidence",
+  "es": "Ejemplo de decisión de entrega con evidencia explícita"
+ },
+ "texts": {
+  "Before sending a board for fabrication, convert the major physical risks into a finite verification matrix. For a converter plus sensor PCB, a plausible set of *project-specific* gates is:": "Antes de enviar una placa a fabricar, convierte los riesgos físicos principales en una matriz finita de verificación. Para una PCB con convertidor y sensor, un conjunto creíble de controles *propios del proyecto* es:",
+  "Example *planned* release matrix, not results for a fabricated product.": "Ejemplo de matriz *planeada*; no son resultados de un producto fabricado.",
+  "**Gate**": "**Control**",
+  "Requirement": "Requisito",
+  "Evidence / method": "Evidencia o método",
+  "Release result": "Resultado de la entrega",
+  "**Input hot loop**": "**Lazo caliente de entrada**",
+  "Smallest practical high-$di/dt$ loop": "El lazo con $di/dt$ alto más pequeño que sea práctico",
+  "Layout screenshot + quantified local dimensions": "Captura del layout y medidas locales",
+  "Review required": "Requiere revisión",
+  "**Supply voltage drop**": "**Caída de tensión**",
+  "Predicted drop within allocated budget": "Caída prevista dentro del presupuesto asignado",
+  "Resistance calculation incl. full return/vias; bench measurement later": "Cálculo de resistencia con retorno y vías completos; medición en banco después",
+  "Conditional": "Condicional",
+  "**Sensing return**": "**Retorno de la medición**",
+  "ADC reference not shared with high-current neck": "La referencia del ADC no comparte un cuello de corriente alta",
+  "Net/stackup inspection, test plan": "Revisión de redes y apilado, plan de prueba",
+  "**Differential interface**": "**Interfaz diferencial**",
+  "Correct topology and termination": "Topología y terminación correctas",
+  "Schematic + edge/timing rationale": "Esquemático y razón de flancos y tiempos",
+  "**Thermal integrity**": "**Integridad térmica**",
+  "Worst-case part $T$ below approved targets": "$T$ de la pieza en el peor caso por debajo de las metas aprobadas",
+  "Loss model, thermal test plan; measured result after build": "Modelo de pérdidas y plan térmico; resultado medido después de construir",
+  "Pending test": "Ensayo pendiente",
+  "**Manufacturing**": "**Fabricación**",
+  "Pads/holes/copper/fab build feasible": "Pads, agujeros, cobre y construcción viables",
+  "Fabricator signoff + Gerber/drill check": "Aprobación del fabricante y revisión de Gerber y taladros",
+  "Pending fab": "Pendiente del fabricante",
+  "Engineering rule": "Regla de ingeniería",
+  "A passed DRC proves a defined set of geometrical and connectivity constraints. It does not certify electromagnetic compatibility, thermal margin, functional reliability, ESD robustness or regulatory safety. Release evidence must be tied to exact revision, component variant and test conditions.": "Un DRC aprobado prueba un conjunto definido de restricciones geométricas y de conexión. No certifica compatibilidad electromagnética, margen térmico, fiabilidad, robustez ESD ni seguridad reglamentaria. La evidencia de la entrega se une a la revisión exacta, la variante de componentes y las condiciones de ensayo."
+ }
+}

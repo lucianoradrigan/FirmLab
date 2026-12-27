@@ -1,0 +1,18 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "placement",
+ "reviewed": false,
+ "title": {
+  "en": "Placement",
+  "es": "Colocación"
+ },
+ "texts": {
+  "Mechanical features and connectors are fixed and accessible.": "La mecánica y los conectores están fijos y son accesibles.",
+  "Functional blocks follow electrical relationships.": "Los bloques funcionales siguen las relaciones eléctricas.",
+  "Power-conversion loops can be routed compactly.": "Los lazos de conversión de potencia se pueden trazar compactos.",
+  "Decoupling capacitors have a short complete loop.": "Los condensadores de desacoplo tienen un lazo completo corto.",
+  "Sensitive analog circuitry is separated from major switching regions.": "Lo analógico sensible está separado de las zonas principales de conmutación.",
+  "Antenna keepouts and module-specific constraints are respected.": "Se respetan las áreas libres de la antena y las restricciones del módulo.",
+  "Test and rework access is planned.": "Está planeado el acceso para pruebas y retrabajos."
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "design-freeze-and-review-disposition",
+ "reviewed": false,
+ "title": {
+  "en": "Design freeze and review disposition",
+  "es": "Congelar el diseño y cerrar la revisión"
+ },
+ "texts": {
+  "Once the review begins, establish a clear design baseline. If major changes are still being made while reviewers are checking screenshots from an older revision, review evidence becomes ambiguous. A practical student workflow is to mark findings as **must fix**, **accepted deviation with reason**, or **follow-up verification**. After fixes, rerun ERC/DRC and repeat the parts of the review affected by the change.": "Cuando empieza la revisión, fija una base clara del diseño. Si se hacen cambios grandes mientras otras personas miran capturas de una revisión anterior, la evidencia se vuelve ambigua. Un flujo práctico es marcar cada hallazgo como **hay que corregirlo**, **desviación aceptada con razón** o **verificación pendiente**. Después de corregir, repite ERC y DRC y las partes de la revisión que el cambio afecta.",
+  "Engineering rule": "Regla de ingeniería",
+  "A design review is complete when the findings are resolved against a known revision, not when the meeting ends.": "Una revisión de diseño termina cuando los hallazgos se resuelven sobre una revisión conocida, no cuando acaba la reunión.",
+  "*Source basis: *PCB Design Engineering Guide*, professional design-review practice and release discipline. The review-package and disposition format are structured for this capstone.*": "*Fuente: *PCB Design Engineering Guide*, práctica profesional de revisión de diseño y disciplina de entrega. El paquete de revisión y el formato de cierre se armaron para este proyecto final.*",
+  "Lab task": "Tarea de laboratorio",
+  "Capstone design review: each student must present one slide or page showing (1) functional zoning, (2) three critical current paths, (3) stackup, (4) test access, and (5) the most important DRC/net-class constraints. Reviewers should challenge the physical reasoning, not the visual neatness.": "Revisión del proyecto final: cada estudiante presenta una diapositiva o página con (1) las zonas funcionales, (2) tres caminos críticos de corriente, (3) el apilado, (4) el acceso de prueba y (5) las restricciones de DRC y clases más importantes. Quienes revisan cuestionan el razonamiento físico, no el orden visual."
+ }
+}

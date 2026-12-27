@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "high-speed-and-rf-pcb-fundamentals-intro",
+ "reviewed": false,
+ "title": {
+  "en": "High-Speed and RF PCB Fundamentals",
+  "es": "Fundamentos de PCB de alta velocidad y RF"
+ },
+ "texts": {
+  "***ADVANCED***": "***AVANZADO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Recognize when an interconnect must be treated as a transmission line, relate edge rate and frequency to electrical length, distinguish common planar line structures, understand controlled impedance as a stackup problem, identify loss and tolerance mechanisms, recognize RF discontinuities and connector launches, and correlate basic S-parameter simulation with VNA measurement.": "Reconocer cuándo una conexión se trata como línea de transmisión, relacionar flanco y frecuencia con longitud eléctrica, distinguir las estructuras planas comunes, entender la impedancia controlada como un problema de apilado, identificar pérdidas y tolerancias, reconocer discontinuidades y transiciones de conector, y relacionar una simulación básica de parámetros S con una medición de VNA."
+ }
+}

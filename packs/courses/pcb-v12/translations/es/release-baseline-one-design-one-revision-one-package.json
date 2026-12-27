@@ -1,0 +1,28 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "release-baseline-one-design-one-revision-one-package",
+ "reviewed": false,
+ "title": {
+  "en": "Release baseline: one design, one revision, one package",
+  "es": "Base de la entrega: un diseño, una revisión, un paquete"
+ },
+ "texts": {
+  "A production release should identify one mutually consistent design state. The schematic, PCB database, libraries used for custom footprints, BOM, position data, Gerbers, drill files, drawings, and test procedure should all refer to the same revision.": "Una entrega a producción identifica un solo estado coherente del diseño. El esquemático, la PCB, las bibliotecas de huellas propias, la BOM, las posiciones, los Gerber, los taladros, los planos y el procedimiento de prueba deben referirse a la misma revisión.",
+  "**Release item**": "**Elemento de la entrega**",
+  "What should be traceable": "Qué debe poder rastrearse",
+  "**Source revision**": "**Revisión de la fuente**",
+  "exact version-control commit or tag used for the release": "commit o etiqueta exacta del control de versiones usada en la entrega",
+  "**Board identity**": "**Identidad de la placa**",
+  "PCB revision and visible board identifier": "revisión de la PCB e identificador visible en la placa",
+  "**Fabrication data**": "**Datos de fabricación**",
+  "exact Gerber/drill archive inspected before ordering": "archivo exacto de Gerber y taladros revisado antes de pedir",
+  "**Assembly data**": "**Datos de montaje**",
+  "BOM, position/CPL, paste, assembly drawing, substitutions/AVL if used": "BOM, posiciones o CPL, pasta, plano de montaje, sustituciones o AVL si se usan",
+  "**Verification evidence**": "**Evidencia de verificación**",
+  "ERC/DRC status, review record, bring-up results, acceptance measurements": "estado de ERC y DRC, registro de revisión, resultados de la puesta en marcha, mediciones de aceptación",
+  "**Known deviations**": "**Desviaciones conocidas**",
+  "approved exceptions, reworks, waivers, or limitations with an owner/reason": "excepciones aprobadas, retrabajos, dispensas o límites, con responsable y razón",
+  "Why the source tag matters": "Por qué importa la etiqueta de la fuente",
+  "KiCad project files are plain text, so ordinary version-control workflows can be used for hardware. Tagging the exact source revision that produced a manufacturing package lets a returned board be traced to an unambiguous design snapshot instead of to a folder named “final2” or “latest”.": "Los archivos de KiCad son texto plano, así que el control de versiones habitual sirve para el hardware. Etiquetar la revisión exacta que produjo un paquete de fabricación permite rastrear una placa devuelta hasta un estado inequívoco del diseño, y no hasta una carpeta llamada «final2» o «latest»."
+ }
+}

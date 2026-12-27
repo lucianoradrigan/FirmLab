@@ -1,0 +1,25 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "change-control-and-retest-scope",
+ "reviewed": false,
+ "title": {
+  "en": "Change control and retest scope",
+  "es": "Control de cambios y qué volver a probar"
+ },
+ "texts": {
+  "A small layout edit can change electrical behavior even when the schematic is unchanged. Moving a capacitor changes interconnect inductance; rerouting a differential pair changes discontinuities and coupling; moving a connector can alter enclosure grounding or cable current paths. After any revision, define which functions could plausibly be affected and repeat the corresponding verification.": "Un cambio pequeño en el layout puede cambiar el comportamiento eléctrico aunque el esquemático sea el mismo. Mover un condensador cambia la inductancia de la conexión; volver a trazar un par cambia discontinuidades y acoplamiento; mover un conector puede alterar la tierra de la carcasa o el camino de la corriente del cable. Después de cada revisión, define qué funciones podrían verse afectadas y repite su verificación.",
+  "**Example change**": "**Cambio de ejemplo**",
+  "Minimum retest reasoning": "Qué conviene probar otra vez, como mínimo",
+  "**Footprint correction**": "**Corrección de una huella**",
+  "orientation, solderability, pin mapping, assembly output": "orientación, soldabilidad, correspondencia de pines, salida de montaje",
+  "**Power-route or via change**": "**Cambio de una pista o vía de potencia**",
+  "voltage drop, thermal rise, transient response, current limit": "caída de tensión, calentamiento, respuesta transitoria, límite de corriente",
+  "**Decoupling placement change**": "**Cambio de posición del desacoplo**",
+  "rail disturbance at the IC pins under switching activity": "perturbación de la línea en los pines del CI durante la conmutación",
+  "**High-speed/RF route change**": "**Cambio de una pista rápida o de RF**",
+  "impedance/continuity, timing or S-parameter evidence as applicable": "impedancia y continuidad, tiempos o parámetros S según corresponda",
+  "**Mechanical/connector move**": "**Movimiento mecánico o de un conector**",
+  "fit, cable access, protection path, grounding/chassis behavior": "ajuste, acceso del cable, camino de la protección, comportamiento de tierra y chasis",
+  "*Source basis for these production-readiness additions: *PCB Design Engineering Guide*, Parts IX–XI. The organization and examples have been rewritten for this handbook; process limits must come from the selected manufacturer/assembler.*": "*Fuente de estos agregados sobre producción: *PCB Design Engineering Guide*, partes IX–XI. La organización y los ejemplos se reescribieron para este handbook; los límites de proceso deben venir del fabricante o ensamblador elegido.*"
+ }
+}

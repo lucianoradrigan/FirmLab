@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "rule-areas-turn-physical-regions-into-design-constraints",
+ "reviewed": false,
+ "title": {
+  "en": "Rule areas turn physical regions into design constraints",
+  "es": "Las áreas de reglas convierten regiones físicas en restricciones"
+ },
+ "texts": {
+  "A rule area is a named region of the PCB that can prohibit or restrict objects. It is a practical way to encode an antenna keepout, a mechanical no-component zone, a copper exclusion beneath a sensor, or a placement corridor around a connector. Because the restriction is stored in the design database, DRC can help preserve it during later edits.": "Un área de reglas es una región con nombre de la PCB que puede prohibir o limitar objetos. Es una forma práctica de escribir un área libre de antena, una zona mecánica sin componentes, una exclusión de cobre debajo de un sensor o un corredor alrededor de un conector. Como la restricción queda en la base de datos, el DRC ayuda a conservarla en los cambios posteriores.",
+  "Engineering rule": "Regla de ingeniería",
+  "When a requirement is spatial, encode it spatially. A note saying “do not route copper here” is weaker than a rule area that makes an accidental violation visible to DRC.": "Si un requisito es espacial, escríbelo en el espacio. Una nota que dice «no pasar cobre por aquí» es más débil que un área de reglas que hace visible la violación en el DRC."
+ }
+}

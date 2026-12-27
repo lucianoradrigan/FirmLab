@@ -1,0 +1,36 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "extended-thermal-and-power-stage-equations",
+ "reviewed": false,
+ "title": {
+  "en": "Extended thermal and power-stage equations",
+  "es": "Ecuaciones ampliadas de calor y etapa de potencia"
+ },
+ "texts": {
+  "Expanded thermal formula card, with links to the full explanations in Chapters 5, 7 and 11.": "Tarjeta ampliada de fórmulas térmicas, con enlaces a las explicaciones completas de los Capítulos 5, 7 y 11.",
+  "**Purpose**": "**Para qué**",
+  "First-order equation": "Ecuación de primer orden",
+  "Required interpretation": "Cómo hay que interpretarla",
+  "**Convection**": "**Convección**",
+  "Effective $h$ is airflow/geometry dependent; use local air temperature.": "La $h$ efectiva depende del aire y la geometría; usa la temperatura local del aire.",
+  "**Radiation**": "**Radiación**",
+  "Absolute temperatures in kelvin; emissivity depends on finish.": "Temperaturas absolutas en kelvin; la emisividad depende del acabado.",
+  "**Parallel paths**": "**Caminos en paralelo**",
+  "Only for shared thermal endpoints, appropriate lumped network.": "Solo con extremos térmicos comunes y una red concentrada adecuada.",
+  "**MOSFET conduction**": "**Conducción del MOSFET**",
+  "Relevant drive, RMS waveform and temperature.": "Excitación, forma de onda RMS y temperatura que correspondan.",
+  "**Hard switching**": "**Conmutación dura**",
+  "First approximation; extra device effects not included.": "Primera aproximación; no incluye otros efectos del dispositivo.",
+  "**Dead-time conduction**": "**Conducción en tiempo muerto**",
+  "Applicable conduction intervals and events required.": "Hacen falta los intervalos y eventos de conducción aplicables.",
+  "**Exact via barrel area**": "**Área exacta del barril de la vía**",
+  "Use finished geometry, not drill diameter alone.": "Usa la geometría terminada, no solo el diámetro del taladro.",
+  "**Thermal interface**": "**Interfaz térmica**",
+  "Excludes contact/spreading resistance.": "No incluye la resistencia de contacto ni la de reparto.",
+  "**Device coupling**": "**Acoplamiento entre dispositivos**",
+  "Self/mutual resistance must be calibrated.": "Las resistencias propia y mutua se deben calibrar.",
+  "**First-order transient**": "**Transitorio de primer orden**",
+  "A populated board generally has several time constants.": "Una placa montada suele tener varias constantes de tiempo.",
+  "*Equations are standard first-order engineering relationships, included here as a compact reference to the thermal engineering supplement (Section [7.7]{1}); source selection informed by *Thermal Design Rules for Power Electronics PCBs*.*": "*Las ecuaciones son relaciones habituales de primer orden, incluidas como consulta compacta del complemento de ingeniería térmica (Sección [7.7]{1}); la selección se guio por *Thermal Design Rules for Power Electronics PCBs*.*"
+ }
+}

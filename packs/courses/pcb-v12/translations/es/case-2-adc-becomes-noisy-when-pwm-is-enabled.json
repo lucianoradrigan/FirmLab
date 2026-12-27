@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "case-2-adc-becomes-noisy-when-pwm-is-enabled",
+ "reviewed": false,
+ "title": {
+  "en": "Case 2 - ADC becomes noisy when PWM is enabled",
+  "es": "Caso 2: el ADC se vuelve ruidoso al activar el PWM"
+ },
+ "texts": {
+  "Look for sensitive analog routing beside the switching node, shared impedance in return paths, a large copper region coupling into a high-impedance input, or poor placement between power conversion and the analog front end. Compare the spectrum and time-domain noise with PWM off/on.": "Busca señales analógicas sensibles junto al nodo de conmutación, impedancia compartida en los retornos, una zona grande de cobre acoplada a una entrada de alta impedancia o mala colocación entre la conversión de potencia y la entrada analógica. Compara el espectro y el ruido en el tiempo con el PWM apagado y encendido."
+ }
+}

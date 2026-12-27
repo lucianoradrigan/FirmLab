@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "antennas-require-keepouts",
+ "reviewed": false,
+ "title": {
+  "en": "Antennas require keepouts",
+  "es": "Las antenas necesitan áreas libres"
+ },
+ "texts": {
+  "Module or antenna vendor keepouts should be treated as hard constraints. Copper, planes, batteries, displays, enclosures, and cables near an antenna can change its impedance and radiation pattern.": "Las áreas libres que pide el fabricante del módulo o de la antena son restricciones obligatorias. El cobre, los planos, las baterías, las pantallas, las carcasas y los cables cerca de una antena pueden cambiar su impedancia y su diagrama de radiación."
+ }
+}

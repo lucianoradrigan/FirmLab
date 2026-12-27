@@ -1,0 +1,30 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "thermal-screening-formulas",
+ "reviewed": false,
+ "title": {
+  "en": "Thermal screening formulas",
+  "es": "Fórmulas térmicas para una primera selección"
+ },
+ "texts": {
+  "**Purpose**": "**Para qué**",
+  "Relationship": "Relación",
+  "Important limitation": "Límite importante",
+  "**Converter losses**": "**Pérdidas del convertidor**",
+  "Total heat, not its distribution among parts.": "Calor total, no su reparto entre las piezas.",
+  "**Allowable resistance**": "**Resistencia admisible**",
+  "Defines required effective performance, not guaranteed board performance.": "Define el desempeño efectivo que hace falta, no el que la placa garantiza.",
+  "**Conduction path**": "**Camino de conducción**",
+  "Uniform material and 1-D steady-state flow.": "Material uniforme y flujo 1-D en régimen estacionario.",
+  "**Copper strip**": "**Tira de cobre**",
+  "Longitudinal copper path only; other paths act in parallel.": "Solo el camino longitudinal del cobre; otros actúan en paralelo.",
+  "**Plated via**": "**Vía metalizada**",
+  "Barrel-only approximation, not full via-array or junction resistance.": "Aproximación solo del barril, no de toda la matriz ni de la unión.",
+  "**Ideal via array**": "**Matriz de vías ideal**",
+  "Common endpoints, identical idealized barrels.": "Extremos comunes, barriles ideales idénticos.",
+  "**Junction estimate**": "**Estimación de la unión**",
+  "Only with appropriate manufacturer $\\Psi_{JT}$ and measurement conditions.": "Solo con el $\\Psi_{JT}$ adecuado del fabricante y sus condiciones de medición.",
+  "**Copper at temperature**": "**Cobre a la temperatura de trabajo**",
+  "Approximate linear model near its reference; copper $\\alpha\\approx0.0039$/K near room temperature.": "Modelo lineal aproximado cerca de su referencia; en el cobre $\\alpha\\approx0.0039$/K cerca de la temperatura ambiente."
+ }
+}

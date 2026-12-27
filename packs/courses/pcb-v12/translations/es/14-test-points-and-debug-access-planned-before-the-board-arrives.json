@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "14-test-points-and-debug-access-planned-before-the-board-arrives",
+ "reviewed": false,
+ "title": {
+  "en": "14. Test points and debug access planned before the board arrives",
+  "es": "14. Puntos de prueba y depuración, planeados antes de que llegue la placa"
+ },
+ "texts": {
+  "Without test access, diagnosing a rail, reset, clock, or communication fault may require wires soldered to fine-pitch pins, increasing time and the chance of creating new faults.": "Sin acceso de prueba, diagnosticar una línea, un reset, un reloj o una comunicación puede exigir soldar cables a pines de paso fino, con más tiempo y más riesgo de crear fallas nuevas.",
+  "**Review.** Reserve access to critical rails/ground, reset/boot, programming/debug, key buses, and fault signals. Consider whether production test uses handheld probes or a fixture and which side must remain accessible.": "**Revisión.** Reserva acceso a las líneas críticas y tierra, reset y arranque, programación y depuración, buses importantes y señales de falla. Considera si la prueba de producción usa puntas a mano o un útil y qué lado debe quedar accesible.",
+  "**Evidence before release.** Show the bring-up run sheet and point to the physical pad/header used for every required measurement.": "**Evidencia antes de publicar.** Muestra la hoja de puesta en marcha y señala el pad o conector físico de cada medición necesaria."
+ }
+}

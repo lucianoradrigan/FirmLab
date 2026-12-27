@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-7-route-the-important-paths-first",
+ "reviewed": false,
+ "title": {
+  "en": "Step 7 - Route the important paths first",
+  "es": "Paso 7: trazar primero los caminos importantes"
+ },
+ "texts": {
+  "Route power paths and local decoupling loops before ordinary GPIO. Keep the sensor bus over a continuous reference region. Avoid introducing unnecessary vias just to make traces visually symmetrical.": "Traza los caminos de potencia y los lazos de desacoplo antes que los GPIO comunes. Mantén el bus del sensor sobre una referencia continua. No agregues vías innecesarias solo para que las pistas se vean simétricas.",
+  "Understand what the interactive router is doing": "Entiende qué hace el enrutador interactivo",
+  "KiCad 10 provides three main interactive-router behaviors: **Shove**, **Walk Around**, and **Highlight Collisions**. Shove can move movable copper to preserve rules while you route; Walk Around finds a path without moving existing obstacles; Highlight Collisions is the most manual mode and shows conflicts directly. These modes are productivity tools, not substitutes for placement judgement.": "KiCad 10 ofrece tres comportamientos principales: **Shove** (empujar), **Walk Around** (rodear) y **Highlight Collisions** (resaltar colisiones). El primero aparta cobre móvil para cumplir las reglas mientras trazas; el segundo busca un camino sin mover los obstáculos; el tercero es el más manual y muestra los conflictos directamente. Son herramientas de productividad, no reemplazan el criterio de colocación.",
+  "The same routing environment supports single-ended routing, differential pairs, length tuning, and differential-pair skew tuning. Only use the tuning tools when an actual interface timing or skew requirement exists; Chapter 14 explains why visually matched serpentine copper is not an engineering objective by itself.": "En el mismo entorno se trazan pistas simples y pares diferenciales, y se ajustan la longitud y el desfase del par. Usa los ajustes solo cuando la interfaz tenga un requisito real de tiempo o desfase; el Capítulo 14 explica por qué una serpentina visualmente igualada no es un objetivo de ingeniería por sí misma.",
+  "Engineering rule": "Regla de ingeniería",
+  "Do not let routing repair poor placement. If an important connection is awkward, move the components before adding more layers, vias, or serpentine copper.": "No dejes que el trazado repare una mala colocación. Si una conexión importante queda incómoda, mueve los componentes antes de agregar capas, vías o serpentinas."
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "guided-lab-a-esp32-s3-sensor-node-in-kicad-10-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Guided Lab A: ESP32-S3 Sensor Node in KiCad 10",
+  "es": "Laboratorio guiado A: nodo de sensores con ESP32-S3 en KiCad 10"
+ },
+ "texts": {
+  "The guided lab is retained from the final handbook edition as a fixed-layout appendix. The main handbook preceding this appendix is native LaTeX text and reflows automatically. These lab sheets are included as page images so the established screenshots and annotation placements are preserved exactly.": "El laboratorio guiado se conserva de la edición final del handbook como apéndice de diseño fijo. El handbook principal, antes de este apéndice, es texto LaTeX nativo que se ajusta solo. Estas láminas se incluyen como imágenes de página para conservar tal cual las capturas y anotaciones."
+ }
+}

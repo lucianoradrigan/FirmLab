@@ -1,0 +1,33 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "review-by-physical-mechanism-and-subsystem",
+ "reviewed": false,
+ "title": {
+  "en": "Review by physical mechanism and subsystem",
+  "es": "Revisar por mecanismo físico y por subsistema"
+ },
+ "texts": {
+  "Instead of reviewing the board only from top-left to bottom-right, review it several times with a different physical question each pass.": "En lugar de recorrer la placa una sola vez de arriba a la izquierda hasta abajo a la derecha, revísala varias veces con una pregunta física distinta en cada pasada.",
+  "**Review pass**": "**Pasada**",
+  "Primary question": "Pregunta principal",
+  "Evidence to show": "Evidencia que mostrar",
+  "**Power**": "**Power**",
+  "Where does high current flow out and return?": "¿Por dónde va y vuelve la corriente alta?",
+  "source/load path, bottlenecks, vias, hot loop, rail test points": "camino de fuente a carga, cuellos, vías, lazo caliente, puntos de prueba",
+  "**Signal/return**": "**Señal y retorno**",
+  "Where does each fast signal return?": "¿Por dónde vuelve cada señal rápida?",
+  "reference planes, layer transitions, pair geometry, terminations": "planos de referencia, cambios de capa, geometría de pares, terminaciones",
+  "**Analog/noise**": "**Analógico y ruido**",
+  "What are the aggressors and victims?": "¿Cuáles son los agresores y las víctimas?",
+  "high-impedance nodes, PWM/switch nodes, zoning, filters": "nodos de alta impedancia, nodos PWM o de conmutación, zonas, filtros",
+  "**Thermal**": "**Térmica**",
+  "Where does heat enter and leave the board?": "¿Por dónde entra y sale el calor de la placa?",
+  "exposed pads, copper spreading, thermal vias, nearby sensitive parts": "pads expuestos, cobre que reparte, vías térmicas, piezas sensibles cercanas",
+  "**Mechanical/assembly**": "**Mecánica y montaje**",
+  "Can it be built and installed?": "¿Se puede construir e instalar?",
+  "connector direction, courtyard, enclosure, orientation, paste/mask issues": "dirección de conectores, courtyard, carcasa, orientación, problemas de pasta o máscara",
+  "**Test/release**": "**Prueba y entrega**",
+  "Can it be verified and reproduced?": "¿Se puede verificar y reproducir?",
+  "test access, outputs, revision ID, source tag, review record": "acceso de prueba, salidas, identificador de revisión, etiqueta de la fuente, registro de revisión"
+ }
+}

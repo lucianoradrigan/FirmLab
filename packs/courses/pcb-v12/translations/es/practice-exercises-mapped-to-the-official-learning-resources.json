@@ -1,0 +1,18 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "practice-exercises-mapped-to-the-official-learning-resources",
+ "reviewed": false,
+ "title": {
+  "en": "Practice exercises mapped to the official learning resources",
+  "es": "Ejercicios de práctica ligados a los recursos oficiales"
+ },
+ "texts": {
+  "Use the official tutorials as a sequence of increasingly independent tasks rather than as click-by-click recipes.": "Usa los tutoriales oficiales como tareas cada vez más independientes, no como recetas de clics.",
+  "**Project recovery exercise:** create a small project, inspect the `.kicad_pro`, `.kicad_sch`, `.kicad_pcb`, and backup directory, then restore a previous state from version control rather than from memory.": "**Recuperar un proyecto:** crea un proyecto pequeño, mira los archivos `.kicad_pro`, `.kicad_sch`, `.kicad_pcb` y la carpeta de copias, y después recupera un estado anterior desde el control de versiones, no de memoria.",
+  "**Library exercise:** create one project-specific symbol and one footprint, store them with the project, and reopen the project on a second computer or clean environment to confirm the libraries resolve correctly.": "**Bibliotecas:** crea un símbolo y una huella propios, guárdalos con el proyecto y ábrelo en otro computador o en un entorno limpio para confirmar que las bibliotecas se encuentran.",
+  "**ERC exercise:** intentionally create several electrical-rule problems, run ERC, fix the real issues, and document one deliberate exception instead of suppressing warnings blindly.": "**ERC:** crea a propósito varios problemas eléctricos, ejecuta el ERC, corrige los reales y documenta una excepción deliberada en lugar de callar avisos sin mirar.",
+  "**Rule exercise:** create at least three net classes, one rule area, and one conditional custom rule. Explain what physical/manufacturing requirement each encodes.": "**Reglas:** crea al menos tres clases de red, un área de reglas y una regla personalizada condicional. Explica qué requisito físico o de fabricación expresa cada una.",
+  "**Routing exercise:** route the same short connection using Shove, Walk Around, and Highlight Collisions. Record what changes and what remains the designer’s responsibility.": "**Trazado:** traza la misma conexión corta con Empujar, Rodear y Resaltar colisiones (*Shove, Walk Around, Highlight Collisions*). Anota qué cambia y qué sigue siendo responsabilidad de quien diseña.",
+  "**Release exercise:** generate Gerbers and drill data, inspect them in GerbView, then reproduce ERC, DRC, and the exports with `kicad-cli` or a jobset.": "**Entrega:** genera Gerber y taladros, revísalos en GerbView y después reproduce el ERC, el DRC y las exportaciones con `kicad-cli` o un jobset."
+ }
+}

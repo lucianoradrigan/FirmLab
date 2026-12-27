@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "visual-source-policy-for-this-edition",
+ "reviewed": false,
+ "title": {
+  "en": "Visual-source policy for this edition",
+  "es": "Política de fuentes visuales de esta edición"
+ },
+ "texts": {
+  "Several visuals in this handbook provide real-PCB, 3D, manufacturing, and good/bad layout examples. Original diagrams are integrated with the handbook style; externally sourced visuals are treated as references rather than normative design rules. The surrounding text and cited standards/manuals provide the engineering interpretation and necessary caveats.": "Varias imágenes de este handbook muestran PCB reales, vistas 3D, fabricación y ejemplos de buen y mal layout. Los dibujos originales siguen el estilo del handbook; las imágenes externas se tratan como referencias y no como reglas de diseño. El texto y las normas y manuales citados dan la interpretación de ingeniería y las advertencias necesarias."
+ }
+}

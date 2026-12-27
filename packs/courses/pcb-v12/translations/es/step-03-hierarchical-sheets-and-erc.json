@@ -1,0 +1,23 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-03-hierarchical-sheets-and-erc",
+ "reviewed": false,
+ "title": {
+  "en": "Step 03: Hierarchical sheets and ERC",
+  "es": "Paso 03: hojas jerárquicas y ERC"
+ },
+ "texts": {
+  "For the small base node, one well-organized sheet is acceptable. For the hierarchy exercise use three child sheets: Power, MCU and Sensors_IO.": "En el nodo base pequeño basta una hoja bien ordenada. En el ejercicio de jerarquía usa tres hojas hijas: Power, MCU y Sensors_IO.",
+  "In the root sheet select Place $\\rightarrow$ Hierarchical Sheet, draw the sheet rectangle, and assign a unique sheet name and filename. Enter each child sheet and build the appropriate circuit block.": "En la hoja raíz elige **Añadir → Dibujar páginas jerárquicas** (*Place → Hierarchical Sheet*), dibuja el rectángulo y dale un nombre de hoja y de archivo únicos. Entra en cada hoja hija y arma su bloque del circuito.",
+  "Place hierarchical labels in the child sheet for signals that cross its boundary (e.g. I2C_SDA, I2C_SCL, 3V3). Return to the parent, import/synchronize the corresponding sheet pins, and wire matching ports explicitly. Check direction types and naming; a local label in a child is not automatically visible in another sheet.": "Pon en la hoja hija etiquetas jerárquicas para las señales que cruzan su límite (p. ej., I2C_SDA, I2C_SCL, 3V3). Vuelve a la hoja madre, importa o sincroniza los pines de hoja correspondientes y une los puertos de forma explícita. Comprueba los sentidos y los nombres; una etiqueta local de una hoja hija no se ve automáticamente en otra.",
+  "Use Tools $\\rightarrow$ Annotate Schematic if references need assignment. Open Inspect $\\rightarrow$ Electrical Rules Checker; run ERC. Select a result to locate the offending item; read the actual error type.": "Usa **Herramientas → Anotar esquema** (*Tools → Annotate Schematic*) si faltan referencias. Abre **Inspeccionar → Control de las reglas eléctricas** (*Inspect → Electrical Rules Checker*) y ejecuta el ERC. Selecciona un resultado para encontrar el elemento; lee el tipo real de error.",
+  "Fix missing connections, mismatched pin types and duplicate references at source. Use a PWR_FLAG only on a net known to have a real supply driver if the electrical pin types require it. Re-run ERC. Record any justified exclusions; do not disable checks merely to get a clean report.": "Corrige en su origen las conexiones que faltan, los tipos de pin que no coinciden y las referencias repetidas. Usa un PWR_FLAG solo en una red que de verdad tiene una fuente, si los tipos de pin lo piden. Ejecuta el ERC otra vez. Anota las exclusiones justificadas; no desactives comprobaciones solo para obtener un informe limpio.",
+  "In a disposable copy remove one required connection or disconnect a known input, run ERC and inspect the resulting diagnostic. Restore the wire, rerun ERC and save the actual report for the corrected project. If the chosen fault is not covered by ERC, document that limitation and choose another detectable fault.": "En una copia desechable quita una conexión necesaria o desconecta una entrada conocida, ejecuta el ERC y mira el diagnóstico. Restaura el cable, repite el ERC y guarda el informe real del proyecto corregido. Si el ERC no cubre la falla elegida, documenta ese límite y elige otra que se pueda detectar.",
+  "Capture targets": "Capturas que hay que hacer",
+  "`hierarchy_root.png`: root sheet, named ports and explicit wires.": "`hierarchy_root.png`: hoja raíz, puertos con nombre y cables explícitos.",
+  "`hierarchy_pins.png`: child labels and matching parent pins or synchronization dialog.": "`hierarchy_pins.png`: etiquetas de la hoja hija y pines iguales en la madre, o el cuadro de sincronización.",
+  "For G1, save separate ERC before/after screenshots plus the report. Include the fault description, the reported location and the correction.": "Para G1, guarda capturas separadas del ERC antes y después, y el informe. Incluye la descripción de la falla, el lugar que indicó y la corrección.",
+  "Common mistake": "Error común",
+  "A clean ERC does not verify CC resistor values, sensor addresses, regulator stability or pinout accuracy. ERC checks connectivity and declared electrical pin types. The datasheet audit remains mandatory.": "Un ERC limpio no verifica los valores de CC, las direcciones de los sensores, la estabilidad del regulador ni la exactitud de los pines. El ERC comprueba conexiones y tipos eléctricos declarados. La auditoría con las hojas de datos sigue siendo obligatoria."
+ }
+}

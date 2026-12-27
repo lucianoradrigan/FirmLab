@@ -1,0 +1,15 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "3-high-current-paths-sized-end-to-end",
+ "reviewed": false,
+ "title": {
+  "en": "3. High-current paths sized end-to-end",
+  "es": "3. Caminos de corriente alta dimensionados de extremo a extremo"
+ },
+ "texts": {
+  "A wide trace does not solve a current-capacity problem if the current still passes through a narrow neck, one small via, an undersized connector pin, or a weak terminal. Resistance and heating apply to the entire path.": "Una pista ancha no resuelve la capacidad de corriente si la corriente sigue pasando por un cuello angosto, una vía pequeña, un pin de conector insuficiente o un borne débil. La resistencia y el calentamiento son de todo el camino.",
+  "For example, a first-order copper calculation for a 50 mm long, 0.25 mm wide, 35 $\\mu$m trace is approximately 0.096 $\\Omega$ at room temperature; at 3 A that is about 0.86 W before temperature rise changes the resistance.": "Por ejemplo, un cálculo de primer orden para una pista de 50 mm de largo, 0.25 mm de ancho y 35 $\\mu$m da unos 0.096 $\\Omega$ a temperatura ambiente; a 3 A son unos 0.86 W, antes de que el calentamiento cambie la resistencia.",
+  "**Review.** Trace the current from source to load and back. Include connectors, vias, plane necks, switches, shunts, fuses, and return paths.": "**Revisión.** Sigue la corriente de la fuente a la carga y de vuelta. Incluye conectores, vías, cuellos de plano, interruptores, resistencias de medición, fusibles y retornos.",
+  "**Evidence before release.** Define voltage-drop and temperature-rise acceptance criteria and where they will be measured.": "**Evidencia antes de publicar.** Define los criterios de aceptación de caída de tensión y calentamiento, y dónde se medirán."
+ }
+}

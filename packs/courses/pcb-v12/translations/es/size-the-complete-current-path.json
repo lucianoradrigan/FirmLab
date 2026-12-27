@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "size-the-complete-current-path",
+ "reviewed": false,
+ "title": {
+  "en": "Size the complete current path",
+  "es": "Dimensiona el camino de corriente completo"
+ },
+ "texts": {
+  "Diagram: Connector, Trace / plane, Via array, Switch / load, The weakest neck, via, pin, connector, or terminal can dominate the path.": "Diagrama: conector, pista o plano, matriz de vías, interruptor o carga; el cuello, la vía, el pin, el conector o el terminal más débil puede dominar el camino."
+ }
+}

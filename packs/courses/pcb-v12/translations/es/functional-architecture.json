@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "functional-architecture",
+ "reviewed": false,
+ "title": {
+  "en": "Functional architecture",
+  "es": "Arquitectura funcional"
+ },
+ "texts": {
+  "The capstone combines input protection, a buck regulator, MCU and debug circuitry, sensor/ADC circuitry, CAN or RS-485 communication, and a motor-driver region. The floorplan should make the high-current and switching regions physically obvious while preserving a quieter measurement region.": "El proyecto final combina protección de entrada, un regulador buck, el MCU con su depuración, sensor y ADC, comunicación CAN o RS-485 y una zona de driver de motor. La distribución debe hacer evidentes las zonas de corriente alta y de conmutación, y conservar una zona de medición más silenciosa.",
+  "Conceptual floorplan: high-current power and motor regions are controlled while sensitive measurement circuitry occupies a quieter zone.": "Distribución conceptual: las zonas de potencia y motor, con corriente alta, están controladas, y los circuitos de medición sensibles ocupan una zona más silenciosa."
+ }
+}

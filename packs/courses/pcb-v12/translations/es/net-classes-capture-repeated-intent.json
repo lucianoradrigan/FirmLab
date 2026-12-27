@@ -1,0 +1,36 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "net-classes-capture-repeated-intent",
+ "reviewed": false,
+ "title": {
+  "en": "Net classes capture repeated intent",
+  "es": "Las clases de red recogen una intención repetida"
+ },
+ "texts": {
+  "**Example class**": "**Clase de ejemplo**",
+  "Track width": "Ancho de pista",
+  "Clearance": "Separación",
+  "Engineering reason": "Razón de ingeniería",
+  "**Default**": "**Default**",
+  "project-specific": "según el proyecto",
+  "ordinary low-current signals": "señales comunes de baja corriente",
+  "**Power**": "**Power**",
+  "wider": "más ancha",
+  "standard or larger": "estándar o mayor",
+  "lower drop and heating": "menos caída y calentamiento",
+  "**Motor current**": "**Corriente de motor**",
+  "much wider / pours": "mucho más ancha, o rellenos",
+  "larger if needed": "mayor si hace falta",
+  "load current + thermal margin": "corriente de carga y margen térmico",
+  "**Controlled-Z**": "**Z controlada**",
+  "calculated": "calculado",
+  "stackup-dependent": "según el apilado",
+  "target impedance and coupling": "impedancia objetivo y acoplamiento",
+  "**Sensitive analog**": "**Analógica sensible**",
+  "ordinary": "común",
+  "spacing/keepout as needed": "espacio o área libre según haga falta",
+  "reduce coupling, preserve quiet routing": "menos acoplamiento, trazado silencioso",
+  "KiCad": "KiCad",
+  "Net classes are recommended over manually choosing a width for each segment because they make intent explicit and let the interactive router start from the intended geometry. However, a net-class track width is a *preferred/default* value, not automatically a hard minimum or maximum. If a width must be enforced, encode that requirement with an appropriate custom rule.": "Conviene usar clases en lugar de elegir a mano el ancho de cada tramo, porque dejan clara la intención y el enrutador empieza con la geometría prevista. Pero el ancho de una clase es un valor *preferido*, no un mínimo ni un máximo obligatorio. Si hay que exigir un ancho, escribe ese requisito en una regla personalizada adecuada."
+ }
+}

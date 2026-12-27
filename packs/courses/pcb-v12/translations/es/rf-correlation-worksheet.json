@@ -1,0 +1,22 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "rf-correlation-worksheet",
+ "reviewed": false,
+ "title": {
+  "en": "RF correlation worksheet",
+  "es": "Hoja para comparar simulación y medición de RF"
+ },
+ "texts": {
+  "For a critical RF path, record the comparison instead of only saving two screenshots.": "En un camino crítico de RF, anota la comparación en lugar de guardar solo dos capturas.",
+  "Item": "Elemento",
+  "Predicted assumption": "Supuesto previsto",
+  "Measured/as-built evidence": "Evidencia medida o de lo construido",
+  "Explanation / next action": "Explicación o acción siguiente",
+  "Stackup": "Apilado",
+  "Launch geometry": "Geometría de la transición",
+  "$S_{11}$ band / limit": "Banda y límite de $S_{11}$",
+  "$S_{21}$ loss / gain": "Pérdida o ganancia de $S_{21}$",
+  "Resonances / phase": "Resonancias y fase",
+  "Calibration / fixture": "Calibración y útil"
+ }
+}

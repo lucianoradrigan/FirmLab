@@ -1,0 +1,34 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "holes-are-not-all-the-same",
+ "reviewed": false,
+ "title": {
+  "en": "Holes are not all the same",
+  "es": "No todos los agujeros son iguales"
+ },
+ "texts": {
+  "Common PCB holes and openings, including PTH, NPTH, vias, slots, castellations, and cutouts.": "Agujeros y aberturas comunes de una PCB: PTH, NPTH, vías, ranuras, bordes almenados y recortes.",
+  "**Feature**": "**Elemento**",
+  "Purpose": "Para qué sirve",
+  "Design note": "Nota de diseño",
+  "**PTH**": "**PTH**",
+  "component lead or electrical hole": "terminal de un componente o agujero eléctrico",
+  "plated barrel connects copper layers": "el barril metalizado une las capas de cobre",
+  "**NPTH**": "**NPTH**",
+  "mechanical mounting/alignment": "montaje o alineación mecánica",
+  "no conductive barrel": "sin barril conductor",
+  "**Via**": "**Vía**",
+  "layer-to-layer electrical interconnect": "conexión eléctrica entre capas",
+  "through, blind, or buried": "pasante, ciega o enterrada",
+  "**Slot**": "**Ranura**",
+  "connector tab or mechanical feature": "lengüeta de un conector o elemento mecánico",
+  "can be plated or non-plated": "puede ir metalizada o no",
+  "**Castellation**": "**Borde almenado**",
+  "edge connection for modules": "conexión de borde para módulos",
+  "plated half-hole intersected by board edge": "medio agujero metalizado cortado por el borde de la placa",
+  "**Cutout**": "**Recorte**",
+  "mechanical opening or clearance": "abertura mecánica o espacio libre",
+  "routed opening in board material": "abertura fresada en el material de la placa",
+  "Simplified cross-sections: similar-looking drilled or routed features serve different electrical and mechanical purposes.": "Secciones simplificadas: elementos taladrados o fresados de aspecto parecido cumplen funciones eléctricas y mecánicas distintas."
+ }
+}

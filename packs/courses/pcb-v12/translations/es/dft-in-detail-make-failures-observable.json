@@ -1,0 +1,32 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "dft-in-detail-make-failures-observable",
+ "reviewed": false,
+ "title": {
+  "en": "DFT in detail: make failures observable",
+  "es": "DFT en detalle: haz que las fallas se puedan ver"
+ },
+ "texts": {
+  "Design for Test is easiest when it is planned before routing. Test access should support both first prototypes and the intended production strategy.": "El diseño para prueba es más fácil si se planea antes del trazado. El acceso debe servir para los primeros prototipos y para la producción prevista.",
+  "**Test need**": "**Qué se prueba**",
+  "Useful access": "Acceso útil",
+  "Design question": "Pregunta de diseño",
+  "**Power integrity**": "**Integridad de la alimentación**",
+  "rail and ground test points, current-isolation link": "puntos de prueba de línea y tierra, enlace para aislar la corriente",
+  "Can each rail be powered, measured, and isolated safely?": "¿Se puede alimentar, medir y aislar cada línea con seguridad?",
+  "**Programming**": "**Programación**",
+  "SWD/JTAG/UART/boot access as appropriate": "acceso SWD, JTAG, UART o de arranque, según corresponda",
+  "Can blank boards be programmed without temporary wires?": "¿Se pueden programar placas vacías sin cables provisionales?",
+  "**Digital buses**": "**Buses digitales**",
+  "clock/data/control test points": "puntos de prueba de reloj, datos y control",
+  "Can a logic analyzer or oscilloscope observe the interface?": "¿Puede un analizador lógico u osciloscopio ver la interfaz?",
+  "**Production fixture**": "**Útil de producción**",
+  "accessible pads on a consistent side/grid where practical": "pads accesibles en un mismo lado y una rejilla regular donde se pueda",
+  "Can probes reach the board without colliding with tall parts?": "¿Llegan las puntas a la placa sin chocar con piezas altas?",
+  "**Fault isolation**": "**Aislar una falla**",
+  "0-ohm links, jumpers, removable loads": "enlaces de 0 ohmios, puentes, cargas removibles",
+  "Can one subsystem be separated from the rest without cutting copper?": "¿Se puede separar un subsistema del resto sin cortar cobre?",
+  "Engineering rule": "Regla de ingeniería",
+  "If a critical requirement cannot be measured on the assembled board, verification depends on assumption. Testability is therefore part of the design, not an activity added after fabrication.": "Si un requisito crítico no se puede medir en la placa montada, su verificación depende de una suposición. Por eso poder probar es parte del diseño y no una actividad posterior a la fabricación."
+ }
+}

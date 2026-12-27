@@ -1,0 +1,41 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "worked-footprint-audit-from-package-drawing-to-manufacturable",
+ "reviewed": false,
+ "title": {
+  "en": "Worked footprint audit: from package drawing to manufacturable land pattern",
+  "es": "Auditoría de una huella, paso a paso: del plano del encapsulado a una huella fabricable"
+ },
+ "texts": {
+  "A datasheet package drawing and a PCB library footprint answer different questions. A mechanical drawing describes the package body, terminal geometry and tolerances; a recommended land pattern adds solder fillets, assembly process, placement tolerance and paste/solder-mask decisions. **Never infer a production footprint solely from the visible body outline.**": "El plano del encapsulado y la huella de la biblioteca responden preguntas distintas. El plano mecánico describe el cuerpo, la geometría de los terminales y las tolerancias; la huella recomendada suma los filetes de soldadura, el proceso de montaje, la tolerancia de colocación y las decisiones de pasta y máscara. **Nunca deduzcas una huella de producción solo del contorno visible del cuerpo.**",
+  "A four-stage audit": "Una auditoría en cuatro etapas",
+  "**Electrical identity:** build a pin mapping from schematic pin name and number to the manufacturer package-terminal number. Check pin 1, keying and views (top versus bottom). For a MOSFET or regulator, identify whether the exposed pad connects to PGND, SW, drain, source or another net.": "**Identidad eléctrica:** arma una correspondencia entre el nombre y número de pin del esquemático y el número de terminal del fabricante. Revisa el pin 1, las marcas y las vistas (superior o inferior). En un MOSFET o un regulador, identifica si el pad expuesto va a PGND, SW, drenador, fuente u otra red.",
+  "**Mechanical geometry:** compare the package outline, courtyard, terminal pitch and lead span in the drawing with dimensions and location in the footprint. Check all tolerances and datum references; include actual housing overhang and connector mating accessibility.": "**Geometría mecánica:** compara el contorno, el courtyard, el paso y la distancia entre terminales del plano con las medidas y la posición de la huella. Revisa todas las tolerancias y referencias; incluye lo que sobresale de verdad la carcasa y el acceso para enchufar el conector.",
+  "**Board artwork:** inspect copper pad dimensions, solder-mask expansion, paste apertures and their overlap with vias. Verify drill sizes are *finished* sizes where applicable. Solder mask and silkscreen are different fabrication layers; keep reference marks outside exposed pads and openings.": "**Capas de la placa:** revisa las medidas de los pads de cobre, la expansión de la máscara, las aberturas de pasta y su superposición con las vías. Verifica que los taladros sean medidas *terminadas* donde corresponda. La máscara y la serigrafía son capas distintas; deja las marcas fuera de los pads expuestos y las aberturas.",
+  "**Assembly evidence:** verify library/version provenance, 3D orientation, polarity marks, pad-1 marking, pick-and-place centroid/orientation, assembly drawing and the package manufacturer’s explicit land pattern. If a custom land pattern is needed, have the PCB assembler review it.": "**Evidencia de montaje:** verifica la procedencia y versión de la biblioteca, la orientación 3D, las marcas de polaridad y del pad 1, el centro y el giro para la máquina de colocación, el plano de montaje y la huella explícita del fabricante. Si hace falta una huella propia, pide al ensamblador que la revise.",
+  "Minimum release evidence for a modified or non-standard footprint.": "Evidencia mínima para publicar una huella modificada o no estándar.",
+  "**Audit item**": "**Qué se audita**",
+  "Documented source": "Fuente documentada",
+  "Evidence retained": "Evidencia que se guarda",
+  "**Pin 1 and number map**": "**Pin 1 y mapa de números**",
+  "Datasheet package + pinout tables": "Tablas de encapsulado y pinout de la hoja de datos",
+  "Annotated screenshot, explicit net-to-pad table": "Captura anotada y tabla explícita de red a pad",
+  "**Pitch, body, terminal geometry**": "**Paso, cuerpo y terminales**",
+  "Package mechanical drawing": "Plano mecánico del encapsulado",
+  "Dimension comparison with tolerances and units": "Comparación de medidas con tolerancias y unidades",
+  "**Land and courtyard**": "**Pads y courtyard**",
+  "Package land-pattern recommendation or IPC-based engineering design": "Huella recomendada del encapsulado o diseño de ingeniería basado en IPC",
+  "Footprint screenshots and fab/assembly clearance check": "Capturas de la huella y revisión de separaciones de fabricación y montaje",
+  "**Mask/paste and via-in-pad**": "**Máscara, pasta y vías en el pad**",
+  "Assembly documentation and fabricator capabilities": "Documentación de montaje y capacidades del fabricante",
+  "Gerber-layer overlay and paste coverage drawing": "Superposición de capas Gerber y dibujo de cobertura de pasta",
+  "**Polarity/mating**": "**Polaridad y acople**",
+  "Manufacturer top view and mating counterpart": "Vista superior del fabricante y pieza que se acopla",
+  "3D alignment and physical/printed verification": "Alineación 3D y verificación física o impresa",
+  "Worked thought exercise: 0.50-mm-pitch QFN": "Ejercicio mental resuelto: QFN de paso 0.50 mm",
+  "For a *hypothetical* $0.50\\,$mm terminal pitch, a $0.25\\,$mm copper pad width leaves $0.25\\,$mm nominal copper-to-copper gap between neighboring pads (assuming parallel rectangular pads on a uniform row). This simple subtraction is *not* proof that the design can be fabricated or assembled: mask registration, stencil apertures, paste bridging, copper etch tolerance and package lead tolerances must be considered separately. The exposed pad requires its own electrical net and thermal via/paste treatment. Compare this provisional geometry with the real device land pattern rather than treating $0.25\\,$mm as a recommendation.": "Con un paso *hipotético* de $0.50\\,$mm, un pad de cobre de $0.25\\,$mm deja una separación nominal de $0.25\\,$mm entre pads vecinos (si son rectángulos paralelos en una fila uniforme). Esa resta simple *no* prueba que el diseño se pueda fabricar o montar: hay que considerar por separado el registro de la máscara, las aberturas del esténcil, los puentes de pasta, la tolerancia del grabado y la de los terminales. El pad expuesto necesita su propia red eléctrica y su tratamiento de vías térmicas y pasta. Compara esta geometría provisional con la huella real del dispositivo, en lugar de tratar $0.25\\,$mm como una recomendación.",
+  "The hypothetical QFN of the exercise. Left: a row of pads, where a 0.50 mm pitch and 0.25 mm pads leave 0.25 mm of gap. Right: one pad is four different drawings, one for each step of the process, and each has its own size and tolerance.": "El QFN hipotético del ejercicio. Izquierda: una fila de pads, donde un paso de 0.50 mm y pads de 0.25 mm dejan 0.25 mm libres. Derecha: un pad son cuatro dibujos distintos, uno por cada paso del proceso, y cada uno tiene su propio tamaño y tolerancia.",
+  "Lab task": "Tarea de laboratorio",
+  "Choose a real QFN sensor or power IC and cite its exact orderable suffix and datasheet revision. Make a dimensioned footprint-audit table with every numerical measurement and drawing page. Export the four fabrication/assembly views: top copper, solder mask, paste and silkscreen, and explain why they must not be merged.": "Elige un sensor o CI de potencia QFN real y cita su sufijo exacto de compra y la revisión de su hoja de datos. Haz una tabla de auditoría con cada medida y la página del plano. Exporta las cuatro vistas de fabricación y montaje (cobre superior, máscara, pasta y serigrafía) y explica por qué no se deben fundir en una."
+ }
+}

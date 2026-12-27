@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "simulation-learning-path",
+ "reviewed": false,
+ "title": {
+  "en": "Simulation learning path",
+  "es": "Ruta para aprender simulación"
+ },
+ "texts": {
+  "The Schematic Editor includes an ngspice-based simulator and supports IBIS pin models. Start with small questions: RC transient response, filter frequency response, device bias point, or another circuit for which appropriate models are available. Assign and validate models before trusting plots, and document the analysis setup so another student can reproduce the result.": "El Editor de esquemas incluye un simulador basado en ngspice y admite modelos IBIS de pines. Empieza con preguntas pequeñas: el transitorio de un RC, la respuesta de un filtro, el punto de polarización de un dispositivo u otro circuito con modelos adecuados. Asigna y valida los modelos antes de confiar en los gráficos y documenta el análisis para que otra persona lo reproduzca.",
+  "Simulation belongs before and alongside hardware verification, not in place of it. Board geometry, parasitic return paths, connector launches, thermal effects, assembly variation, and measurement-fixture behavior may require additional models or physical measurements.": "La simulación va antes y junto a la verificación del hardware, no en su lugar. La geometría de la placa, los retornos parásitos, las transiciones de conector, el calor, la variación del montaje y los útiles de medición pueden exigir más modelos o mediciones físicas."
+ }
+}

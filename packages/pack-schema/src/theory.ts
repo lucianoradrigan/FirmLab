@@ -185,6 +185,51 @@ export const CourseIndexSchema = z.strictObject({
 export type CourseIndex = z.infer<typeof CourseIndexSchema>;
 export type UnitEntry = z.infer<typeof UnitEntrySchema>;
 
+const texts = () => z.record(z.string(), z.string().check(z.minLength(1)));
+
+/**
+ * packs/courses/<course>/translations/es/<unit>.json, written by hand: each text of the unit as it
+ * is in the handbook (with the light marks of content-tools' translate.ts) and its Spanish.
+ * `reviewed` is true only once the author has read it.
+ */
+export const UnitTranslationSchema = z.strictObject({
+  $schema: optional(z.string()),
+  unit: ID,
+  reviewed: z.boolean(),
+  title: z.strictObject({ en: z.string(), es: z.string() }),
+  texts: texts(),
+});
+export type UnitTranslation = z.infer<typeof UnitTranslationSchema>;
+
+/** packs/courses/<course>/translations/es/_course.json: the course's own titles; `groups` by English title. */
+export const CourseTranslationSchema = z.strictObject({
+  $schema: optional(z.string()),
+  title: z.string(),
+  subtitle: z.string(),
+  groups: texts(),
+});
+export type CourseTranslation = z.infer<typeof CourseTranslationSchema>;
+
+/** packs/courses/<course>/theory/es/units/<id>.json, generated: the unit with its Spanish in place. */
+export const TranslatedUnitSchema = z.strictObject({
+  language: z.literal("es"),
+  reviewed: z.boolean(),
+  /** Texts still in English, because the handbook changed after they were translated. */
+  pending: z.number(),
+  unit: UnitSchema,
+});
+export type TranslatedUnit = z.infer<typeof TranslatedUnitSchema>;
+
+/** packs/courses/<course>/theory/es/titles.json, generated: Spanish titles by group id and unit id. */
+export const CourseTitlesSchema = z.strictObject({
+  language: z.literal("es"),
+  title: z.string(),
+  subtitle: z.string(),
+  groups: z.record(ID, z.string()),
+  units: z.record(ID, z.string()),
+});
+export type CourseTitles = z.infer<typeof CourseTitlesSchema>;
+
 /**
  * packs/courses/map.json: what each unit of theory is practised with. Written by hand; the guide's
  * tests check every unit, lesson, board and part it names.

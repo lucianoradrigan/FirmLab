@@ -15,7 +15,7 @@ import { ModulePackSchema } from "./module.ts";
 import { ProtocolPackSchema } from "./protocol.ts";
 import { CalibrationSchema, CaptureMetaSchema, ModelMetricsSchema, SensorModelSchema } from "./sensor-model.ts";
 import { SensorTimingSchema } from "./sensor-fidelity.ts";
-import { TheoryMapSchema } from "./theory.ts";
+import { CourseTranslationSchema, TheoryMapSchema, UnitTranslationSchema } from "./theory.ts";
 import { TutorialStepsSchema } from "./tutorial-steps.ts";
 import { VariantsPackSchema } from "./variants.ts";
 import { LabFileSchema, RouteCatalogSchema } from "./nivel.ts";
@@ -29,6 +29,9 @@ for (const [name, schema] of [
   ["module", ModulePackSchema],
   ["board-kit", BoardKitSchema],
   ["theory-map", TheoryMapSchema],
+  // Línea P, P8.8: a handbook's Spanish, written by hand (packs/courses/<course>/translations/es).
+  ["unit-translation", UnitTranslationSchema],
+  ["course-translation", CourseTranslationSchema],
   ["block", BlockPackSchema],
   // Etapa 24.1: a lab's own file and the route catalog, both with the section (nivel).
   ["lab", LabFileSchema],

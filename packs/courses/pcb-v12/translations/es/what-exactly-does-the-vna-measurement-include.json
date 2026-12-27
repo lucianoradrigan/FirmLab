@@ -1,0 +1,23 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "what-exactly-does-the-vna-measurement-include",
+ "reviewed": false,
+ "title": {
+  "en": "What exactly does the VNA measurement include?",
+  "es": "¿Qué incluye exactamente la medición del VNA?"
+ },
+ "texts": {
+  "A VNA reports the network between its calibrated reference planes. If the calibrated plane is at the coaxial cable and the DUT is on a PCB, the measured response can include connectors, launches, fixtures, adapters, and the intended PCB structure. A fair simulation-to-measurement comparison must represent the same physical network or explicitly remove known fixture effects.": "Un VNA informa la red que hay entre sus planos de referencia calibrados. Si el plano está en el cable coaxial y el DUT está en una PCB, la respuesta medida puede incluir conectores, transiciones, útiles, adaptadores y la estructura prevista. Una comparación justa entre simulación y medición representa la misma red física o quita de forma explícita los efectos conocidos del útil.",
+  "The microstrip transition literature demonstrates this principle by characterizing connector/transition behavior separately from the line. The engineering habit to learn is to define the measurement boundary before interpreting $S_{11}$ or $S_{21}$.": "La literatura sobre transiciones de microstrip lo demuestra al caracterizar el conector o la transición por separado de la línea. El hábito que hay que aprender es definir el límite de la medición antes de interpretar $S_{11}$ o $S_{21}$.",
+  "**Measured discrepancy**": "**Diferencia medida**",
+  "Questions to ask before changing the design": "Preguntas antes de cambiar el diseño",
+  "**$S_{11}$ worse than predicted**": "**$S_{11}$ peor de lo previsto**",
+  "Was the connector/launch modeled? Is the reference plane where assumed? Did stackup or width change?": "¿Se modeló el conector o la transición? ¿Está el plano de referencia donde se suponía? ¿Cambió el apilado o el ancho?",
+  "**$S_{21}$ has excess loss**": "**$S_{21}$ con pérdida de más**",
+  "Are connector/cable losses included? Is material loss/roughness representative? Is calibration valid over the band?": "¿Se incluyen las pérdidas de conector y cable? ¿Son representativas la pérdida y la rugosidad del material? ¿Vale la calibración en toda la banda?",
+  "**Resonance shifted**": "**Resonancia desplazada**",
+  "Did dielectric thickness/$\\varepsilon_r$ differ? Is electrical length changed by the launch or open-end fringing?": "¿Fue distinto el espesor de dieléctrico o $\\varepsilon_r$? ¿Cambiaron la longitud eléctrica la transición o el efecto de borde del extremo abierto?",
+  "**Unexpected ripple**": "**Rizado inesperado**",
+  "Are there fixture reflections, connector discontinuities, stubs, or multiple unmatched interfaces?": "¿Hay reflexiones del útil, discontinuidades del conector, ramales o varias interfaces desadaptadas?"
+ }
+}

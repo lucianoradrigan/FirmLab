@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "1-functional-architecture-before-detailed-placement",
+ "reviewed": false,
+ "title": {
+  "en": "1. Functional architecture before detailed placement",
+  "es": "1. Arquitectura funcional antes de la colocación detallada"
+ },
+ "texts": {
+  "**Failure mechanism.** When parts are placed only to reduce ratsnest length or fill board area, electrical priorities become accidental. High-current loops grow, sensitive circuits are trapped beside noisy blocks, and decoupling parts may be forced away from the pins they serve.": "**Mecanismo de falla.** Si las piezas se colocan solo para acortar las líneas de conexión o llenar la placa, las prioridades eléctricas quedan al azar. Los lazos de corriente alta crecen, los circuitos sensibles quedan junto a bloques ruidosos y el desacoplo puede alejarse de los pines que atiende.",
+  "**Review.** Mark the board into functional zones before judging individual traces. Confirm mechanical features/connectors first, then major ICs, power conversion, local decoupling/support, sensitive analog circuitry, critical buses, test access, and remaining passives.": "**Revisión.** Marca las zonas funcionales antes de juzgar pistas sueltas. Confirma primero la mecánica y los conectores; después los CI principales, la conversión de potencia, el desacoplo local, lo analógico sensible, los buses críticos, el acceso de prueba y los pasivos restantes.",
+  "**Evidence before release.** A reviewer should be able to identify the functional blocks and explain why each block is located where it is without relying on aesthetic arguments.": "**Evidencia antes de publicar.** Quien revisa debe poder identificar los bloques funcionales y explicar por qué cada uno está donde está, sin argumentos estéticos."
+ }
+}

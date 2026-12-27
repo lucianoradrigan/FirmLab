@@ -1,0 +1,31 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "global-constraints-set-the-floor",
+ "reviewed": false,
+ "title": {
+  "en": "Global constraints set the floor",
+  "es": "Las restricciones globales fijan el piso"
+ },
+ "texts": {
+  "Minimum clearances, track widths, via sizes, hole sizes, and related constraints should be manufacturable with margin. Avoid setting unrealistic minimums merely because the software accepts them.": "Las separaciones, anchos, vías y agujeros mínimos deben poder fabricarse con margen. No pongas mínimos irreales solo porque el programa los acepta.",
+  "KiCad’s rule system is easiest to understand as layers of intent. The **Constraints** page establishes absolute board-level minima. A net class then supplies default routing geometry for a family of nets. More specific custom rules can add conditional requirements. Rule areas can apply restrictions to a physical region of the board. For high-speed work, tuning profiles can associate layer-dependent geometry and propagation delay with a net class.": "El sistema de reglas de KiCad se entiende mejor como capas de intención. La página **Requerimientos** (*Constraints*) fija mínimos absolutos de la placa. Una clase de red da la geometría por defecto de una familia de redes. Las reglas personalizadas agregan condiciones. Las áreas de reglas aplican restricciones a una región física. En alta velocidad, los perfiles de ajuste asocian a una clase la geometría y el retardo de cada capa.",
+  "**Mechanism**": "**Mecanismo**",
+  "Main role": "Función principal",
+  "Typical use": "Uso típico",
+  "**Constraints**": "**Requerimientos** (*Constraints*)",
+  "Absolute board-level minima/capabilities": "Mínimos y capacidades absolutos de la placa",
+  "Fabricator minimum clearance, track width, drill/via limits": "Separación, ancho, taladro y vía mínimos del fabricante",
+  "**Net classes**": "**Clases de nodos** (*Net classes*)",
+  "Repeated routing defaults and intent": "Valores e intenciones de trazado que se repiten",
+  "Power, Motor, USB, SensitiveAnalog, 50ohm": "Power, Motor, USB, SensitiveAnalog, 50ohm",
+  "**Custom rules**": "**Reglas personalizadas** (*Custom rules*)",
+  "Conditional constraints": "Restricciones con condición",
+  "Special clearance, allowed layers, width limits, length/skew targets": "Separación especial, capas permitidas, límites de ancho, metas de longitud o desfase",
+  "**Rule areas**": "**Áreas de reglas** (*Rule areas*)",
+  "Region-specific restrictions": "Restricciones de una región",
+  "Antenna keepout, placement keepout, local copper restrictions": "Área libre de la antena, zona sin componentes, restricciones locales de cobre",
+  "**Tuning profiles**": "**Perfiles de ajuste** (*Tuning profiles*)",
+  "Layer-specific geometry and propagation data": "Geometría y propagación por capa",
+  "Controlled impedance and time-domain length tuning": "Impedancia controlada y ajuste de longitud en el dominio del tiempo"
+ }
+}

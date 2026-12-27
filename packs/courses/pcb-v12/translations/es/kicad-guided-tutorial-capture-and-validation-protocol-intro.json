@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "kicad-guided-tutorial-capture-and-validation-protocol-intro",
+ "reviewed": false,
+ "title": {
+  "en": "KiCad Guided Tutorial: Capture and Validation Protocol",
+  "es": "Tutorial guiado de KiCad: protocolo de captura y validación"
+ },
+ "texts": {
+  "***COREINTERMEDIATE***": "***BÁSICO INTERMEDIO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Create a native KiCad project, enter a schematic, audit footprints, transfer the design to the PCB editor, configure a four-layer board, place and route components, test ERC/DRC, and release a reproducible fabrication package. Record an engineering justification and real CAD evidence at each milestone.": "Crea un proyecto nativo de KiCad, dibuja un esquemático, audita las huellas, pasa el diseño al editor de PCB, configura una placa de cuatro capas, coloca y traza los componentes, prueba ERC y DRC, y publica un paquete de fabricación reproducible. En cada hito, anota una justificación de ingeniería y evidencia real del CAD."
+ }
+}

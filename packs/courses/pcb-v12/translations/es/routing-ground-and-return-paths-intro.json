@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "routing-ground-and-return-paths-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Routing, Ground, and Return Paths",
+  "es": "Trazado, tierra y caminos de retorno"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Route signals with explicit awareness of current return, preserve continuous reference paths for critical nets, understand layer transitions, distinguish creepage from clearance, and use copper zones intentionally rather than decoratively.": "Trazar señales con conciencia explícita del retorno, conservar referencias continuas en las redes críticas, entender los cambios de capa, distinguir fuga superficial de separación en el aire y usar las zonas de cobre con intención, no como adorno."
+ }
+}

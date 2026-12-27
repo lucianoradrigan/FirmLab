@@ -1,0 +1,23 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "project-1-review-sheet",
+ "reviewed": false,
+ "title": {
+  "en": "Project 1 review sheet",
+  "es": "Hoja de revisión del Proyecto 1"
+ },
+ "texts": {
+  "**Review item**": "**Qué revisar**",
+  "Evidence": "Evidencia",
+  "**Exact footprints checked against component drawings**": "**Huellas exactas comparadas con los planos de los componentes**",
+  "**ERC reviewed; exceptions documented**": "**ERC revisado; excepciones documentadas**",
+  "**Power net class is explicit**": "**La clase de red de potencia es explícita**",
+  "**LDO capacitors have compact loops**": "**Los condensadores del LDO tienen lazos compactos**",
+  "**I$^2$C signals do not cross a large ground void**": "**Las señales I$^2$C no cruzan un hueco grande de tierra**",
+  "**Connectors and polarity markings are clear**": "**Los conectores y las marcas de polaridad son claros**",
+  "**DRC clean or documented exceptions**": "**DRC limpio o excepciones documentadas**",
+  "**Gerbers and drills inspected independently**": "**Gerber y taladros revisados por separado**",
+  "GUIDED LAB A - ESP32-S3 SENSOR NODE IN KICAD 10": "LABORATORIO GUIADO A: NODO DE SENSORES ESP32-S3 EN KICAD 10",
+  "Continue with the supplementary guided lab at the end of the handbook. It walks through project creation, ESP32-S3 schematic capture, footprint verification, board setup, placement, routing, DRC, 3D inspection, GerbView, and bring-up.": "Continúa con el laboratorio guiado complementario, al final del handbook. Recorre la creación del proyecto, el esquemático con ESP32-S3, la verificación de huellas, la configuración de la placa, la colocación, el trazado, el DRC, la revisión 3D, GerbView y la puesta en marcha."
+ }
+}

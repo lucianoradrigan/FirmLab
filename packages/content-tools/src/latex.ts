@@ -72,6 +72,10 @@ export function tikzPreamble(styles: readonly string[]): string {
 /** Pictures drawn over the page (the cover) are layout, not figures: they are dropped. */
 const isPageOverlay = (source: string) => /remember picture|overlay/.test(source.slice(0, 200));
 
+/** Without the alignment of a table's columns: pandoc would take a cell's first digit ("2-layer") as part of it. */
+export const plainColumns = (tex: string): string =>
+  tex.replace(/>\{\\(?:centering|raggedright|raggedleft)\\arraybackslash\}/g, "");
+
 export function flattenCourse(course: Course, sourceDir: string): FlatCourse {
   let tex = inlineInputs(sourceDir, course.main);
   const preamble = tikzPreamble(course.styleFiles.map((f) => readFileSync(join(sourceDir, f), "utf8")));
@@ -85,7 +89,7 @@ export function flattenCourse(course: Course, sourceDir: string): FlatCourse {
     return `\\includegraphics{${TIKZ_PREFIX}${hash}.svg}`;
   });
 
-  tex = captionedDrawings(tex)
+  tex = plainColumns(captionedDrawings(tex))
     // pandoc cannot read the course's .sty; its macros come in the prelude instead.
     .replace(/^\\usepackage\{handbook\}.*$/m, "")
     .replace(/\\begin\{document\}/, (m) => `${m}\n${course.prelude}`)

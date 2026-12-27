@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "revision-a-electrically-correct-physically-weak",
+ "reviewed": false,
+ "title": {
+  "en": "Revision A: electrically correct, physically weak",
+  "es": "Revisión A: eléctricamente correcta, físicamente débil"
+ },
+ "texts": {
+  "Input capacitor far from the switching devices; large switch-node copper; feedback trace passes beside the inductor; narrow current neck at the connector; measurement point only at the output connector.": "Condensador de entrada lejos de los transistores; mucho cobre en el nodo de conmutación; la realimentación pasa junto al inductor; un cuello angosto de corriente en el conector; un solo punto de medición, en el conector de salida."
+ }
+}

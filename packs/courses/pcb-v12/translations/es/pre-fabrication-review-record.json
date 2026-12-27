@@ -1,0 +1,25 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "pre-fabrication-review-record",
+ "reviewed": false,
+ "title": {
+  "en": "Pre-fabrication review record",
+  "es": "Registro de revisión antes de fabricar"
+ },
+ "texts": {
+  "Review item": "Elemento revisado",
+  "Evidence / file": "Evidencia o archivo",
+  "Status": "Estado",
+  "Finding / owner / action": "Hallazgo, responsable y acción",
+  "Footprints and polarity": "Huellas y polaridad",
+  "Power/current loops": "Lazos de potencia y corriente",
+  "Return paths / planes": "Retornos y planos",
+  "Analog/noise zoning": "Zonas analógicas y ruido",
+  "Controlled impedance": "Impedancia controlada",
+  "Protection / connectors": "Protección y conectores",
+  "Thermal path": "Camino térmico",
+  "Mechanical / enclosure": "Mecánica y carcasa",
+  "DFM / DFA / DFT": "DFM / DFA / DFT",
+  "Gerber/BOM/CPL inspection": "Revisión de Gerber, BOM y CPL"
+ }
+}

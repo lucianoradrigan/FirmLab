@@ -1,0 +1,21 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "automation-with-kicad-cli",
+ "reviewed": false,
+ "title": {
+  "en": "Automation with kicad-cli",
+  "es": "Automatizar con kicad-cli"
+ },
+ "texts": {
+  "KiCad 10 provides a command-line interface for repeatable checks and exports. This is especially useful in research groups, capstone teams, or CI systems where a release should be regenerated the same way every time.": "KiCad 10 tiene una línea de comandos para comprobaciones y exportaciones repetibles. Es muy útil en grupos de investigación, equipos de proyecto final o sistemas CI donde una entrega debe generarse siempre igual.",
+  "Representative KiCad 10 CLI commands": "Comandos representativos de KiCad 10",
+  "Run schematic ERC and generate a report.": "Ejecuta el ERC del esquemático y genera un informe.",
+  "Run PCB DRC and generate a report.": "Ejecuta el DRC de la PCB y genera un informe.",
+  "Export Gerber layers.": "Exporta las capas Gerber.",
+  "Export drill files.": "Exporta los taladros.",
+  "Export a BOM from the schematic.": "Exporta una BOM desde el esquemático.",
+  "KiCad 10 also supports **jobsets**: predefined sequences of jobs that can be executed from the command line. A team can therefore store the release recipe with the project instead of relying on one person’s memory of which export dialogs and options were used.": "KiCad 10 también admite **jobsets**: secuencias de tareas predefinidas que se ejecutan desde la línea de comandos. Así un equipo guarda la receta de la entrega con el proyecto y no depende de que alguien recuerde los cuadros y opciones que usó.",
+  "Engineering rule": "Regla de ingeniería",
+  "Automation is valuable only when the project rules and release configuration are trustworthy. A script can reproduce a bad rule set perfectly. Review the engineering intent first, then automate the repeatable parts.": "Automatizar solo vale si las reglas y la configuración son de confianza. Un script puede reproducir a la perfección un mal conjunto de reglas. Revisa primero la intención de ingeniería y después automatiza lo repetible."
+ }
+}

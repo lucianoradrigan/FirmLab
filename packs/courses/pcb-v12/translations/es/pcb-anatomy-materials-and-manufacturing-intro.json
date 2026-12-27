@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "pcb-anatomy-materials-and-manufacturing-intro",
+ "reviewed": false,
+ "title": {
+  "en": "PCB Anatomy, Materials, and Manufacturing",
+  "es": "Anatomía, materiales y fabricación de una PCB"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Identify the physical layers and common hole types in a PCB, explain the purpose of solder mask and surface finish, and follow the main steps from copper-clad laminate to tested bare board and assembled PCBA.": "Identificar las capas físicas y los tipos comunes de agujero de una PCB, explicar para qué sirven la máscara de soldadura y el acabado superficial, y seguir los pasos principales desde el laminado cobreado hasta la placa probada y la PCBA montada."
+ }
+}

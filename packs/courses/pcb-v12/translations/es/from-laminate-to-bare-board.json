@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "from-laminate-to-bare-board",
+ "reviewed": false,
+ "title": {
+  "en": "From laminate to bare board",
+  "es": "Del laminado a la placa desnuda"
+ },
+ "texts": {
+  "Simplified bare-board fabrication sequence from imaging and etching through drilling, plating, solder mask, finishing, inspection, and electrical test.": "Secuencia simplificada de fabricación de la placa desnuda: imagen y grabado, taladrado, metalizado, máscara de soldadura, acabado, inspección y prueba eléctrica.",
+  "Assembly is a second manufacturing process": "El montaje es un segundo proceso de fabricación",
+  "For SMT assembly, solder paste is printed through a stencil, components are placed, the board is reflowed, and inspection may include AOI and X-ray. BOM and position data are therefore as important to assembly as Gerbers are to bare-board fabrication.": "En el montaje SMT se imprime pasta de soldar con un esténcil, se colocan los componentes, la placa pasa por el horno de refusión y la inspección puede incluir AOI y rayos X. Por eso la BOM y las posiciones son tan importantes para el montaje como los Gerber para fabricar la placa desnuda.",
+  "Engineering rule": "Regla de ingeniería",
+  "A manufacturable design uses the fabricator’s real capabilities: minimum track/space, drill sizes, annular ring, board thickness, stackup, solder-mask rules, and any special process limits. Generic online rules are only starting points.": "Un diseño fabricable usa las capacidades reales del fabricante: ancho y separación mínimos, taladros, anillo anular, espesor de la placa, apilado, reglas de máscara y límites especiales del proceso. Las reglas genéricas de internet son solo un punto de partida."
+ }
+}

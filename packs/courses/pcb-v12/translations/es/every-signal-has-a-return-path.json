@@ -1,0 +1,15 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "every-signal-has-a-return-path",
+ "reviewed": false,
+ "title": {
+  "en": "Every signal has a return path",
+  "es": "Toda señal tiene un camino de retorno"
+ },
+ "texts": {
+  "Current flows in closed loops. At low frequency the return path may spread through available conductive structures; as edge rate increases, the return tends to concentrate near the signal path because that reduces loop inductance. A trace therefore cannot be evaluated independently of its reference conductor.": "La corriente circula en lazos cerrados. A baja frecuencia el retorno se reparte por las estructuras conductoras disponibles; al subir la velocidad del flanco tiende a concentrarse cerca de la señal, porque así baja la inductancia del lazo. Por eso una pista no se puede evaluar sin su conductor de referencia.",
+  "A plane discontinuity can force high-frequency return current to take a much larger path.": "Un corte en el plano puede obligar al retorno de alta frecuencia a tomar un camino mucho mayor.",
+  "Engineering rule": "Regla de ingeniería",
+  "For every critical trace ask: “Where does the current return?” If the answer is unclear, the layout is not finished.": "En cada pista crítica pregunta: «¿por dónde vuelve la corriente?». Si la respuesta no es clara, el layout no está terminado."
+ }
+}

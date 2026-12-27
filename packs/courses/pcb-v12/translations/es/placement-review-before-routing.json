@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "placement-review-before-routing",
+ "reviewed": false,
+ "title": {
+  "en": "Placement review before routing",
+  "es": "Revisión de la colocación antes de trazar"
+ },
+ "texts": {
+  "Use highlighted nets to inspect the regulator hot loop, ADC input path, communication connector-to-transceiver path, motor current path, clock/reset region, and decoupling around the MCU.": "Usa redes resaltadas para mirar el lazo caliente del regulador, la entrada del ADC, el camino del conector al transceptor, la corriente del motor, la zona de reloj y reset y el desacoplo alrededor del MCU."
+ }
+}

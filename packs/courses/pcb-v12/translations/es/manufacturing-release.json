@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "manufacturing-release",
+ "reviewed": false,
+ "title": {
+  "en": "Manufacturing release",
+  "es": "Entrega de fabricación"
+ },
+ "texts": {
+  "DRC passes with documented exceptions only.": "El DRC pasa solo con excepciones documentadas.",
+  "3D/mechanical review completed.": "La revisión 3D y mecánica está terminada.",
+  "Gerbers include intended copper, Edge.Cuts, mask, legend, and paste layers as required.": "Los Gerber incluyen el cobre previsto, Edge.Cuts, máscara, serigrafía y pasta según haga falta.",
+  "Drill files generated.": "Los archivos de taladros están generados.",
+  "BOM and position/CPL data reviewed.": "La BOM y las posiciones (CPL) están revisadas.",
+  "Exported Gerbers and drill files inspected in GerbView or equivalent.": "Los Gerber y taladros exportados se revisaron en GerbView u otro programa equivalente.",
+  "Schematic, PCB, BOM, outputs, and test plan share one revision baseline.": "Esquemático, PCB, BOM, salidas y plan de pruebas comparten una sola revisión.",
+  "Release commit/tag recorded in version control.": "El commit o la etiqueta de la entrega está en el control de versiones."
+ }
+}

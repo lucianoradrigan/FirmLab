@@ -1,0 +1,29 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "measure-without-creating-the-problem",
+ "reviewed": false,
+ "title": {
+  "en": "Measure without creating the problem",
+  "es": "Medir sin crear el problema"
+ },
+ "texts": {
+  "A measurement setup becomes part of the circuit being observed. A long oscilloscope ground lead adds loop inductance and can create apparent ringing; for fast switching nodes use a short ground spring or another low-inductance probe connection. Do not accept a waveform until the probe method is appropriate for the edge rate and node impedance.": "El montaje de medición pasa a formar parte del circuito que se observa. Un cable de tierra largo en la sonda agrega inductancia y puede crear una oscilación aparente; en nodos que conmutan rápido usa un resorte de tierra corto u otra conexión de baja inductancia. No aceptes una forma de onda hasta que el método sea adecuado a la velocidad del flanco y a la impedancia del nodo.",
+  "**Tool / method**": "**Instrumento o método**",
+  "Best first question": "Primera pregunta que responde bien",
+  "Common trap": "Trampa común",
+  "**Oscilloscope**": "**Osciloscopio**",
+  "Is the rail/node shape correct in time domain?": "¿Es correcta en el tiempo la forma de la línea o del nodo?",
+  "long ground lead creates a large measurement loop and false ringing": "un cable de tierra largo crea un lazo grande y oscilaciones falsas",
+  "**Logic analyzer**": "**Analizador lógico**",
+  "Do hardware and firmware agree on digital bus transactions?": "¿Coinciden hardware y firmware en las transacciones del bus digital?",
+  "decoding a signal whose voltage/edge integrity is already marginal": "decodificar una señal que ya está en el límite de tensión o de flanco",
+  "**Bench supply**": "**Fuente de laboratorio**",
+  "Is current consumption plausible and safely bounded?": "¿Es creíble el consumo y está limitado con seguridad?",
+  "applying full current before establishing a conservative limit": "aplicar toda la corriente antes de fijar un límite conservador",
+  "**DMM**": "**Multímetro**",
+  "Are static rails, resistance, polarity, and continuity plausible?": "¿Son creíbles las tensiones estáticas, la resistencia, la polaridad y la continuidad?",
+  "assuming a DC check proves high-frequency behavior": "suponer que una medición en continua prueba el comportamiento en alta frecuencia",
+  "Engineering rule": "Regla de ingeniería",
+  "When an observation looks surprising, change the **measurement method** before changing the circuit. A shorter probe ground, different bandwidth limit, or second instrument can distinguish a real failure from a measurement artifact.": "Cuando una observación sorprende, cambia el **método de medición** antes que el circuito. Una tierra de sonda más corta, otro límite de ancho de banda o un segundo instrumento distinguen una falla real de un artefacto."
+ }
+}

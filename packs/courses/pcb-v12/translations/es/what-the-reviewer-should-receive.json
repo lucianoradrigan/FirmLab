@@ -1,0 +1,20 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "what-the-reviewer-should-receive",
+ "reviewed": false,
+ "title": {
+  "en": "What the reviewer should receive",
+  "es": "Qué debe recibir quien revisa"
+ },
+ "texts": {
+  "A useful design review is based on evidence, not a live tour through whatever files happen to be open. Prepare a compact review package before the meeting.": "Una revisión útil se basa en evidencia, no en un recorrido en vivo por los archivos que estén abiertos. Prepara un paquete compacto antes de la reunión.",
+  "current schematic PDF and exact source revision;": "PDF actual del esquemático y revisión exacta de la fuente;",
+  "PCB plots showing functional zones, critical current paths, and reference planes;": "vistas de la PCB con las zonas funcionales, los caminos críticos de corriente y los planos de referencia;",
+  "confirmed stackup and any controlled-impedance requirements;": "apilado confirmado y requisitos de impedancia controlada, si los hay;",
+  "exact package/footprint evidence for critical or ambiguous parts;": "evidencia exacta de encapsulado y huella de las piezas críticas o dudosas;",
+  "3D/mechanical views for connectors, board edges, and tall parts;": "vistas 3D o mecánicas de conectores, bordes y piezas altas;",
+  "DRC/ERC status with a list of accepted exceptions;": "estado del DRC y ERC con la lista de excepciones aceptadas;",
+  "preliminary manufacturing/assembly outputs or at least the intended release format;": "salidas preliminares de fabricación y montaje, o al menos el formato previsto de la entrega;",
+  "bring-up plan with current limit, rail expectations, programming access, and test points.": "plan de puesta en marcha con límite de corriente, tensiones esperadas, acceso de programación y puntos de prueba."
+ }
+}

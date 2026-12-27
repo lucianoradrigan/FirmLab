@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "case-7-assembly-house-reports-rotated-parts",
+ "reviewed": false,
+ "title": {
+  "en": "Case 7 - Assembly house reports rotated parts",
+  "es": "Caso 7: el ensamblador informa de piezas giradas"
+ },
+ "texts": {
+  "Compare footprint orientation, pin-1 indication, position-file angle, manufacturer conventions, and the assembly preview. This is a release-data failure as much as a layout failure.": "Compara la orientación de la huella, la marca del pin 1, el ángulo del archivo de posiciones, la convención del fabricante y la vista previa del montaje. Es una falla de los datos de entrega tanto como del layout."
+ }
+}

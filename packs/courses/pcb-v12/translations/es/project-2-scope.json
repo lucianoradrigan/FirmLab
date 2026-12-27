@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "project-2-scope",
+ "reviewed": false,
+ "title": {
+  "en": "Project 2 scope",
+  "es": "Alcance del Proyecto 2"
+ },
+ "texts": {
+  "Use a well-documented buck-regulator IC with a manufacturer reference layout. The learning objective is not regulator theory in isolation; it is recognizing how a fast power stage constrains placement and routing.": "Usa un CI regulador buck bien documentado, con un layout de referencia de su fabricante. El objetivo no es la teoría aislada de reguladores, sino reconocer cómo una etapa de potencia rápida condiciona la colocación y el trazado."
+ }
+}

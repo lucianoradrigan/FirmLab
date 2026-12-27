@@ -1,0 +1,15 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-4a-synchronize-schematic-and-pcb-deliberately",
+ "reviewed": false,
+ "title": {
+  "en": "Step 4A - Synchronize schematic and PCB deliberately",
+  "es": "Paso 4A: sincronizar esquemático y PCB a conciencia"
+ },
+ "texts": {
+  "Modern KiCad does not require an intermediate netlist file for the normal schematic-to-PCB workflow. Use **Update PCB from Schematic** (`F8`) to forward-annotate changes. Read the proposed changes before applying them, especially when footprints have been replaced, references changed, or symbols have been removed.": "KiCad moderno no necesita un archivo de netlist intermedio para pasar del esquemático a la PCB. Usa **Actualizar placa desde esquema** (*Update PCB from Schematic*, `F8`) para llevar los cambios a la placa. Lee los cambios propuestos antes de aplicarlos, sobre todo si se reemplazaron huellas, cambiaron referencias o se quitaron símbolos.",
+  "Synchronization is deliberate rather than automatic: after editing the schematic, update the PCB again. This makes the change visible and reviewable instead of silently altering the layout database.": "La sincronización es deliberada, no automática: después de editar el esquemático, actualiza la PCB otra vez. Así el cambio se ve y se puede revisar, en lugar de alterar el layout en silencio.",
+  "KiCad": "KiCad",
+  "A useful habit is: **edit schematic $\\rightarrow$ ERC $\\rightarrow$ save $\\rightarrow$ F8 Update PCB from Schematic $\\rightarrow$ inspect the change list $\\rightarrow$ continue layout**. Do not edit connectivity independently in the PCB and schematic and hope they remain equivalent.": "Un hábito útil: **editar el esquemático → ERC → guardar → F8, Actualizar placa desde esquema (Update PCB from Schematic) → revisar la lista de cambios → seguir con el layout**. No edites las conexiones por separado en la PCB y en el esquemático esperando que sigan siendo equivalentes."
+ }
+}

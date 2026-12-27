@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "through-hole-details-matter-too",
+ "reviewed": false,
+ "title": {
+  "en": "Through-hole details matter too",
+  "es": "Los detalles de los agujeros pasantes también importan"
+ },
+ "texts": {
+  "For through-hole parts, check finished-hole diameter, pin diagonal if rectangular, plating, annular ring, component body clearance, and whether a mechanical locator should be NPTH rather than electrically plated.": "En piezas de agujero pasante, comprueba el diámetro terminado, la diagonal del pin si es rectangular, el metalizado, el anillo anular, el espacio para el cuerpo y si un poste de posición debe ser NPTH en lugar de metalizado."
+ }
+}

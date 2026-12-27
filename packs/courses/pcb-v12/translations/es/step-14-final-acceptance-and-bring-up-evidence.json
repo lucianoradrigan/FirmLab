@@ -1,0 +1,25 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-14-final-acceptance-and-bring-up-evidence",
+ "reviewed": false,
+ "title": {
+  "en": "Step 14: Final acceptance and bring-up evidence",
+  "es": "Paso 14: aceptación final y evidencia de la puesta en marcha"
+ },
+ "texts": {
+  "Independently reopen the release package from a clean folder. Check the project, schematic, PCB, project-local libraries, custom rules, BOM, assembly outputs, Gerbers, drills and documented stackup. Compare the frozen revision with all evidence filenames.": "Abre por separado el paquete de la entrega desde una carpeta limpia. Comprueba el proyecto, el esquemático, la PCB, las bibliotecas propias, las reglas, la BOM, el montaje, los Gerber, los taladros y el apilado documentado. Compara la revisión congelada con todos los nombres de la evidencia.",
+  "When hardware is available, inspect it unpowered. Check component orientation, solder joints and supply-to-ground resistance; use the approved current-limited source and verify the 3.3-V rail before sensor or radio operation. Follow the handbook’s safe probing procedure.": "Cuando haya hardware, revísalo sin alimentar. Comprueba la orientación, las soldaduras y la resistencia de alimentación a tierra; usa la fuente aprobada con límite de corriente y verifica la línea de 3.3 V antes de usar sensores o radio. Sigue el procedimiento de medición segura del handbook.",
+  "Test USB enumeration/programming, EN/BOOT, SPI sensor identity and data, then I2C address and readings. Record supply current, rail droop, measurement setup, firmware revision and test conditions. Separate predictions, simulated estimates and measured values.": "Prueba la enumeración y programación por USB, EN/BOOT, el identificador y los datos del sensor SPI, y después la dirección y las lecturas I2C. Anota la corriente, la caída de la línea, el montaje de medición, la revisión de firmware y las condiciones. Separa predicciones, estimaciones simuladas y valores medidos.",
+  "Record failures and rework, repeat the affected electrical or mechanical checks and update the revision if layout changes. For a student submission, include the native CAD files, actual logs, screenshots and a brief explanation of each design choice. Leave unavailable evidence blank and mark it pending.": "Anota las fallas y retrabajos, repite las comprobaciones eléctricas o mecánicas afectadas y actualiza la revisión si cambia el layout. En una entrega de estudiantes, incluye los archivos CAD nativos, los registros reales, las capturas y una explicación breve de cada decisión. Deja en blanco la evidencia que no exista y márcala como pendiente.",
+  "Acceptance item": "Punto de aceptación",
+  "Required evidence": "Evidencia necesaria",
+  "Schematic and packages": "Esquemático y encapsulados",
+  "Actual ERC and audited pin/pad mapping": "ERC real y correspondencia de pines y pads auditada",
+  "Layout and rules": "Layout y reglas",
+  "Actual DRC, negative-control result and repaired state": "DRC real, resultado del control negativo y estado reparado",
+  "Manufacturing": "Fabricación",
+  "GerbView layer/drill review, BOM and placement file agreement": "Revisión de capas y taladros en GerbView, y BOM y posiciones que coinciden",
+  "Hardware (when built)": "Hardware (cuando se construya)",
+  "Measured voltage, current, sensor/USB tests and raw records": "Tensión y corriente medidas, pruebas de sensores y USB, y registros en bruto"
+ }
+}

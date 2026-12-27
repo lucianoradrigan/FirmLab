@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "the-first-project-is-intentionally-simple",
+ "reviewed": false,
+ "title": {
+  "en": "The first project is intentionally simple",
+  "es": "El primer proyecto es simple a propósito"
+ },
+ "texts": {
+  "Project 1 uses a 5 V input, a 3.3 V LDO, an indicator LED, a pushbutton, an I$^2$C sensor, and headers. It is complex enough to practice a real workflow but simple enough that every connection can be understood without advanced signal-integrity analysis.": "El Proyecto 1 usa una entrada de 5 V, un LDO de 3.3 V, un LED indicador, un pulsador, un sensor I$^2$C y tiras de pines. Es bastante complejo para practicar un flujo real, y bastante simple para entender cada conexión sin un análisis avanzado de integridad de señal.",
+  "The complete learning workflow. KiCad is introduced early so each later concept can be applied to a familiar board.": "El flujo de aprendizaje completo. KiCad aparece temprano para aplicar cada concepto posterior a una placa conocida."
+ }
+}

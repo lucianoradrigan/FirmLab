@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "board-setup-is-an-engineering-step",
+ "reviewed": false,
+ "title": {
+  "en": "Board setup is an engineering step",
+  "es": "Configurar la placa es un paso de ingeniería"
+ },
+ "texts": {
+  "A real project should match the intended fabricator and electrical requirements rather than relying blindly on software defaults.": "Un proyecto real debe ajustarse al fabricante y a los requisitos eléctricos, sin confiar a ciegas en los valores por defecto del programa.",
+  "Design rules are the encoded form of real electrical and manufacturing constraints.": "Las reglas de diseño son la forma escrita de restricciones eléctricas y de fabricación reales."
+ }
+}

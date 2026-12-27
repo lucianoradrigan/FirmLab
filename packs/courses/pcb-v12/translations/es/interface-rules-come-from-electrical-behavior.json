@@ -1,0 +1,38 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "interface-rules-come-from-electrical-behavior",
+ "reviewed": false,
+ "title": {
+  "en": "Interface rules come from electrical behavior",
+  "es": "Las reglas de una interfaz salen de su comportamiento eléctrico"
+ },
+ "texts": {
+  "**Bus**": "**Bus**",
+  "Signaling idea": "Idea de la señal",
+  "PCB priority": "Prioridad en la PCB",
+  "Common mistake": "Error común",
+  "**I$^2$C**": "**I$^2$C**",
+  "open-drain + pull-ups": "drenador abierto con pull-ups",
+  "bus capacitance, pull-up value, clean return": "capacitancia del bus, valor del pull-up, retorno limpio",
+  "copying pull-ups without checking rise time": "copiar pull-ups sin comprobar el tiempo de subida",
+  "**SPI**": "**SPI**",
+  "single-ended synchronous": "síncrona, referida a tierra",
+  "edge rate, return path, clock quality": "velocidad del flanco, retorno, calidad del reloj",
+  "treating a fast clock as “low frequency”": "tratar un reloj rápido como «baja frecuencia»",
+  "**UART**": "**UART**",
+  "single-ended async": "asíncrona, referida a tierra",
+  "levels, reference, cable environment": "niveles, referencia, entorno del cable",
+  "missing level compatibility": "niveles incompatibles",
+  "**CAN**": "**CAN**",
+  "differential bus": "bus diferencial",
+  "termination at bus ends, pair routing, EMC": "terminación en los extremos, trazado del par, EMC",
+  "arbitrary termination at every node": "terminación arbitraria en cada nodo",
+  "**RS-485**": "**RS-485**",
+  "topology, termination, biasing": "topología, terminación, polarización",
+  "star wiring without reflection analysis": "cableado en estrella sin analizar reflexiones",
+  "**USB**": "**USB**",
+  "differential": "diferencial",
+  "impedance, pair geometry, reference continuity": "impedancia, geometría del par, continuidad de la referencia",
+  "excessive stubs/vias/ESD inductance": "demasiados ramales, vías o inductancia del ESD"
+ }
+}

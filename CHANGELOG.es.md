@@ -14,7 +14,9 @@
 - **El handbook de PCB muestra el KiCad de verdad:** sus treinta espacios para capturas y el apéndice H traen ventanas reales de
   KiCad 10, con los proyectos de los tutoriales. Los dibujos del capítulo 17 que imitan KiCad lo dicen.
 - **Una figura en cada sección larga del handbook de PCB:** veinticinco dibujos propios. Trece reemplazan figuras que la licencia no dejaba mostrar.
-  La vista Web de los dos handbooks muestra ahora el pie de sus dibujos, con el mismo número que el libro.
+  La vista Web del handbook muestra ahora el pie de sus dibujos, con el mismo número que el libro.
+- **El handbook de PCB en español:** sus 268 secciones, en la vista Web, con los menús de KiCad en los dos idiomas. Es una traducción
+  hecha con IA que el autor todavía no revisa, y la página lo dice; el original en inglés está a un clic. El libro (PDF) sigue en inglés.
 - **Cinco mini ejercicios de trazado** (PCB › Mini ejercicios): acercar un capacitor a su pin, separar dos pistas, liberar la antena, elegir un
   ancho y rodear un corte del plano, con el mouse, el dedo o el teclado. Es un modelo simplificado: no reemplaza el DRC.
 - **Encuentra la falla** (PCB › Encuentra la falla): los quince modos de falla y los ocho casos de diagnóstico del handbook, cada uno con una placa

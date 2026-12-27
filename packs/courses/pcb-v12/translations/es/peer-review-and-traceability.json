@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "peer-review-and-traceability",
+ "reviewed": false,
+ "title": {
+  "en": "Peer review and traceability",
+  "es": "Revisión entre pares y trazabilidad"
+ },
+ "texts": {
+  "An independent reviewer has checked footprints, polarities, critical loops, return paths, and mechanical interfaces.": "Una persona independiente revisó huellas, polaridades, lazos críticos, retornos e interfaces mecánicas.",
+  "Accepted ERC/DRC/manufacturing exceptions have a recorded engineering reason.": "Las excepciones aceptadas de ERC, DRC y fabricación tienen una razón de ingeniería anotada.",
+  "Board revision and identifier are visible on the design and match release documentation.": "La revisión y el identificador se ven en la placa y coinciden con los documentos de la entrega.",
+  "Rework / bodge-wire / errata items from prototypes are either incorporated or explicitly dispositioned.": "Los retrabajos, cables agregados y erratas de los prototipos se incorporaron o tienen una decisión explícita.",
+  "The exact source commit/tag used to generate manufacturing outputs is recorded.": "Está anotado el commit o la etiqueta exacta que generó las salidas de fabricación.",
+  "Bring-up measurements and acceptance evidence are stored with the released revision.": "Las mediciones de la puesta en marcha y la evidencia de aceptación se guardan con la revisión entregada."
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "release-bring-up-and-review-records-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Release, Bring-Up, and Review Records",
+  "es": "Registros de entrega, puesta en marcha y revisión"
+ },
+ "texts": {
+  "These templates convert the handbook’s review and traceability principles into records that can be kept with the project source. They are intentionally simple enough to use in a student project and structured enough to support later revisions.": "Estas plantillas convierten los principios de revisión y trazabilidad del handbook en registros que se guardan con la fuente del proyecto. Son simples para usarlas en un proyecto de curso y ordenadas para apoyar revisiones posteriores."
+ }
+}

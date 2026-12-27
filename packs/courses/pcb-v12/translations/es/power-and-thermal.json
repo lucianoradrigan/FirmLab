@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "power-and-thermal",
+ "reviewed": false,
+ "title": {
+  "en": "Power and thermal",
+  "es": "Potencia y temperatura"
+ },
+ "texts": {
+  "Regulator critical loops follow the datasheet/reference layout intent.": "Los lazos críticos del regulador siguen la intención de la hoja de datos y el layout de referencia.",
+  "Switching-node copper is controlled.": "El cobre del nodo de conmutación está controlado.",
+  "Feedback routing avoids noisy fields and samples the intended point.": "La realimentación evita los campos ruidosos y toma la muestra en el punto previsto.",
+  "Thermal pads/vias match the intended assembly process.": "Los pads y las vías térmicas coinciden con el proceso de montaje previsto.",
+  "Worst-case dissipation and temperature validation are defined.": "Están definidas la disipación del peor caso y la validación de temperatura."
+ }
+}

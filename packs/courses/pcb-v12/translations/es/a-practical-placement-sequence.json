@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "a-practical-placement-sequence",
+ "reviewed": false,
+ "title": {
+  "en": "A practical placement sequence",
+  "es": "Una secuencia práctica de colocación"
+ },
+ "texts": {
+  "Fix board outline, mounting holes, keepouts, connectors, displays, antennas, and other mechanical constraints.": "Fija el contorno, los agujeros de montaje, las áreas restringidas, los conectores, las pantallas, las antenas y otras restricciones mecánicas.",
+  "Place major ICs and position-constrained modules.": "Coloca los CI principales y los módulos con posición obligada.",
+  "Place power-conversion components so critical loops can be compact.": "Coloca los componentes de conversión de potencia para que los lazos críticos puedan ser compactos.",
+  "Place decoupling and local support components.": "Coloca el desacoplo y los componentes de apoyo locales.",
+  "Group sensitive analog circuitry away from strong switching fields and high-current paths.": "Agrupa los circuitos analógicos sensibles lejos de los campos de conmutación y de los caminos de corriente alta.",
+  "Establish corridors for critical buses and differential pairs.": "Reserva corredores para los buses críticos y los pares diferenciales.",
+  "Reserve probe/test access.": "Reserva acceso para sondas y pruebas.",
+  "Fill remaining space with noncritical passives.": "Llena el espacio restante con pasivos no críticos."
+ }
+}

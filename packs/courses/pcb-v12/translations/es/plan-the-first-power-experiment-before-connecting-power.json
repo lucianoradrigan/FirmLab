@@ -1,0 +1,35 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "plan-the-first-power-experiment-before-connecting-power",
+ "reviewed": false,
+ "title": {
+  "en": "Plan the first-power experiment before connecting power",
+  "es": "Planea el primer encendido antes de conectar la alimentación"
+ },
+ "texts": {
+  "For a new board, write down expected values and stop conditions before applying power. This converts bring-up from an improvised sequence into a reproducible test.": "En una placa nueva, escribe los valores esperados y las condiciones para detenerte antes de alimentar. Así la puesta en marcha deja de ser improvisada y se puede repetir.",
+  "**Stage**": "**Etapa**",
+  "Expected evidence": "Evidencia esperada",
+  "Stop / investigate when": "Detente e investiga cuando",
+  "**Unpowered inspection**": "**Inspección sin alimentar**",
+  "correct orientation, no bridges, no visible damage": "orientación correcta, sin puentes, sin daños visibles",
+  "polarity or assembly is uncertain": "hay dudas de polaridad o de montaje",
+  "**Rail-to-ground resistance**": "**Resistencia de cada línea a tierra**",
+  "plausible resistance with capacitors charging as expected": "resistencia creíble, con los condensadores cargándose como se espera",
+  "hard short or unexpectedly low resistance persists": "persiste un corto o una resistencia más baja de lo esperado",
+  "**Current-limited power**": "**Alimentación con límite de corriente**",
+  "current remains below a conservative limit": "la corriente queda por debajo de un límite conservador",
+  "limit is reached immediately or a part heats unexpectedly": "se llega al límite de inmediato o una pieza se calienta sin motivo",
+  "**Primary rails**": "**Líneas principales**",
+  "correct voltage, polarity, sequencing": "tensión, polaridad y secuencia correctas",
+  "a rail is missing, high, low, or unstable": "falta una línea, o está alta, baja o inestable",
+  "**Clock/reset/debug**": "**Reloj, reset y depuración**",
+  "correct reset level and programming access": "nivel de reset correcto y acceso de programación",
+  "MCU cannot be identified or reset state is wrong": "no se identifica el MCU o el reset está mal",
+  "**Subsystem tests**": "**Pruebas por subsistema**",
+  "one function enabled at a time": "una función habilitada a la vez",
+  "current or waveform changes unexpectedly": "la corriente o la forma de onda cambia sin esperarlo",
+  "Lab task": "Tarea de laboratorio",
+  "Before powering Project 3, prepare a one-page run sheet with expected rail voltages, initial current limit, acceptable current range, measurement points, and the condition that causes the test to stop. Record the measured values rather than only writing “pass”.": "Antes de alimentar el Proyecto 3, prepara una hoja de una página con las tensiones esperadas, el límite inicial de corriente, el intervalo aceptable de corriente, los puntos de medición y la condición que detiene la prueba. Anota los valores medidos en lugar de escribir solo «aprobado»."
+ }
+}

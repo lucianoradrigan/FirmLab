@@ -6,6 +6,7 @@ import { ChoiceGroup } from "@/ui/ChoiceGroup";
 import { Icon } from "@/ui/Icon";
 import { CourseContents } from "../CourseContents";
 import { courseIndexQuery } from "../data";
+import { useSpanishOffered } from "../theory-language";
 import { UnitPage } from "../UnitPage";
 import { bookQuery, type Place, unitAtPage } from "./book-files";
 import { readerHref, type View, viewOf } from "./reader-href";
@@ -32,6 +33,7 @@ export function TheoryReader({ course, unitId, at, asked }: TheoryReaderProps) {
   const { t } = useTranslation("theory");
   const navigate = useNavigate();
   const { data: index } = useSuspenseQuery(courseIndexQuery(course));
+  const spanish = useSpanishOffered(course);
   const book = useQuery(bookQuery(course));
   const hasBook = Boolean(book.data);
   const view: View = viewOf(asked, at, hasBook || book.isPending);
@@ -107,6 +109,11 @@ export function TheoryReader({ course, unitId, at, asked }: TheoryReaderProps) {
           ) : null}
         </div>
         {!hasBook && !book.isPending ? <p className={styles.note}>{t("reader.noPdf")}</p> : null}
+        {spanish && view === "book" ? (
+          <p className={styles.note}>
+            {t("translation.book")} <Link to={readerHref(course, current ?? unitId, "web")}>{t("translation.openSpanish")}</Link>
+          </p>
+        ) : null}
         {view === "book" && book.data ? (
           <Suspense fallback={<p className={styles.note}>{t("reader.loading")}</p>}>
             <PdfBook

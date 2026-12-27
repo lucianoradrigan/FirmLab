@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-8-add-and-inspect-the-ground-zone",
+ "reviewed": false,
+ "title": {
+  "en": "Step 8 - Add and inspect the ground zone",
+  "es": "Paso 8: agregar y revisar la zona de tierra"
+ },
+ "texts": {
+  "A ground pour is not automatically a good reference plane. After filling the zone, inspect narrow necks, isolated islands, and whether critical signals actually have a continuous return region beneath them.": "Un relleno de tierra no es automáticamente un buen plano de referencia. Después de rellenar la zona, busca cuellos angostos e islas aisladas, y mira si las señales críticas tienen de verdad una zona de retorno continua debajo."
+ }
+}

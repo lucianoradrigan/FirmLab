@@ -1,0 +1,20 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "dfm-in-detail-verify-the-bare-board-process",
+ "reviewed": false,
+ "title": {
+  "en": "DFM in detail: verify the bare board process",
+  "es": "DFM en detalle: verifica el proceso de la placa desnuda"
+ },
+ "texts": {
+  "Design for Manufacturing is the review of whether the bare PCB can be fabricated repeatedly using the intended process window. It is broader than checking the minimum trace width. The designer should be able to point to the manufacturing requirement behind each important geometric rule and identify which rules are ordinary process constraints and which are performance-critical.": "El diseño para fabricación revisa si la PCB desnuda se puede fabricar una y otra vez con el proceso previsto. Es más que comprobar el ancho mínimo de pista. Hay que poder señalar el requisito de fabricación detrás de cada regla geométrica importante, y distinguir las restricciones comunes del proceso de las que afectan el desempeño.",
+  "Geometry and drilling": "Geometría y taladrado",
+  "Review copper-to-copper clearance, copper-to-edge distance, annular rings, drill diameter, slot geometry, via type, aspect ratio, and any controlled-depth or special drilling requirement against the selected fabricator. A via that is electrically correct can still be a poor manufacturing choice if it requires a process that the supplier does not support reliably or economically.": "Compara con el fabricante elegido la separación entre cobres y al borde, los anillos anulares, los taladros, las ranuras, el tipo de vía, la relación de aspecto y cualquier taladrado especial o de profundidad controlada. Una vía eléctricamente correcta puede ser una mala elección si pide un proceso que el proveedor no hace con fiabilidad o a buen precio.",
+  "Solder mask, paste, and exposed copper": "Máscara, pasta y cobre expuesto",
+  "Solder mask and paste are manufacturing layers, not decoration. Fine-pitch pads, exposed thermal pads, mask dams, connector fingers, test pads, and intentional exposed copper should all be checked in the exported data. Do not rely on the visual appearance of the PCB editor alone; inspect the generated layers that will actually be fabricated.": "La máscara y la pasta son capas de fabricación, no adorno. Revisa en los datos exportados los pads de paso fino, los pads térmicos expuestos, los puentes de máscara, los contactos de borde, los pads de prueba y el cobre expuesto a propósito. No confíes solo en cómo se ve el editor; mira las capas generadas que de verdad se van a fabricar.",
+  "Stackup and controlled impedance": "Apilado e impedancia controlada",
+  "For controlled-impedance boards, the stackup is part of the electrical design. Record dielectric material or approved family, dielectric thicknesses, copper weights, reference layers, target impedance, and tolerance strategy. If the fabricator adjusts trace width to meet an impedance target, that adjustment should be understood before dense routing leaves no room for it.": "En una placa de impedancia controlada, el apilado es parte del diseño eléctrico. Anota el material o familia aprobada, los espesores de dieléctrico, los pesos de cobre, las capas de referencia, la impedancia objetivo y cómo se trata la tolerancia. Si el fabricante ajusta el ancho para llegar a la impedancia, conviene saberlo antes de que un trazado denso no deje espacio.",
+  "Check your design": "Revisa tu diseño",
+  "For every special fabrication feature, ask: **what process creates it, what tolerance does that process have, and what electrical or mechanical requirement depends on it?**": "En cada elemento especial de fabricación, pregunta: **¿qué proceso lo crea, qué tolerancia tiene ese proceso y qué requisito eléctrico o mecánico depende de él?**"
+ }
+}

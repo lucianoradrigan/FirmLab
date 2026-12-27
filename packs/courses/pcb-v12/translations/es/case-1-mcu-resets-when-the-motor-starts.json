@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "case-1-mcu-resets-when-the-motor-starts",
+ "reviewed": false,
+ "title": {
+  "en": "Case 1 - MCU resets when the motor starts",
+  "es": "Caso 1: el MCU se reinicia cuando arranca el motor"
+ },
+ "texts": {
+  "Evidence to seek: shared high-current return, rail droop at the MCU pins, long decoupling loop, insufficient local/bulk energy, connector or via bottleneck. Fix path: measure the rail at the MCU pins, trace the motor supply/return loop, separate or strengthen the high-current path, improve local decoupling and bulk support as justified by measurement, then repeat the same test condition.": "Evidencia que buscar: retorno de corriente alta compartido, caída de la línea en los pines del MCU, lazo de desacoplo largo, poca energía local o de reserva, un cuello en conector o vía. Camino de corrección: mide la línea en los pines del MCU, sigue el lazo de alimentación y retorno del motor, separa o refuerza el camino de corriente alta, mejora el desacoplo y la reserva según las mediciones y repite la misma condición."
+ }
+}

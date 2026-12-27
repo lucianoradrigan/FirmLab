@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "dfa-in-detail-design-for-the-assembly-process",
+ "reviewed": false,
+ "title": {
+  "en": "DFA in detail: design for the assembly process",
+  "es": "DFA en detalle: diseña para el proceso de montaje"
+ },
+ "texts": {
+  "Design for Assembly asks whether components can be placed, soldered, inspected, reworked, and oriented reliably. A board can pass copper DRC while still creating assembly problems that are expensive or intermittent.": "El diseño para montaje pregunta si los componentes se pueden colocar, soldar, inspeccionar, reparar y orientar con fiabilidad. Una placa puede pasar el DRC y crear problemas de montaje caros o intermitentes.",
+  "Keep very small passives away from tall parts when the intended placement process needs nozzle or camera access.": "Aleja los pasivos muy pequeños de las piezas altas cuando la colocación necesite acceso de la boquilla o la cámara.",
+  "Make polarity, pin-1, connector orientation, and board orientation unambiguous in both silkscreen and assembly documentation.": "Haz inequívocos la polaridad, el pin 1 y la orientación de conectores y placa, en la serigrafía y en los documentos de montaje.",
+  "Review courtyard conflicts as physical assembly constraints, not only as visual warnings.": "Trata los conflictos de courtyard como restricciones físicas de montaje, no solo como avisos visuales.",
+  "Treat exposed-pad paste geometry, fine-pitch paste apertures, and via-in-pad as process decisions that must match the assembler’s capabilities.": "Trata la pasta del pad expuesto, las aberturas de paso fino y las vías en el pad como decisiones de proceso que deben coincidir con la capacidad del ensamblador.",
+  "Check whether hand-assembled prototypes use the same soldering assumptions as production. A hand-soldered board can hide problems that appear only under stencil printing and reflow.": "Comprueba si los prototipos montados a mano usan los mismos supuestos de soldadura que la producción. Una placa soldada a mano puede esconder problemas que solo aparecen con esténcil y refusión.",
+  "Common mistake": "Error común",
+  "Approving a footprint because its copper pads look plausible while never checking the package drawing, paste layer, component body, courtyard, and assembly orientation together.": "Aprobar una huella porque sus pads de cobre parecen creíbles sin revisar juntos el plano del encapsulado, la capa de pasta, el cuerpo, el courtyard y la orientación."
+ }
+}

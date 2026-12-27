@@ -1,0 +1,24 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "fault-isolation-should-reduce-the-system-not-add-uncertainty",
+ "reviewed": false,
+ "title": {
+  "en": "Fault isolation should reduce the system, not add uncertainty",
+  "es": "Aislar una falla debe reducir el sistema, no agregar incertidumbre"
+ },
+ "texts": {
+  "When a board fails, isolate the smallest subsystem that still reproduces the fault. Disable loads, open 0-ohm links, power rails separately where the design permits, replace a complex firmware sequence with a minimal diagnostic program, and change one variable at a time. The goal is to reduce the number of hypotheses while preserving the failure condition.": "Cuando una placa falla, aísla el subsistema más pequeño que todavía reproduce la falla. Apaga cargas, abre enlaces de 0 ohmios, alimenta líneas por separado donde el diseño lo permita, reemplaza una secuencia compleja de firmware por un programa mínimo de diagnóstico y cambia una sola variable a la vez. La meta es reducir las hipótesis conservando la condición de falla.",
+  "**Observation**": "**Observación**",
+  "Useful isolation action": "Acción de aislamiento útil",
+  "**Supply current too high**": "**Consumo demasiado alto**",
+  "isolate downstream rails/loads; identify which branch removes the excess current": "aislar líneas o cargas posteriores; identificar qué rama elimina el exceso de corriente",
+  "**MCU resets under load**": "**El MCU se reinicia con carga**",
+  "reproduce with a fixed load event; measure the rail and reset pin at the MCU": "reproducir con un evento de carga fijo; medir la línea y el pin de reset en el MCU",
+  "**Bus errors**": "**Errores en el bus**",
+  "disconnect optional nodes; shorten the topology; compare protocol decode with the waveform": "desconectar nodos opcionales; acortar la topología; comparar el protocolo con la forma de onda",
+  "**Regulator ringing**": "**Oscilación del regulador**",
+  "validate probe method first; then compare layout loop, capacitor placement, and load condition": "validar primero la sonda; después comparar el lazo del layout, la posición del condensador y la carga",
+  "**Analog noise**": "**Ruido analógico**",
+  "turn suspected aggressors on/off one at a time and correlate noise with their timing": "encender y apagar uno a uno los posibles agresores y relacionar el ruido con sus tiempos"
+ }
+}

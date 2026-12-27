@@ -1,0 +1,13 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "single-double-and-multilayer-boards",
+ "reviewed": false,
+ "title": {
+  "en": "Single-, double-, and multilayer boards",
+  "es": "Placas de una, dos y varias capas"
+ },
+ "texts": {
+  "A single-layer board offers one copper routing layer and is suitable for very simple circuits. A two-layer board allows top and bottom routing, but good reference continuity still requires deliberate ground geometry. Multilayer boards add internal planes and routing layers, which can improve return-path control and density when the stackup is planned intentionally.": "Una placa de una capa ofrece una sola cara de trazado y sirve para circuitos muy simples. Una de dos capas permite trazar arriba y abajo, pero una buena referencia continua sigue pidiendo una tierra pensada. Las placas multicapa agregan planos y capas internas, que mejoran el retorno y la densidad cuando el apilado se planifica.",
+  "Realistic examples of single-layer, two-layer, and multilayer PCB structures.": "Ejemplos realistas de estructuras de PCB de una, dos y varias capas."
+ }
+}

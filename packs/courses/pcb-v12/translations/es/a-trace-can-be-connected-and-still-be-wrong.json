@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "a-trace-can-be-connected-and-still-be-wrong",
+ "reviewed": false,
+ "title": {
+  "en": "A trace can be connected and still be wrong",
+  "es": "Una pista puede estar conectada y aun así estar mal"
+ },
+ "texts": {
+  "A high-current path must be sized for voltage drop, temperature rise, connectors, vias, and narrow necks - not just for whether DRC reports continuity.": "Un camino de corriente alta se dimensiona por la caída de tensión, el aumento de temperatura, los conectores, las vías y los cuellos angostos, no solo por si el DRC informa continuidad.",
+  "Why?": "¿Por qué?",
+  "A simple resistance estimate is useful for intuition:": "Una estimación simple de la resistencia ayuda a la intuición:",
+  "For a 60 mm long, 0.30 mm wide, 35 $\\mu$m copper trace carrying 2.5 A, the idealized resistance is roughly $0.098\\ \\Omega$, producing about $0.61$ W of copper loss. The actual temperature rise depends on the complete board construction and environment.": "En una pista de cobre de 60 mm de largo, 0.30 mm de ancho y 35 $\\mu$m, con 2.5 A, la resistencia ideal es de unos $0.098\\ \\Omega$ y produce unos $0.61$ W de pérdida. El aumento real de temperatura depende de toda la construcción de la placa y del entorno.",
+  "Trace width is an electrical decision; current, copper thickness, temperature rise, voltage drop, impedance, and manufacturing constraints all matter.": "El ancho de pista es una decisión eléctrica: importan la corriente, el espesor de cobre, el aumento de temperatura, la caída de tensión, la impedancia y las restricciones de fabricación."
+ }
+}

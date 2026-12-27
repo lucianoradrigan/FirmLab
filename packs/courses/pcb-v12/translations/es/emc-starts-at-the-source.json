@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "emc-starts-at-the-source",
+ "reviewed": false,
+ "title": {
+  "en": "EMC starts at the source",
+  "es": "La EMC empieza en la fuente"
+ },
+ "texts": {
+  "Large current-loop area, fast uncontrolled edges, long common-mode paths, and cables carrying unwanted common-mode current can produce emissions. Practical mitigation begins with placement, return continuity, short switching loops, controlled edge rates where allowed, and connector filtering/protection that has a short path to the intended reference.": "Un lazo de corriente grande, flancos rápidos sin control, caminos largos de modo común y cables con corriente de modo común pueden producir emisiones. La mitigación práctica empieza por la colocación, la continuidad del retorno, los lazos de conmutación cortos, los flancos controlados donde se permita, y un filtro o protección en el conector con un camino corto a la referencia prevista.",
+  "Common mistake": "Error común",
+  "“Add a ferrite bead” is not a substitute for identifying the noise source and current path. Filters work only within a defined source/load impedance and physical layout.": "«Agregar una perla de ferrita» no reemplaza identificar la fuente de ruido y el camino de la corriente. Los filtros funcionan solo con unas impedancias de fuente y carga y un layout definidos."
+ }
+}

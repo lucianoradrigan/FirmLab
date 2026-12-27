@@ -1,14 +1,22 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CourseIndexSchema, UnitSchema } from "@firmlab/pack-schema/theory";
+import {
+  CourseIndexSchema,
+  CourseTitlesSchema,
+  CourseTranslationSchema,
+  TranslatedUnitSchema,
+  UnitSchema,
+} from "@firmlab/pack-schema/theory";
 import { COURSES, type Course, courseById } from "./courses.ts";
 import { convertCourse } from "./convert.ts";
 import { countSectioning, flattenCourse } from "./latex.ts";
+import { parseUnitTranslation, translatedTitles, translateUnit } from "./translate.ts";
 
-// content-tools prepare|convert [course...]  (see `make theory`)
+// content-tools prepare|convert|translate [course...]  (see `make theory`)
 //   prepare  LaTeX → .cache/theory/<course>/flat.tex and tikz/<hash>.tex (no pandoc needed)
-//   convert  .cache/theory/<course>/pandoc.json → packs/courses/<course>/theory/
+//   convert  .cache/theory/<course>/pandoc.json → packs/courses/<course>/theory/ (and then translate)
+//   translate  theory/ + translations/es/ → theory/es/, for a course that has a translation (no pandoc needed)
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const cacheDir = (c: Course) => join(ROOT, ".cache/theory", c.id);
@@ -62,11 +70,40 @@ function convert(course: Course) {
   }
 }
 
+function translate(course: Course) {
+  const from = join(courseDir(course), "translations/es");
+  if (!existsSync(from)) return;
+  const theory = join(courseDir(course), "theory");
+  const read = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
+  const index = CourseIndexSchema.parse(read(join(theory, "index.json")));
+  const out = join(theory, "es/units");
+  mkdirSync(out, { recursive: true });
+  const translations = index.groups
+    .flatMap((g) => g.units)
+    .filter((u) => existsSync(join(from, `${u.id}.json`)))
+    .map((u) => parseUnitTranslation(read(join(from, `${u.id}.json`))));
+  let pending = 0;
+  for (const translation of translations) {
+    const unit = UnitSchema.parse(read(join(theory, "units", `${translation.unit}.json`)));
+    const done = TranslatedUnitSchema.parse(translateUnit(unit, translation));
+    pending += done.pending;
+    writeFileSync(join(out, `${unit.id}.json`), `${JSON.stringify(done)}\n`);
+  }
+  const kept = new Set(translations.map((t) => `${t.unit}.json`));
+  for (const f of readdirSync(out)) if (!kept.has(f)) rmSync(join(out, f));
+  const titles = translatedTitles(index, CourseTranslationSchema.parse(read(join(from, "_course.json"))), translations);
+  writeFileSync(join(theory, "es/titles.json"), `${JSON.stringify(CourseTitlesSchema.parse(titles), null, 1)}\n`);
+  console.log(`${course.id}: ${translations.length} units in Spanish, ${pending} texts pending`);
+}
+
 const [command, ...ids] = process.argv.slice(2);
 const courses = ids.length ? ids.map(courseById) : COURSES;
 if (command === "prepare") courses.forEach(prepare);
-else if (command === "convert") courses.forEach(convert);
+else if (command === "convert") {
+  courses.forEach(convert);
+  courses.forEach(translate);
+} else if (command === "translate") courses.forEach(translate);
 else {
-  console.error("usage: content-tools prepare|convert [course...]");
+  console.error("usage: content-tools prepare|convert|translate [course...]");
   process.exit(2);
 }

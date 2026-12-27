@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "5-ground-strategy-based-on-current-flow-not-labels",
+ "reviewed": false,
+ "title": {
+  "en": "5. Ground strategy based on current flow, not labels",
+  "es": "5. Estrategia de tierra según la corriente, no según los nombres"
+ },
+ "texts": {
+  "Splitting “analog ground” and “digital ground” does not automatically isolate currents. A narrow bridge between regions can create shared impedance, and a signal crossing a split can force its return current through a long unintended route.": "Separar «tierra analógica» y «tierra digital» no aísla las corrientes automáticamente. Un puente angosto entre zonas puede crear impedancia compartida, y una señal que cruza la división puede obligar a su retorno a tomar un camino largo no previsto.",
+  "**Review.** For ordinary mixed-signal boards, start from a continuous reference plane and use physical zoning. Use intentional splits only when there is a specific electrical requirement or component/manufacturer guidance.": "**Revisión.** En placas mixtas comunes, parte de un plano de referencia continuo y usa zonas físicas. Divide a propósito solo cuando haya un requisito eléctrico concreto o una guía del componente o fabricante.",
+  "**Evidence before release.** Draw at least the major supply and return-current paths. If a split exists, state what problem it solves and which signals are allowed to cross it.": "**Evidencia antes de publicar.** Dibuja al menos los caminos principales de alimentación y retorno. Si hay una división, di qué problema resuelve y qué señales pueden cruzarla."
+ }
+}

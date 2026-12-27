@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "7-vias-used-deliberately",
+ "reviewed": false,
+ "title": {
+  "en": "7. Vias used deliberately",
+  "es": "7. Vías usadas a propósito"
+ },
+ "texts": {
+  "Vias add resistance, inductance, capacitance, manufacturing cost, and sometimes a resonant stub. The right question is not “fewer vias is always better” but whether each via serves the current, return, thermal, or routing function that justified it.": "Las vías agregan resistencia, inductancia, capacitancia, costo y a veces un ramal resonante. La pregunta no es si «menos vías siempre es mejor», sino si cada una cumple la función de corriente, retorno, calor o trazado que la justificó.",
+  "**Review.** Keep decoupling connections direct, provide nearby return stitching for critical layer changes, size via arrays as part of high-current/thermal paths, and inspect unused stubs on demanding high-speed structures.": "**Revisión.** Mantén directas las conexiones de desacoplo, pon vías de retorno cerca de los cambios de capa críticos, dimensiona las matrices de vías como parte del camino de corriente o calor y revisa los ramales sin usar en estructuras rápidas exigentes.",
+  "**Evidence before release.** Identify the most heavily loaded via array and one high-speed layer transition; explain the current/field path in each.": "**Evidencia antes de publicar.** Identifica la matriz de vías con más carga y un cambio de capa de alta velocidad; explica el camino de la corriente o del campo en cada uno."
+ }
+}

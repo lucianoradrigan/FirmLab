@@ -1,0 +1,28 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "losses-and-fabrication-tolerances",
+ "reviewed": false,
+ "title": {
+  "en": "Losses and fabrication tolerances",
+  "es": "Pérdidas y tolerancias de fabricación"
+ },
+ "texts": {
+  "RF and fast interconnects are affected not only by nominal impedance but also by attenuation and manufacturing variation. The useful engineering question is not “is this material RF-capable?” but “does the complete channel meet the loss, impedance, phase, and tolerance budget?”": "A las conexiones de RF y rápidas no les afecta solo la impedancia nominal, sino también la atenuación y la variación de fabricación. La pregunta útil no es «¿sirve este material para RF?», sino «¿cumple el canal completo el presupuesto de pérdida, impedancia, fase y tolerancia?».",
+  "**Loss mechanism**": "**Mecanismo de pérdida**",
+  "Physical source": "Origen físico",
+  "**Conductor loss**": "**Pérdida del conductor**",
+  "skin effect, finite conductivity, copper roughness": "efecto pelicular, conductividad finita, rugosidad del cobre",
+  "**Dielectric loss**": "**Pérdida del dieléctrico**",
+  "loss tangent and field energy inside the dielectric": "tangente de pérdidas y energía del campo dentro del dieléctrico",
+  "**Radiation / mode loss**": "**Radiación o pérdida de modo**",
+  "discontinuities, poor field confinement, parasitic modes": "discontinuidades, campo mal confinado, modos parásitos",
+  "Diagram: Nominal design W,h,_r,t, Process variation W, h,_r, t, Electrical variation Z_0,_eff, delay, loss, System impact reflection, phase error, bandwidth shift": "Diagrama: diseño nominal, variación del proceso en ancho, altura, permitividad y espesor; variación eléctrica en Z_0, retardo y pérdida; efecto en el sistema: reflexión, error de fase y cambio del ancho de banda",
+  "Practical design sequence": "Secuencia práctica de diseño",
+  "Ask for the real stackup: dielectric thickness, material family, copper, impedance options.": "Pide el apilado real: espesor de dieléctrico, familia de material, cobre, opciones de impedancia.",
+  "Solve the geometry using the actual stackup; do not use a generic calculator preset.": "Resuelve la geometría con el apilado real; no uses un valor genérico de una calculadora.",
+  "Include relevant tolerances: width/etch, dielectric thickness, and material variation.": "Incluye las tolerancias que importan: ancho y grabado, espesor de dieléctrico y variación del material.",
+  "Verify critical channels with a coupon, TDR/VNA, or EM/channel simulation according to risk.": "Verifica los canales críticos con un cupón, TDR o VNA, o una simulación EM o de canal, según el riesgo.",
+  "Material selection": "Elección del material",
+  "There is no single frequency at which every FR-4 construction suddenly becomes unusable. Suitability depends on the specific laminate grade, line length, loss budget, bandwidth, phase/impedance accuracy, environment, and manufacturing tolerance.": "No hay una sola frecuencia a la que todo FR-4 deje de servir de golpe. Depende del laminado concreto, la longitud, el presupuesto de pérdidas, el ancho de banda, la exactitud de fase e impedancia, el entorno y la tolerancia de fabricación."
+ }
+}

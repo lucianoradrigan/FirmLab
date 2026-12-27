@@ -1,0 +1,12 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "case-5-usb-differential-link-is-intermittent",
+ "reviewed": false,
+ "title": {
+  "en": "Case 5 - USB / differential link is intermittent",
+  "es": "Caso 5: el enlace USB o diferencial falla a veces"
+ },
+ "texts": {
+  "Check connector/ESD placement, reference-plane continuity, pair geometry, stubs, layer transitions, and the actual stackup. Verify that the interface speed truly requires the chosen length/skew constraints instead of applying generic internet rules.": "Comprueba la posición del conector y de la protección ESD, la continuidad del plano de referencia, la geometría del par, los ramales, los cambios de capa y el apilado real. Verifica que la velocidad de verdad exija las restricciones de longitud y desfase elegidas, en lugar de aplicar reglas genéricas de internet."
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "step-02-enter-symbols-and-connect-the-schematic",
+ "reviewed": false,
+ "title": {
+  "en": "Step 02: Enter symbols and connect the schematic",
+  "es": "Paso 02: agrega símbolos y conecta el esquemático"
+ },
+ "texts": {
+  "In Schematic Editor, press **A** to add a symbol. Search the exact ESP32-S3-WROOM-1 module, USB-C receptacle, regulator and sensors. If a symbol is absent, create one using Symbol Editor and verify each pin number and electrical type against the datasheet.": "En el Editor de esquemas (*Schematic Editor*), pulsa **A** para agregar un símbolo. Busca el módulo ESP32-S3-WROOM-1 exacto, el receptáculo USB-C, el regulador y los sensores. Si falta un símbolo, créalo con el Editor de símbolos (*Symbol Editor*) y verifica con la hoja de datos cada número de pin y tipo eléctrico.",
+  "Arrange blocks left to right: USB and power, MCU, sensors. Hover and press M to move, R to rotate, E to edit properties. Enter exact component values and manufacturer part numbers; keep reference designators unique.": "Ordena los bloques de izquierda a derecha: USB y alimentación, MCU, sensores. Pon el cursor encima y pulsa M para mover, R para girar y E para editar las propiedades. Escribe valores y números de parte exactos; que cada referencia sea única.",
+  "Press W to draw wires from pin endpoints. Press L to place net labels; check the label anchor touches the wire. Add GND and supply symbols. Use a junction where a branch must connect; do not assume crossing wires are connected.": "Pulsa W para dibujar cables desde los extremos de los pines. Pulsa L para poner etiquetas de red; comprueba que el ancla de la etiqueta toca el cable. Agrega los símbolos de GND y alimentación. Usa una unión donde un ramal debe conectar; no supongas que dos cables que se cruzan están unidos.",
+  "Implement the USB-C CC resistors, data polarity, regulator reference circuit and EN/BOOT network from Chapter [17]{1}. Use the pin map for BMI270 and BME688, including supply, grounds, mode-selection pins and pull-ups. Mark genuinely unused pins with no-connect flags (Q).": "Implementa las resistencias CC del USB-C, la polaridad de los datos, el circuito de referencia del regulador y la red EN/BOOT del Capítulo [17]{1}. Usa el mapa de pines del BMI270 y el BME688, con alimentación, tierras, pines de selección de modo y pull-ups. Marca como no conectados (Q) los pines que de verdad no se usan.",
+  "Highlight each critical net with the schematic net-highlighting tool. Verify USB D+ reaches GPIO20 and D– reaches GPIO19, and ensure the two CC pins have separate pull-down resistors. Save and review the schematic with a peer.": "Resalta cada red crítica con la herramienta de resaltado del esquemático. Verifica que USB D+ llega a GPIO20 y D– a GPIO19, y que los dos pines CC tienen resistencias separadas a tierra. Guarda y revisa el esquemático con otra persona.",
+  "KiCad 10.0.8: the MCU sheet of `Telemetry_Node`, a simpler circuit used as an example. The actual four-layer project requires the additional components and wiring specified in Chapter [17]{1}.": "KiCad 10.0.8: la hoja del MCU de `Telemetry_Node`, un circuito más simple usado como ejemplo. El proyecto real de cuatro capas necesita los componentes y conexiones adicionales del Capítulo [17]{1}.",
+  "Check your design": "Revisa tu diseño",
+  "**Evidence to submit:** Capture the actual complete schematic and zoomed power, MCU, SPI and I2C regions. Save readable net names and values; never rely on this reference drawing as a pin-level schematic.": "**Evidencia para entregar:** captura el esquemático completo real y las zonas ampliadas de alimentación, MCU, SPI e I2C. Que se lean los nombres de red y los valores; nunca uses este dibujo de referencia como esquemático pin a pin."
+ }
+}

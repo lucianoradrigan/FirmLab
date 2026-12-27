@@ -1,0 +1,17 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "routing-priorities",
+ "reviewed": false,
+ "title": {
+  "en": "Routing priorities",
+  "es": "Prioridades de trazado"
+ },
+ "texts": {
+  "Close the regulator’s critical loops.": "Cierra los lazos críticos del regulador.",
+  "Route motor current with its return path and thermal requirements in mind.": "Traza la corriente del motor pensando en su retorno y su temperatura.",
+  "Protect sensitive ADC/sensor regions from switching nodes and high-current return paths.": "Protege las zonas del ADC y del sensor de los nodos de conmutación y de los retornos de corriente alta.",
+  "Route clocks and high-edge-rate digital interfaces over continuous reference.": "Lleva los relojes y las interfaces digitales rápidas sobre una referencia continua.",
+  "Route external differential interfaces with their required termination/topology.": "Traza las interfaces diferenciales externas con su terminación y topología.",
+  "Route ordinary GPIO last.": "Deja los GPIO comunes para el final."
+ }
+}

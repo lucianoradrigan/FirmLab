@@ -1,0 +1,14 @@
+{
+ "$schema": "../../../../../packages/pack-schema/schema/unit-translation.schema.json",
+ "unit": "placement-and-functional-partitioning-intro",
+ "reviewed": false,
+ "title": {
+  "en": "Placement and Functional Partitioning",
+  "es": "Colocación y división por funciones"
+ },
+ "texts": {
+  "***CORE***": "***BÁSICO***",
+  "Learning outcomes": "Resultados de aprendizaje",
+  "Organize a board by electrical function, place parts in a deliberate priority order, minimize critical loop area, preserve mechanical access, and review placement before detailed routing begins.": "Organizar la placa por función eléctrica, colocar las piezas con un orden de prioridad deliberado, reducir el área de los lazos críticos, conservar el acceso mecánico y revisar la colocación antes de empezar el trazado detallado."
+ }
+}
