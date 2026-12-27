@@ -72,6 +72,7 @@ export const COURSES: readonly Course[] = [
 \newcommand{\levelintermediate}{\textbf{INTERMEDIATE}}
 \newcommand{\leveladvanced}{\textbf{ADVANCED}}
 \newcommand{\checkmarkitem}{\item}
+\newcommand{\KiCadShotSlot}[3]{\includegraphics{assets/kicad_tutorials/#1.png}}
 `,
     boxArgs: ["infobox"],
     boxTitles: {

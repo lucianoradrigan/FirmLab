@@ -16,7 +16,7 @@ Construct a manufacturable heat-spreading route from an IC exposed pad to useful
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{thermal_via_array}{Exposed pad: pad, vias and copper zones}{Show F.Cu pad, via array, filled GND/electrically correct plane and drill geometry.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/thermal\_via\_array.png}. Annotate via finished drill, pitch, count and connected copper layers.}\label{fig:tut-thermal-vias}
+\caption{\textbf{KiCad 10.0.8:} pad 17 of a DRV8833 with sixteen 0.3-mm vias, placed outside the solder window and joined to both GND zones. \emph{In your own capture:} Annotate via finished drill, pitch, count and connected copper layers.}\label{fig:tut-thermal-vias}
 \end{figure}
 \subsection*{3. Compact calculation and trade-off}
 For an illustrative $L=1.6\,$mm, $D=0.30\,$mm, $t_p=25\,\mu$m and $k_{\mathrm{Cu}}=390\,$W/(m\,K), one isolated plated barrel is roughly $174\,$K/W; nine ideal barrels in parallel yield roughly $19.3\,$K/W \emph{for their copper barrels alone}. The real junction-to-ambient resistance may be dominated by pad, copper spreading, TIM, air and enclosure conditions. More vias do not guarantee proportional temperature reduction. A fabricator's filled-via process may be justified for assembly yield rather than only thermal resistance.

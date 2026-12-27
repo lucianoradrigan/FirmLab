@@ -14,7 +14,7 @@ Configure a four-layer \texttt{Telemetry\_Node} PCB before routing, ensuring tha
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{stackup_physical}{Board Setup / Physical Stackup}{Show all four copper layers, dielectric thickness, material and layer sequence.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/stackup\_physical.png}. The Physical Stackup pane should expose the actual build parameters used for later impedance calculations.}\label{fig:tut-stackup-physical}
+\caption{\textbf{KiCad 10.0.8:} Physical Stackup of a four-layer, 1.6 mm board: 0.18 mm between F.Cu and In1.Cu. \emph{In your own capture:} The Physical Stackup pane should expose the actual build parameters used for later impedance calculations.}\label{fig:tut-stackup-physical}
 \end{figure}
 \subsection*{3. Physics and verification}
 For a rough outer-layer microstrip, the impedance depends on $W/h$ and effective permittivity; moving the reference plane further from the trace changes the field distribution and typically requires a new width. Therefore, changing from two to four layers is not merely a software change: the electrostatic model, current-return geometry, fabrication cost and mechanical thickness all change. The PCB design file and the fabrication stackup drawing must tell the same story.

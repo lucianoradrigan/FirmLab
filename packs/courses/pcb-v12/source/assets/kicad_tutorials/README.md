@@ -1,5 +1,10 @@
 # KiCad tutorial screenshot checklist (v8)
 
+> **The thirty are here.** They are KiCad 10.0.8's own windows on the projects of the sixteen tutorials
+> (`packs/courses/pcb-v12/kicad/tutorials`), taken by `make handbook-figures` in a container without network.
+> A comparison puts two windows side by side; nothing is painted over them. The rest of this page is the
+> original checklist, useful for a student who takes their own.
+
 The project uses a conditional LaTeX figure slot: paste a PNG with the exact filename into `assets/kicad_tutorials/`, and compile. The placeholder will automatically change to the real screenshot. Do not modify the `figure` caption or label.
 
 ## Screenshot file manifest

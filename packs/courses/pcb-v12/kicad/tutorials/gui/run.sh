@@ -10,6 +10,7 @@ root=$(cd "$(dirname "$0")/../../../../../.." && pwd)
 tutorial=$1; shift
 kit=packs/courses/pcb-v12/kicad/tutorials
 states=$root/.cache/tutorial-states/$tutorial
+[ "$tutorial" != handbook ] || states=$root/.cache/tutorial-states # its figures come from all of them
 out=$root/.cache/tutorial-shots/$tutorial
 [ -d "$states" ] || { echo "no states for $tutorial: run build.py first" >&2; exit 1; }
 mkdir -p "$out"

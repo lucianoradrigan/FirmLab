@@ -42,37 +42,37 @@ Release & ERC/DRC evidence, native KiCad sources, fabrication and assembly files
 Before reading the detailed engineering notes, use the following visual roadmap to understand the sequence of actions in KiCad. Each screenshot corresponds to a major milestone in the ESP32-S3 project workflow and is paired with the engineering intent of that step.
 
 \subsection{Step 1: Create the project and keep the files together}
-\handbookfigure[0.92\textwidth]{assets/lab/img-029.jpg}{KiCad Project Manager view for the ESP32-S3 sensor-node project. Start with \texttt{File $\rightarrow$ New Project}, keep the project file, schematic and PCB under one controlled folder, and create dedicated directories for documentation and production outputs.}
+\handbookfigure[0.92\textwidth]{assets/lab/img-029.jpg}{\textbf{Illustration, not a KiCad capture.} KiCad Project Manager view for the ESP32-S3 sensor-node project. Start with \texttt{File $\rightarrow$ New Project}, keep the project file, schematic and PCB under one controlled folder, and create dedicated directories for documentation and production outputs.}
 \begin{kicadbox}
 \textbf{What to do in KiCad.} Open the Project Manager, create a new project folder, and verify that \texttt{.kicad\_pro}, \texttt{.kicad\_sch} and \texttt{.kicad\_pcb} are created together. If you will use custom libraries, add them at project scope instead of relying on machine-specific global paths.
 \end{kicadbox}
 
 \subsection{Step 2: Draw the schematic by functional blocks}
-\handbookfigure[0.92\textwidth]{assets/lab/img-031.jpg}{Illustrative KiCad schematic-editor screenshot showing the main blocks: USB-C input, 3.3-V regulator, ESP32-S3-WROOM-1 module, RESET/BOOT network, LED and I\textsuperscript{2}C header. Organize the sheet so that power, USB and sensor interfaces are visually obvious.}
+\handbookfigure[0.92\textwidth]{assets/lab/img-031.jpg}{\textbf{Illustration, not a KiCad capture.} Illustrative KiCad schematic-editor screenshot showing the main blocks: USB-C input, 3.3-V regulator, ESP32-S3-WROOM-1 module, RESET/BOOT network, LED and I\textsuperscript{2}C header. Organize the sheet so that power, USB and sensor interfaces are visually obvious.}
 \begin{takeaway}
 Start with electrical intent, not with board layout. Confirm module pins, USB D+/D-- pins, EN/BOOT behavior, and the pull-up/down networks from the actual datasheets before assigning footprints.
 \end{takeaway}
 
 \subsection{Step 3: Assign and verify footprints}
-\handbookfigure[0.92\textwidth]{assets/lab/img-036.jpg}{Assign Footprints tool in KiCad. After choosing each footprint, preview the package and compare pin numbering, orientation, exposed pads, shell tabs and antenna keepout implications against the manufacturer drawing.}
+\handbookfigure[0.92\textwidth]{assets/lab/img-036.jpg}{\textbf{Illustration, not a KiCad capture.} Assign Footprints tool in KiCad. After choosing each footprint, preview the package and compare pin numbering, orientation, exposed pads, shell tabs and antenna keepout implications against the manufacturer drawing.}
 \begin{engineeringrule}
 A footprint is never accepted only because the library name looks correct. For the ESP32-S3 module, the USB-C connector and every LGA/QFN package, verify the land pattern against the manufacturer-recommended drawing before continuing to layout.
 \end{engineeringrule}
 
 \subsection{Step 4: Place components and solve mechanics first}
-\handbookfigure[0.92\textwidth]{assets/lab/img-042.jpg}{Early PCB placement view in KiCad. Fix the connectors at the board edge, place the ESP32-S3 module so the antenna keepout is preserved, keep the regulator close to the input path, and arrange buttons and headers for bring-up and access.}
+\handbookfigure[0.92\textwidth]{assets/lab/img-042.jpg}{\textbf{Illustration, not a KiCad capture.} Early PCB placement view in KiCad. Fix the connectors at the board edge, place the ESP32-S3 module so the antenna keepout is preserved, keep the regulator close to the input path, and arrange buttons and headers for bring-up and access.}
 \begin{whybox}
 Placement is where RF, power and mechanical decisions become visible. If the placement is wrong, routing quality usually cannot rescue the design. Preserve the antenna clearance, keep high-current loops compact, and place decouplers next to the pins they serve.
 \end{whybox}
 
 \subsection{Step 5: Route critical nets and then pour ground}
-\handbookfigure[0.92\textwidth]{assets/lab/img-044.jpg}{Routing stage in KiCad. Route the power input path, local 3.3-V distribution, USB D+/D-- pair and low-speed sensor/control signals first. Refill the ground zone only after the essential routes are stable and then inspect return-path continuity.}
+\handbookfigure[0.92\textwidth]{assets/lab/img-044.jpg}{\textbf{Illustration, not a KiCad capture.} Routing stage in KiCad. Route the power input path, local 3.3-V distribution, USB D+/D-- pair and low-speed sensor/control signals first. Refill the ground zone only after the essential routes are stable and then inspect return-path continuity.}
 \begin{labtask}
 Use this order during routing: (1) input power and regulator loop, (2) local supply and decoupling, (3) native USB path if used, (4) SPI/I\textsuperscript{2}C and control signals, and finally (5) copper zones and stitching as required by the stackup and current-return needs.
 \end{labtask}
 
 \subsection{Step 6: Verify with ERC, DRC, 3D Viewer and GerbView}
-\handbookfigure[0.92\textwidth]{assets/lab/img-048.jpg}{Verification workflow in KiCad: ERC for schematic integrity, DRC for physical-rule compliance, 3D Viewer for mechanical plausibility, and GerbView for final manufacturing-file inspection. This sequence helps detect different classes of problems before release.}
+\handbookfigure[0.92\textwidth]{assets/lab/img-048.jpg}{\textbf{Illustration, not a KiCad capture.} Verification workflow in KiCad: ERC for schematic integrity, DRC for physical-rule compliance, 3D Viewer for mechanical plausibility, and GerbView for final manufacturing-file inspection. This sequence helps detect different classes of problems before release.}
 \begin{checkdesign}
 A board is not ready because DRC says zero violations. Review the 3D orientation of connectors, confirm the exported drill and copper files in GerbView, and maintain a revision-controlled release package with ERC/DRC evidence, BOM, pick-and-place and fabrication outputs.
 \end{checkdesign}

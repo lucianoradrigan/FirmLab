@@ -11,6 +11,8 @@
   of their steps with KiCad 10's own window before and after, what you must see, the usual mistake, the menus in English and
   Spanish, a short clip where something moves, and the project of that step to open in KiCad. The handbook's
   whole text stays one click away. Each one has a film of 60 to 90 s made from its own steps. At the end, KiCad checks your board (with the API) or a list does.
+- **The PCB handbook shows the real KiCad:** its thirty screenshot slots and Appendix H now carry KiCad 10's own windows, on the
+  projects of the tutorials. The drawings of Chapter 17 that imitate KiCad say so.
 - **A board viewer in the page:** zoom, one side's copper, one net highlighted. It loads only when opened.
 - **A part as a module or as the bare chip:** the BMI270, BME688, BMM350, MCP3008 and the new TMP102. As a chip, the
   project adds what its data sheet asks for (decoupling, address pin, regulator…), each with its page; take one out

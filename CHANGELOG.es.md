@@ -11,6 +11,8 @@
   de sus pasos con la ventana real de KiCad 10 antes y después, lo que debes ver, el error típico, los menús en inglés y
   en español, un clip corto donde algo se mueve y el proyecto de ese paso para abrirlo en KiCad. El texto completo
   del handbook queda a un clic. Cada uno trae un video de 60 a 90 s armado con sus propios pasos. Al final, KiCad revisa tu placa (con el API) o lo hace una lista de control.
+- **El handbook de PCB muestra el KiCad de verdad:** sus treinta espacios para capturas y el apéndice H traen ventanas reales de
+  KiCad 10, con los proyectos de los tutoriales. Los dibujos del capítulo 17 que imitan KiCad lo dicen.
 - **Un visor de placas en la página:** acercar, ver el cobre de una cara, resaltar una red. Carga solo al abrirlo.
 - **Una pieza como módulo o como chip suelto:** BMI270, BME688, BMM350, MCP3008 y el nuevo TMP102. Como chip, el
   proyecto agrega lo que pide su hoja de datos (desacoplo, pin de dirección, regulador…), cada cosa con su página;

@@ -43,7 +43,7 @@ MENUS = {
 ENTRIES = {
     "eeschema": {"Place Hierarchical Labels": 313, "Draw Hierarchical Sheets": 338, "Sync All Sheet Pins...": 388, "Electrical Rules Checker": 64,
                  "Symbol Editor": 114, "Annotate Schematic...": 268, "Assign Footprints...": 318, "Generate Bill of Materials...": 343},
-    "pcbnew": {"Board Setup...": 316, "Plot...": 392, "Fill All Zones": 417, "3D Viewer": 88, "Draw Filled Zones": 87, "Draw Rule Areas": 112,
+    "pcbnew": {"Board Setup...": 316, "Page Settings...": 342, "Plot...": 392, "Fill All Zones": 417, "3D Viewer": 88, "Draw Filled Zones": 87, "Draw Rule Areas": 112,
                "Add Board Characteristics": 490, "Add Stackup Table": 515, "Route Single Track": 64, "Route Differential Pair": 89,
                "Tune Length of a Single Track": 114, "Tune Skew of a Differential Pair": 164, "Show Board Statistics": 38, "Design Rules Checker": 88,
                "Clearance Resolution": 189, "Calculator Tools": 88, "Footprint Editor": 140, "Zone Manager...": 215},
@@ -53,9 +53,17 @@ ENTRIES = {
 class App:
     """One KiCad editor on one state."""
 
-    def __init__(self, exe: str, state: str, suffix: str, *, layers: str = LAYERS, active: int = 0, size: tuple[int, int] = SIZE) -> None:
+    def __init__(self, exe: str, state: str, suffix: str, *, layers: str = LAYERS, active: int = 0, size: tuple[int, int] = SIZE,
+                 files: list[str] | None = None, project: str = "") -> None:
+        """state: a folder of the tutorial, or "tutorial/state" when the run has them all. project: another name for its files."""
+        source, state = state, Path(state).name
         shutil.rmtree(WORK, ignore_errors=True)
-        shutil.copytree(STATES / state, WORK)
+        shutil.copytree(STATES / source, WORK)
+        if project:
+            for f in [f for f in WORK.rglob("*") if f.is_file()]:
+                f.write_text(f.read_text().replace(state, project))
+                f.rename(f.with_name(f.name.replace(state, project)))
+            state = project
         shutil.rmtree(CONFIG, ignore_errors=True)
         shutil.copytree(HERE / "config", CONFIG)
         os.environ["KICAD_CONFIG_HOME"] = str(CONFIG)
@@ -65,7 +73,7 @@ class App:
                 "meta": {"filename": f"{state}.kicad_prl", "version": 5}}))
         x11.move(1580, 980)  # off the window: a tooltip would be a surprise too
         self.exe = exe
-        self.process = subprocess.Popen([exe, str(WORK / f"{state}.{suffix}")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.process = subprocess.Popen([exe, *(str(WORK / f) for f in files or [f"{state}.{suffix}"])], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         deadline = time.time() + 60
         while time.time() < deadline and not any(w.w * w.h > 400_000 for w in x11.windows()):
             time.sleep(0.3)
@@ -116,7 +124,8 @@ class App:
 
     def sheet(self, row: int) -> None:
         """A sheet of the Schematic Hierarchy panel, by its row (0 is the root)."""
-        x11.click(115, 367 + 23 * row, times=2)
+        # The panel hangs from half the height of the window.
+        x11.click(115, 367 + round((self.size[1] - 800) * 0.525) + 23 * row, times=2)
         time.sleep(1.5)
         x11.move(770, 700)
         x11.key("Home")
@@ -142,6 +151,30 @@ class App:
         x11.click(w.x + 85, w.y + SETUP_PAGES[page])
         time.sleep(1)
         return w
+
+    def drc(self, name: str, parity: bool = True) -> None:
+        """The Design Rules Checker, run, in its own window. Parity needs the board opened from the project manager."""
+        self.menu("Inspect", "Design Rules Checker")
+        w = self.resize(self.dialog(), 890, 515, 175, 140)
+        self.raised(w)
+        if parity:
+            x11.click(w.x + 435, w.y + 25)
+            time.sleep(0.5)
+        x11.click(w.x + w.w - 63, w.y + w.h - 45)
+        time.sleep(9)
+        self.raised(w).save(OUT / f"{name}.png")
+        print("shot", name)
+
+    def raised(self, w: x11.Window) -> Image.Image:
+        """The picture of a dialog that is really above the board: the editor comes to the front when it redraws."""
+        for _ in range(15):
+            x11.focus(w.id)
+            time.sleep(1)
+            v = next(v for v in x11.windows() if v.id == w.id)
+            im = x11.grab(v.box)
+            if all(min(im.getpixel((x, y))) > 225 for x, y in ((4, 4), (4, v.h - 6), (v.w // 2, v.h - 6), (v.w // 2, 20))):
+                return im
+        raise RuntimeError(f"{w} stays behind the editor")
 
     # ------------------------------------------------------------ the board on screen
     def fit(self, outline: tuple[float, float, float, float]) -> None:

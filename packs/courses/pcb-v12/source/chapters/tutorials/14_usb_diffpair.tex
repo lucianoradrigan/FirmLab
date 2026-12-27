@@ -18,11 +18,11 @@ Route \texttt{USB\_D+} and \texttt{USB\_D-} as a coupled pair using an approved 
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{usb_tuning_profile}{Board Setup: USB differential tuning profile}{Show target impedance, signal/reference layers, calculated W/gap, net-class assignment.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/usb\_tuning\_profile.png}. Report the fabricator/solver stackup used to obtain width and gap.}\label{fig:tut-usb-profile}
+\caption{\textbf{KiCad 10.0.8:} the profile USB2\_90R: for 90 $\Omega$ and a 0.15-mm gap, KiCad calculates a 0.32-mm track over In1.Cu. \emph{In your own capture:} Report the fabricator/solver stackup used to obtain width and gap.}\label{fig:tut-usb-profile}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{usb_pair_routed}{PCB Editor: routed USB pair and ground reference}{Show D+/D-, connector, ESD, return plane and any two-via transition.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/usb\_pair\_routed.png}. Annotate controlled-width region, breakout discontinuity and any intentional skew tuning.}\label{fig:tut-usb-pair}
+\caption{\textbf{KiCad 10.0.8:} a USB full-speed pair from a USB-C receptacle, through its ESD protector, to a CH340C. \emph{In your own capture:} Annotate controlled-width region, breakout discontinuity and any intentional skew tuning.}\label{fig:tut-usb-pair}
 \end{figure}
 \subsection*{3. Why geometry is not the whole signal-integrity problem}
 Differential impedance depends on trace width, gap, dielectric spacing, materials, copper thickness and nearby conductors. Even when the pair is balanced, common-mode conversion can arise from asymmetrical vias, connector breakouts and discontinuous return paths. Excessive serpentine adds discontinuities and coupling; length-matching is only meaningful relative to the actual channel timing/skew specification.

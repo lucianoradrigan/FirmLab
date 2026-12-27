@@ -7,6 +7,7 @@ says and saves the window. Nothing is drawn or retouched: what the page shows is
 make tutorial-steps TUTORIAL=drc-walkthrough                # states, shots and pictures
 make tutorial-steps TUTORIAL=drc-walkthrough SHOTS="edit"   # only those shots again
 make tutorial-clips TUTORIAL=drc-walkthrough                # the clips it recorded
+make handbook-figures                                       # the handbook's 30 screenshots and Appendix H's 5
 ```
 
 - `run.sh`: two containers without network. One gives the screen (Xvfb, from the Playwright image),

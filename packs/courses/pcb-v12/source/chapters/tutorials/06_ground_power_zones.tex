@@ -16,11 +16,11 @@ Place a contiguous ground reference on \texttt{In1.Cu}, distribute \texttt{3V3} 
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{ground_power_zones}{PCB Editor: ground zone and supply distribution}{Show In1.Cu GND, In2.Cu 3V3 and via net properties, with visible signal route.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/ground\_power\_zones.png}. Annotate signal direction, contiguous reference plane and supply zone boundaries.}\label{fig:tut-gnd-zone}
+\caption{\textbf{KiCad 10.0.8:} In1.Cu filled as one GND plane, without cuts under the signals. \emph{In your own capture:} Annotate signal direction, contiguous reference plane and supply zone boundaries.}\label{fig:tut-gnd-zone}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{ground_return_comparison}{Before-and-after plane interruption}{Show a signal traversing a hypothetical split plane in the copied PCB, then repaired.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/ground\_return\_comparison.png}. Explain why the return-current detour increases loop area and can worsen EMI even if DRC has no complaint.}\label{fig:tut-return-comparison}
+\caption{\textbf{KiCad 10.0.8:} In1.Cu under the same bus: on the left, with a cut across it; on the right, repaired. DRC accepts both. \emph{In your own capture:} Explain why the return-current detour increases loop area and can worsen EMI even if DRC has no complaint.}\label{fig:tut-return-comparison}
 \end{figure}
 \subsection*{3. Why the geometry matters}
 At sufficiently high frequency, return current concentrates along the reference conductor near the signal trace because doing so minimizes loop inductance. Cutting a plane below the signal forces the current to detour and can increase magnetic coupling and radiation. This is an electromagnetic effect not fully covered by geometric DRC. When a signal changes reference planes, review whether a nearby return-via or suitable decoupling path can support its current return.

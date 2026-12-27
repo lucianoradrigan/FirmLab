@@ -16,11 +16,11 @@ Turn an I$^2$C sensor schematic into a PCB that meets an actual bus-rise-time bu
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{i2c_schematic}{I2C schematic and component values}{Show SCL, SDA, 3V3, pull-up values, connector, TVS and bypass capacitor.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/i2c\_schematic.png}. Include calculation annotations for $C_{bus}$, $t_r$ and valid $R_p$ range.}\label{fig:tut-i2c-schematic}
+\caption{\textbf{KiCad 10.0.8:} connector, ESD protector, one pair of 2.2-k$\Omega$ pull-ups and an SHT31, with the assumed capacitance written on the sheet. \emph{In your own capture:} Include calculation annotations for $C_{bus}$, $t_r$ and valid $R_p$ range.}\label{fig:tut-i2c-schematic}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{i2c_esd_layout}{Connector-edge TVS placement and short GND path}{Show the TVS immediately behind the connector and both signal routes.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/i2c\_esd\_layout.png}. Identify the protection-return current path and the actual signal-to-plane relationship.}\label{fig:tut-i2c-esd}
+\caption{\textbf{KiCad 10.0.8:} both lines go through the protector D1 right after the connector J1. \emph{In your own capture:} Identify the protection-return current path and the actual signal-to-plane relationship.}\label{fig:tut-i2c-esd}
 \end{figure}
 \begin{commonmistake}Treating a 4.7-k$\Omega$ pull-up as universal, neglecting cable capacitance, using a TVS with excessive signal capacitance, or placing the TVS far from the connector so the transient travels through the PCB before being diverted.\end{commonmistake}
 \KiCadEvidence{Calculated $R_p$ interval, annotated schematic, PCB screenshot, complete DRC result and (only when hardware exists) measured rise-time waveform with instrument settings.}

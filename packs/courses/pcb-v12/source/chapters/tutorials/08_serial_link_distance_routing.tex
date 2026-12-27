@@ -83,15 +83,15 @@ This small margin is not adequate evidence of worst-case compliance, because the
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{v9_i2c_distance_schematic}{I2C cable-length budget in the schematic}{100 pF and 400 pF cases; pull-up minimum and maximum; cable connector and two pull-ups.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_i2c\_distance\_schematic.png}. Show how the RC constraint changes with cable length and why the 400-pF Fast-mode case has no valid resistor interval.}\label{fig:v9-i2c-distance-shot}
+\caption{\textbf{KiCad 10.0.8:} the I2C\_LOCAL sheet: valid pull-up range at 100 pF, a second pair marked DNP, and the note on the 6-m cable. \emph{In your own capture:} Show how the RC constraint changes with cable length and why the 400-pF Fast-mode case has no valid resistor interval.}\label{fig:v9-i2c-distance-shot}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{v9_rs485_schematic}{RS-485 cable interface schematic}{MCU UART-to-transceiver signals, DE/RE control, optional 120-ohm end termination, ESD, bias footprint and connector.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_rs485\_schematic.png}. Include the exact transceiver part number, logic supply and A/B polarity as given in its datasheet.}\label{fig:v9-rs485-schematic}
+\caption{\textbf{KiCad 10.0.8:} a THVD1400 with RE and DE joined, 120 $\Omega$ at this end of the cable, bias footprints marked DNP, protector and connector. \emph{In your own capture:} Include the exact transceiver part number, logic supply and A/B polarity as given in its datasheet.}\label{fig:v9-rs485-schematic}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{v9_rs485_layout}{RS-485 PCB interface routing}{Connector, TVS, transceiver, local bypass, A/B routing, end-only resistor and return path.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_rs485\_layout.png}. Demonstrate short connector-to-protection and protection-to-transceiver paths; highlight end termination and PCB/cable boundary.}\label{fig:v9-rs485-layout}
+\caption{\textbf{KiCad 10.0.8:} connector, protector, termination and transceiver in a row, with A and B side by side. \emph{In your own capture:} Demonstrate short connector-to-protection and protection-to-transceiver paths; highlight end termination and PCB/cable boundary.}\label{fig:v9-rs485-layout}
 \end{figure}
 
 \subsection*{7. Laboratory verification: distance and corruption rate}

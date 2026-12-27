@@ -83,7 +83,7 @@ If ``MCP'' refers to Microchip's \textbf{MCP1700} LDO rather than the MCP73831 b
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{v9_battery_schematic}{Charging and regulation schematic}{MCP73831, 10-kOhm PROG, charge-enable policy, protected 1S cell, TLV75533P, VBUS and CC1/CC2 resistors.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_battery\_schematic.png}. Show the full charger/LDO sheet, explicit no-load-sharing restriction, rail labels and the exact part numbers.}\label{fig:v9-battery-schematic}
+\caption{\textbf{KiCad 10.0.8:} the POWER\_CHARGE sheet: MCP73831 with a 2-k$\Omega$ PROG resistor (500 mA), CHARGE/RUN jumper, protected cell and TLV75533P. A teaching design, not built. \emph{In your own capture:} Show the full charger/LDO sheet, explicit no-load-sharing restriction, rail labels and the exact part numbers.}\label{fig:v9-battery-schematic}
 \end{figure}
 
 \subsection*{5. Step-by-step in KiCad: placement and layout}
@@ -97,11 +97,11 @@ If ``MCP'' refers to Microchip's \textbf{MCP1700} LDO rather than the MCP73831 b
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{v9_battery_layout}{PCB power-zone placement}{USB input and charger, protected battery connector, disconnect, TLV755, local bypass capacitors, copper and test points.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_battery\_layout.png}. Show the current path, charger thermal copper, LDO return loop and protected battery connector.}\label{fig:v9-battery-layout}
+\caption{\textbf{KiCad 10.0.8:} the charger board: USB-C and protection on the left, jumper in the middle, cell and regulator on the right. \emph{In your own capture:} Show the current path, charger thermal copper, LDO return loop and protected battery connector.}\label{fig:v9-battery-layout}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{v9_battery_drc}{ERC/DRC and verification evidence}{Schematic ERC and PCB DRC clean after the final update; reference and date visible.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_battery\_drc.png}. Show the actual checked revision and remaining accepted warnings, if any.}\label{fig:v9-battery-drc}
+\caption{\textbf{KiCad 10.0.8:} DRC of that same board, with the zones refilled and the parity test on: 0, 0 and 0. \emph{In your own capture:} Show the actual checked revision and remaining accepted warnings, if any.}\label{fig:v9-battery-drc}
 \end{figure}
 
 \subsection*{6. Verification procedure and acceptance criteria}

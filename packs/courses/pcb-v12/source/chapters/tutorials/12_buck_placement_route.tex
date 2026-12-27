@@ -17,7 +17,7 @@ Implement the physical power-stage priorities developed in this chapter: a compa
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{buck_revA_revB}{Buck Rev A/Rev B layout comparison}{Show VIN capacitor, switch devices, SW copper, inductor, FB trace and loop arrows.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/buck\_revA\_revB.png}. Side-by-side layouts should explicitly annotate the two major high-frequency current loops and feedback return.}\label{fig:tut-buck-comparison}
+\caption{\textbf{KiCad 10.0.8:} the same LMR33630 circuit twice: Rev~A, weak on purpose, and Rev~B, with the input capacitors at the pins. DRC accepts both. \emph{In your own capture:} Side-by-side layouts should explicitly annotate the two major high-frequency current loops and feedback return.}\label{fig:tut-buck-comparison}
 \end{figure}
 \subsection*{3. Physical consequences to explain}
 Loop inductance scales with conductor geometry; a long, wide-area switching loop can increase voltage ringing approximately as $v_L=L_{\mathrm{par}}\,di/dt$. High-$dV/dt$ \texttt{SW} copper increases capacitive coupling to neighboring traces/planes. Wide copper reduces ohmic heating but cannot be applied indiscriminately to a noisy node. A thermal solution must preserve electrical net isolation and the controller's recommended return geometry.

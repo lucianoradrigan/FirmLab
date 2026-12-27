@@ -15,7 +15,7 @@ Place and route a low-frequency analog sensor-to-ADC path so students can distin
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{adc_filter_layout}{Analog input filter placement around the ADC}{Show series R, shunt C, short ADC\_IN, VREF decoupling, and GND return.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/adc\_filter\_layout.png}. Annotate the analogue input path and the return of each decoupling/filter capacitor.}\label{fig:tut-adc-layout}
+\caption{\textbf{KiCad 10.0.8:} R1 and C1 in line with pin 2 of an MCP3201, over an uncut GND zone. \emph{In your own capture:} Annotate the analogue input path and the return of each decoupling/filter capacitor.}\label{fig:tut-adc-layout}
 \end{figure}
 \subsection*{3. Quantitative physical consequence}
 For a 12-bit ADC with $V_{REF}=3.3\,$V, one LSB is roughly $3.3/4096=0.806\,$mV. A ground-bounce error of $8\,$mV is therefore about \emph{ten} LSBs, before amplifier, converter and quantization errors are considered. This illustrates why routing and return geometry are part of the measurement budget. The simple estimate assumes a unipolar full-scale mapping and does not replace the ADC's specified INL/DNL/noise/error budget.

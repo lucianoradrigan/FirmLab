@@ -18,11 +18,11 @@ Create a maintainable, multi-sheet \texttt{Telemetry\_Node} schematic that separ
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{hierarchy_root}{Root schematic: three hierarchical sheets}{Show sheet symbols Power, MCU and Sensors\_IO, with named cross-sheet connections.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/hierarchy\_root.png}. The root schematic must show the three functional blocks, sheet names and a clear hierarchy of cross-sheet nets.}\label{fig:tut-hierarchy-root}
+\caption{\textbf{KiCad 10.0.8:} the parent sheet of \texttt{Telemetry\_Node}: Power, MCU and Sensors\_IO, joined by named sheet pins. \emph{In your own capture:} The root schematic must show the three functional blocks, sheet names and a clear hierarchy of cross-sheet nets.}\label{fig:tut-hierarchy-root}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{hierarchy_pins}{Hierarchical labels and matched sheet pins}{Show a child sheet and the Sync Sheet Pins dialog with matched names/directions.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/hierarchy\_pins.png}. Show \texttt{I2C\_SDA}, \texttt{I2C\_SCL} and power connections synchronized across the hierarchy.}\label{fig:tut-hierarchy-pins}
+\caption{\textbf{KiCad 10.0.8:} Sync Sheet Pins, with three hierarchical labels of the Power sheet that still have no pin on the parent. \emph{In your own capture:} Show \texttt{I2C\_SDA}, \texttt{I2C\_SCL} and power connections synchronized across the hierarchy.}\label{fig:tut-hierarchy-pins}
 \end{figure}
 \subsection*{3. Physical reason and a checkable design decision}
 Hierarchical partitioning is not merely cosmetic: it isolates functional interfaces so voltage domains, pull-ups, reset behavior and connectors can be reviewed. It also makes reuse and team review more reliable. However, a split page cannot create an electrical separation: \texttt{GND} is still the same net wherever it is intentionally connected. Verify that the power domain and the voltage rating of every pin match the circuit, even if the sheets are visually separate.

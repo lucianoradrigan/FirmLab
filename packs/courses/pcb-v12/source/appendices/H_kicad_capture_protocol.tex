@@ -31,7 +31,7 @@ Do not advance to the next gate until the current deliverable can be inspected. 
 \item Copy the pin-map and preliminary BOM from \texttt{examples/esp32\_worked/}. Audit exact orderable parts, pinout diagrams, land patterns and datasheet revisions before drawing.
 \item Save, close and reopen the project. Verify custom libraries load without an absolute path. Archive this state as G0.
 \end{enumerate}
-\handbookfigure[0.96\textwidth]{assets/kicad_protocol/manager.png}{Visual reference (reconstructed interface from Guided Lab A): project tree at left and editor launch controls at right. Create a new project, then open its schematic.}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/manager.png}{KiCad 10.0.8 with the project \texttt{Telemetry\_Node}: project tree at left and editor launch controls at right. Create a new project, then open its schematic.}
 \KiCadEvidence{Save a real project-manager screenshot showing the three native files. Capture library tables for \texttt{custom\_library\_tables.png} only after adding actual project-specific libraries.}
 
 \clearpage
@@ -43,7 +43,7 @@ Do not advance to the next gate until the current deliverable can be inspected. 
 \item Implement the USB-C CC resistors, data polarity, regulator reference circuit and EN/BOOT network from Chapter~\ref{ch:esp32-worked}. Use the pin map for BMI270 and BME688, including supply, grounds, mode-selection pins and pull-ups. Mark genuinely unused pins with no-connect flags (Q).
 \item Highlight each critical net with the schematic net-highlighting tool. Verify USB D+ reaches GPIO20 and D-- reaches GPIO19, and ensure the two CC pins have separate pull-down resistors. Save and review the schematic with a peer.
 \end{enumerate}
-\handbookfigure[0.96\textwidth]{assets/kicad_protocol/schematic.png}{Visual reference (reconstruction): functional organization of the simpler Guided Lab A circuit. The actual four-layer project requires the additional components and wiring specified in Chapter~\ref{ch:esp32-worked}.}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/schematic.png}{KiCad 10.0.8: the MCU sheet of \texttt{Telemetry\_Node}, a simpler circuit used as an example. The actual four-layer project requires the additional components and wiring specified in Chapter~\ref{ch:esp32-worked}.}
 \KiCadEvidence{Capture the actual complete schematic and zoomed power, MCU, SPI and I2C regions. Save readable net names and values; never rely on this reference drawing as a pin-level schematic.}
 
 \clearpage
@@ -74,7 +74,7 @@ A clean ERC does not verify CC resistor values, sensor addresses, regulator stab
 \item Apply assignments and save. Use the footprint preview or editor to cross-check the symbol pin number, footprint pad number and manufacturer pin function. For each IC record the check in the BOM or review table.
 \item Re-run ERC and save the G1 checkpoint. Resolve missing footprint assignments before transfer. A footprint that matches a symbol name is not necessarily the correct physical package.
 \end{enumerate}
-\handbookfigure[0.96\textwidth]{assets/kicad_protocol/footprints.png}{Visual reference (reconstruction): footprint assignment lists and package preview. The listed parts belong to the simpler lab, not the four-layer node BOM.}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/footprints.png}{KiCad 10.0.8: Assign Footprints, with the libraries, the symbols and the footprint of each one. The listed parts belong to \texttt{Telemetry\_Node}, not to the BOM of the worked project.}
 \KiCadEvidence{Capture the actual assignment dialog and the footprint detail. For the QFN exercise use \texttt{custom\_qfn\_footprint.png} with pad numbers, exposed pad and fabrication/courtyard layers visible.}
 
 \clearpage
@@ -101,7 +101,7 @@ General track/clearance: 0.25/0.20 mm; initial power track/clearance: 0.60/0.25 
 \item Position BMI270 with a recorded axis direction and appropriate mechanical coupling. Place BME688 where ambient air can reach it, away from heat sources. Place buttons and test points where they remain accessible in the enclosure.
 \item Inspect the unrouted ratsnest. Use M/R to reduce crossings and create routing channels; verify courtyard and mechanical clearances. Save the unrouted G2 layout before drawing tracks.
 \end{enumerate}
-\handbookfigure[0.96\textwidth]{assets/kicad_protocol/placement.png}{Visual reference (reconstruction): board outline, component groups, antenna keepout and ratsnest prior to routing. The real placement must include the exact sensors and buck components.}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/placement.png}{KiCad 10.0.8: board outline, component groups, antenna keepout and ratsnest of \texttt{Telemetry\_Node} prior to routing. The real placement must include the exact sensors and buck components.}
 \KiCadEvidence{Save a top-side placement screenshot, a zoom of the antenna restriction and a power-stage zoom. Record the keepout dimensions and source, orientation of the IMU and mechanical assumptions.}
 
 \clearpage
@@ -113,7 +113,7 @@ General track/clearance: 0.25/0.20 mm; initial power track/clearance: 0.60/0.25 
 \item Route SPI clock and data on a continuous reference; then route I2C and controls. Inspect pad escape, spacing and signal paths with the individual layers toggled. Use net highlighting to find the full route instead of assuming same-color tracks share a net.
 \item Compare the routed board with the schematic. Resolve remaining ratsnest connections deliberately; do not hide them using visibility controls. Save the pre-pour revision.
 \end{enumerate}
-\handbookfigure[0.96\textwidth]{assets/kicad_protocol/routing.png}{Visual reference (reconstruction): relative routing priorities and ground region in the simpler lab. Track colors and geometry are schematic teaching cues, not a verified routing result.}
+\handbookfigure[0.96\textwidth]{assets/kicad_protocol/routing.png}{KiCad 10.0.8: \texttt{Telemetry\_Node} routed, with its zones still without fill. A teaching design that passes DRC; it has not been built.}
 \KiCadEvidence{Capture the buck close-up, USB pair with reference layer, SPI clock path and supply widths. Use \texttt{usb\_pair\_routed.png} for the actual USB pair and \texttt{buck\_revA\_revB.png} for a controlled comparison of two real layouts.}
 
 \clearpage

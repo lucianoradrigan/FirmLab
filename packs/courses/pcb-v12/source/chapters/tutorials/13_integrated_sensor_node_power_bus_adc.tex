@@ -47,11 +47,11 @@ Fabrication & Stackup, drills, component courtyards, BOM & DRC, Gerbers and rele
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{v9_integrated_hierarchy}{Final schematic hierarchy}{POWER/MCU/ANALOG/COMMS sheets, labelled ports, no implicit power path and ERC result.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_integrated\_hierarchy.png}. Show the actual project hierarchy and named electrical boundaries.}\label{fig:v9-integrated-hierarchy}
+\caption{\textbf{KiCad 10.0.8:} the four sheets of SensorNode\_Integrated\_V9, joined by named pins. \emph{In your own capture:} Show the actual project hierarchy and named electrical boundaries.}\label{fig:v9-integrated-hierarchy}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{v9_integrated_layout}{Integrated PCB review view}{Visible charger/battery, regulator, ADC, serial transceiver, connectors, ground region and final DRC status.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/v9\_integrated\_layout.png}. Annotate physical functional zones and three critical return-current paths.}\label{fig:v9-integrated-layout}
+\caption{\textbf{KiCad 10.0.8:} the routed node: charger above, MCU with its antenna free of copper, measurement below on the left and RS-485 on the right. ERC 0 and DRC 0; not built. \emph{In your own capture:} Annotate physical functional zones and three critical return-current paths.}\label{fig:v9-integrated-layout}
 \end{figure}
 \subsection*{4. Evidence required at evaluation}
 Submit a project archive containing \texttt{.kicad\_pro}, \texttt{.kicad\_sch}, \texttt{.kicad\_pcb}, project-local libraries, a locked component list and reference datasheets or links. Add a three-page engineering note: (i) power/autonomy/charging constraints, (ii) interfaces and ADC timing/noise, and (iii) placement/routing/DRC/bring-up. Submit raw measurements only after a real board exists and the test was actually executed; otherwise provide the proposed measurement procedure explicitly identified as such.

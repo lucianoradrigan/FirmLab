@@ -18,11 +18,11 @@ Build a \emph{project-local} symbol/footprint library for a selected IC with a Q
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{custom_qfn_footprint}{Footprint Editor: QFN land pattern}{Show pad numbers, exposed pad, F.Fab, F.CrtYd and pin-1 orientation.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/custom\_qfn\_footprint.png}. The screenshot should permit a reviewer to inspect the pad numbering, exposed pad and mechanical layers.}\label{fig:tut-qfn-footprint}
+\caption{\textbf{KiCad 10.0.8:} a 16-pin QFN drawn in the Footprint Editor, with its pad numbers, exposed pad 17, F.Fab outline and courtyard. \emph{In your own capture:} The screenshot should permit a reviewer to inspect the pad numbering, exposed pad and mechanical layers.}\label{fig:tut-qfn-footprint}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{custom_library_tables}{Project-specific footprint and symbol libraries}{Show both project library tables and relative paths.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/custom\_library\_tables.png}. Capture project-specific library entries and confirm the design is relocatable.}\label{fig:tut-qfn-libraries}
+\caption{\textbf{KiCad 10.0.8:} the project-specific symbol library, with a path relative to \texttt{\$\{KIPRJMOD\}}. \emph{In your own capture:} Capture project-specific library entries and confirm the design is relocatable.}\label{fig:tut-qfn-libraries}
 \end{figure}
 \subsection*{3. Physical reason and common mistakes}
 A symbol/footprint mismatch is not a drawing defect but a wiring defect that will be manufactured in copper. A missing or rotated pin-1 reference can short supplies, while an incorrectly sized exposed pad can cause solder voiding or electrical isolation failure. A \texttt{.pretty} library is a directory of \texttt{.kicad\_mod} files; both library tables must travel with the project.

@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: lab-kits lab-kits-faults lab-kits-check esp-idf-labs tutorial-steps tutorial-clips figures videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: lab-kits lab-kits-faults lab-kits-check esp-idf-labs tutorial-steps tutorial-clips handbook-figures figures videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -354,6 +354,12 @@ tutorial-steps:
 	  packs/courses/pcb-v12/kicad/tutorials/gui/run.sh $(TUTORIAL) $(SHOTS); fi
 	$(KICAD_TUT) build.py views $(TUTORIAL)
 	$(KICAD_TUT) ui_names.py
+
+# Las 30 capturas del handbook y las 5 del apéndice H: ventanas de KiCad con los proyectos de los 16 tutoriales
+# (antes: make tutorial-steps de cada uno). Después: make theory y make theory-pdf.
+handbook-figures:
+	packs/courses/pcb-v12/kicad/tutorials/gui/run.sh handbook $(SHOTS)
+	$(KICAD_TUT) handbook/figures.py /repo/.cache/tutorial-shots
 
 VISUAL_TUTORIALS := $(patsubst packs/courses/pcb-v12/kicad/tutorials/%/shots.py,%,$(wildcard packs/courses/pcb-v12/kicad/tutorials/*/shots.py))
 tutorial-clips:

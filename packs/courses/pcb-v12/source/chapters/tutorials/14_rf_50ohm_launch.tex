@@ -17,11 +17,11 @@ Create a single-ended RF trace between an SMA edge-launch connector and an RF IC
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{rf50_geometry}{RF tuning profile and 50-ohm microstrip}{Show line width, reference plane, stackup and RF50 profile settings.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/rf50\_geometry.png}. Include reference layer, trace width and confirmed dielectric thickness.}\label{fig:tut-rf50-profile}
+\caption{\textbf{KiCad 10.0.8:} the profile RF50\_L1: for 50 $\Omega$ over In1.Cu, KiCad calculates a 0.35-mm track. \emph{In your own capture:} Include reference layer, trace width and confirmed dielectric thickness.}\label{fig:tut-rf50-profile}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{rf50_launch}{Edge-launch connector and RF trace}{Show SMA center pad, ground launch pads, return vias and the board edge.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/rf50\_launch.png}. Annotate the transition region as a potential discontinuity needing simulation/measurement.}\label{fig:tut-rf50-launch}
+\caption{\textbf{KiCad 10.0.8:} an SMA edge connector, a straight 0.35-mm line and two rows of GND vias. \emph{In your own capture:} Annotate the transition region as a potential discontinuity needing simulation/measurement.}\label{fig:tut-rf50-launch}
 \end{figure}
 \subsection*{3. Numerical verification task}
 For the deliberately simplified $h=0.18\,$mm, $\epsilon_r=4$ model already studied in Section~\ref{sec:rf-quant-worked}, a width around $0.37\,$mm yields a near-50-$\Omega$ initial estimate. The number is \emph{not} valid for an arbitrary manufactured board: real dielectric variation, etched width, solder mask and connector fields alter the result. Ask students to calculate two candidate manufacturer stackups and state which geometrical change dominates their width difference.

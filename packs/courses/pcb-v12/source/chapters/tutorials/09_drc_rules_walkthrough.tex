@@ -21,11 +21,11 @@ Translate a manufacturability/power requirement into \textbf{Board Setup}, \text
 \end{enumerate}
 \begin{figure}[H]\centering
 \KiCadShotSlot{drc_custom_rule}{Board Setup: Net Classes and Custom Rules}{Show Power class assignment, the named custom rule and Check Rule Syntax result.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/drc\_custom\_rule.png}. The capture must show the exact rule name and why the selected width is enforced.}\label{fig:tut-drc-rule}
+\caption{\textbf{KiCad 10.0.8:} the rule \texttt{Power minimum example}, and the answer of Check Rule Syntax. \emph{In your own capture:} The capture must show the exact rule name and why the selected width is enforced.}\label{fig:tut-drc-rule}
 \end{figure}
 \begin{figure}[H]\centering
 \KiCadShotSlot{drc_violation}{DRC proof: an intentionally undersized track}{Show violation entry and selected offending segment, then repaired state.}
-\caption{\textbf{Screenshot to insert:} \texttt{assets/kicad\_tutorials/drc\_violation.png}. Demonstrate a failing test, not only a zero-error report.}\label{fig:tut-drc-fail}
+\caption{\textbf{KiCad 10.0.8:} DRC finds a 0.25-mm segment in a net of the Power class: the rule asks for 0.50 mm. \emph{In your own capture:} Demonstrate a failing test, not only a zero-error report.}\label{fig:tut-drc-fail}
 \end{figure}
 \begin{commonmistake}Mistaking a net-class default width for an enforced width, editing a custom-rule file outside KiCad without validating its syntax, or treating a clean DRC report as proof of SI/EMC or thermal reliability. DRC checks encoded constraints; it does not know unstated physical requirements.\end{commonmistake}
 \KiCadEvidence{Rule source, original requirement and value rationale, DRC screenshot with intentional violation, fixed board and clean DRC report.}
