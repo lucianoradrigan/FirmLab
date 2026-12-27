@@ -4,6 +4,7 @@ import bmi270 from "../../../../../packs/components/bmi270/component.json";
 import en from "@/locales/en/pcb.json";
 import es from "@/locales/es/pcb.json";
 import { EXPLAINED } from "@/domain/pcb/report";
+import { EXERCISES, HINTS, startOf } from "@/domain/pcb/exercises";
 import { CALCULATORS } from "./calculators";
 import { REFERENCE_PROJECTS } from "./reference";
 
@@ -25,9 +26,17 @@ const KEYS = [
       ...(c.id === "i2c" ? [`calc.${c.id}.warn`] : []),
     ];
   }),
+  // P8.5: the small exercises, every answer included.
+  ...EXERCISES.flatMap((e) => [
+    ...["title", "short", "task", "alt", "why", "learn"].map((k) => `exercises.${e.id}.${k}`),
+    ...e.pieces.map((p) => `exercises.${e.id}.pieces.${p.id}`),
+    ...e.check(startOf(e)).readings.map((r) => `exercises.${e.id}.readings.${r.id}`),
+    ...["ok", ...e.states].map((s) => `exercises.${e.id}.states.${s}`),
+    ...Array.from({ length: HINTS }, (_, i) => `exercises.${e.id}.hints.${i + 1}`),
+  ]),
   ...Object.keys(EXPLAINED).map((type) => `violations.${type}`),
   ...bmi270.datasheet.find.map((f) => `parts.datasheet.what.${f.what}`),
-  ...["calculators", "reference", "check", "parts"].flatMap((h) => [`home.hub.${h}.title`, `home.hub.${h}.text`, `home.hub.${h}.when`]),
+  ...["calculators", "exercises", "reference", "check", "parts"].flatMap((h) => [`home.hub.${h}.title`, `home.hub.${h}.text`, `home.hub.${h}.when`]),
   ...["ok", "warn", "bad"].map((s) => `calc.status.${s}`),
   ...TUTORIAL_GROUPS.flatMap((g) => [`library.groups.${g}.title`, `library.groups.${g}.text`]),
   ...["schematic", "top", "bottom"].map((v) => `reference.alt.${v}`),

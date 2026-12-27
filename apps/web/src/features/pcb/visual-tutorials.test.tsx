@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { TUTORIAL_META } from "@/content/pcb-tutorials";
 import { initI18n } from "@/i18n/i18n";
@@ -14,7 +15,12 @@ const load = async (id: string): Promise<VisualTutorial> => {
   if (!found) throw new Error(id);
   return found;
 };
-const inApp = (node: React.ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>);
+const inApp = (node: React.ReactNode) =>
+  render(
+    <MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>{node}</QueryClientProvider>
+    </MemoryRouter>,
+  );
 
 describe("visual tutorials", () => {
   beforeAll(async () => {
@@ -74,6 +80,7 @@ describe("visual tutorials", () => {
     const section = await screen.findByRole("region", { name: "Check my board" });
     expect(await within(section).findByText(/does not answer now/)).toBeTruthy();
     expect(within(section).getAllByRole("checkbox")).toHaveLength(8);
+    expect(within(section).getByRole("link", { name: /Separate two tracks/ }).getAttribute("href")).toBe("/pcb/exercises?ex=clearance");
   });
 
   it("show one side's copper without touching the other layers", () => {

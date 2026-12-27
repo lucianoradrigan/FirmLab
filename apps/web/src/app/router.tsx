@@ -197,6 +197,11 @@ export const router = createHashRouter([
             },
           },
           {
+            // P8.5: small layout exercises checked in the page; ?ex=cut goes to one.
+            path: "pcb/exercises",
+            lazy: async () => ({ Component: (await import("./routes/pcb-route")).ExercisesComponent }),
+          },
+          {
             path: "pcb/reference",
             lazy: async () => ({ Component: (await import("./routes/pcb-route")).ReferenceComponent }),
           },

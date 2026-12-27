@@ -700,6 +700,10 @@
         "title": "Baterías y potencia",
         "text": "Celdas, cargadores, carga rápida, balance, protección, Qi y reguladores: cálculo, curva, esquemático y programa."
       },
+      "pcbExercises": {
+        "title": "Mini ejercicios de trazado de PCB",
+        "text": "Acerca un capacitor a su pin, separa dos pistas, libera la antena, elige el ancho de pista y evita un corte del plano."
+      },
       "ownChip": {
         "title": "Tu chip I²C",
         "text": "Define un chip con su tabla de registros en JSON y háblale desde el Uno o la ESP32‑S3."

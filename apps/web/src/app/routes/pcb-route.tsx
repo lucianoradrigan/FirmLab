@@ -4,6 +4,7 @@ import { PCB_COURSE, tutorialsOf } from "@/domain/pcb/tutorials";
 import { CALCULATORS } from "@/features/pcb/calculators";
 import { CalculatorPage, CalculatorsPage } from "@/features/pcb/CalculatorsPage";
 import { CheckPage } from "@/features/pcb/CheckPage";
+import { ExercisesPage } from "@/features/pcb/ExercisesPage";
 import { PartWizard } from "@/features/pcb/PartWizard";
 import { PcbHome } from "@/features/pcb/PcbHome";
 import { ReferencePage } from "@/features/pcb/ReferencePage";
@@ -46,6 +47,15 @@ export function HomeComponent() {
     <>
       <Title page="home.title" />
       <PcbHome />
+    </>
+  );
+}
+
+export function ExercisesComponent() {
+  return (
+    <>
+      <Title page="exercises.title" />
+      <ExercisesPage />
     </>
   );
 }

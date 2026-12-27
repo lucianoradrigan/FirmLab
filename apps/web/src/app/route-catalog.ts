@@ -59,6 +59,7 @@ const PAGES = [
   { route: "/pcb", key: "pcb" },
   { route: "/pcb/tutorials", key: "pcbTutorials" },
   { route: "/pcb/calculators", key: "calculators" },
+  { route: "/pcb/exercises", key: "pcbExercises" },
   { route: "/pcb/reference", key: "reference" },
   { route: "/pcb/check", key: "check" },
   { route: "/pcb/parts", key: "parts" },

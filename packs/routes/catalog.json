@@ -218,6 +218,18 @@
    }
   },
   {
+   "route": "/pcb/exercises",
+   "kind": "page",
+   "title": {
+    "en": "Small PCB layout exercises",
+    "es": "Mini ejercicios de trazado de PCB"
+   },
+   "text": {
+    "en": "Move a capacitor to its pin, separate two tracks, free the antenna, choose a track width and avoid a cut in the plane.",
+    "es": "Acerca un capacitor a su pin, separa dos pistas, libera la antena, elige el ancho de pista y evita un corte del plano."
+   }
+  },
+  {
    "route": "/pcb/reference",
    "kind": "page",
    "title": {

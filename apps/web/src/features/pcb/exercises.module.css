@@ -1,0 +1,304 @@
+/* P8.5: the small layout exercises. The drawings are in millimetres; lines keep their thickness. */
+.page {
+  display: grid;
+  gap: 20px;
+}
+.jump ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jump button {
+  min-block-size: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+}
+.model {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--meta);
+  background: var(--band);
+  max-inline-size: 72ch;
+}
+.model svg {
+  flex: none;
+}
+.card {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-block-start: 5px solid var(--topic);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  scroll-margin-block-start: 16px;
+}
+.card h3 {
+  margin: 0;
+  font: 700 20px/1.25 var(--font-display);
+}
+.card p {
+  margin: 0;
+}
+.work {
+  display: grid;
+  gap: 16px;
+}
+@media (width >= 900px) {
+  .work {
+    grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+    align-items: start;
+  }
+}
+.board {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-m);
+  background: var(--pcb);
+  direction: ltr;
+}
+.side {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.answer {
+  --state: var(--warn);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-block-size: 84px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--state);
+  border-inline-start-width: 6px;
+  border-radius: var(--radius-m);
+  background: color-mix(in oklab, var(--state) 10%, var(--surface));
+}
+.answer[data-ok="true"] {
+  --state: var(--ok);
+}
+.answer > svg {
+  flex: none;
+  color: var(--state);
+}
+.answer strong {
+  display: block;
+  color: var(--state);
+}
+.readings {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--code-bg);
+  font: 14px var(--font-mono);
+}
+.readings div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.readings dt {
+  color: var(--muted);
+}
+.readings dd {
+  margin: 0;
+  font-weight: 700;
+}
+.move {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.move > span {
+  flex: 1 1 130px;
+}
+@media (width < 480px) {
+  .move > span {
+    flex-basis: 100%;
+  }
+}
+.move button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.value {
+  display: grid;
+  gap: 6px;
+}
+.value input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  accent-color: var(--accent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.actions button {
+  min-block-size: 44px;
+}
+.hints {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+/* The drawings. */
+.board text {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.silk {
+  fill: var(--silk);
+}
+.onPad,
+.onCan {
+  fill: var(--model-ink);
+}
+.pad {
+  fill: var(--pad);
+}
+.body,
+.part {
+  fill: var(--plastic);
+  stroke: var(--silk-dim);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.can {
+  fill: var(--metal);
+}
+.antenna {
+  fill: none;
+  stroke: var(--pad);
+  stroke-width: 0.8;
+}
+.copper {
+  fill: var(--part-orange);
+}
+.copperB {
+  fill: var(--part-sky);
+}
+.track {
+  fill: none;
+  stroke: var(--part-orange);
+  stroke-linejoin: round;
+}
+.gndTrack {
+  fill: none;
+  stroke: var(--part-teal);
+}
+.plane {
+  fill: color-mix(in oklab, var(--part-teal) 38%, var(--pcb));
+}
+.edge {
+  stroke: var(--part-teal);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+.slot {
+  fill: var(--pcb);
+  stroke: var(--silk);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+.keepout {
+  fill: color-mix(in oklab, var(--part-yellow) 22%, transparent);
+  stroke: var(--part-yellow);
+  stroke-width: 2px;
+  stroke-dasharray: 7 5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.court {
+  fill: transparent;
+  stroke: var(--silk-dim);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+.area {
+  fill: color-mix(in oklab, var(--part-yellow) 45%, transparent);
+  stroke: var(--part-yellow);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+.area[data-ok="true"] {
+  fill: color-mix(in oklab, var(--part-green) 60%, transparent);
+  stroke: var(--part-green);
+}
+.returning {
+  fill: none;
+  stroke: var(--part-yellow);
+  stroke-width: 4px;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.returning[data-ok="true"] {
+  stroke: var(--silk);
+}
+.corner {
+  fill: var(--part-orange);
+  stroke: var(--silk);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.measure line {
+  stroke: var(--silk);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.measure text {
+  fill: var(--silk);
+  text-anchor: middle;
+}
+.grip {
+  cursor: grab;
+  outline: none;
+}
+.grip * {
+  touch-action: none;
+}
+.grip:active {
+  cursor: grabbing;
+}
+.hit {
+  fill: transparent;
+}
+.grip:hover > .hit {
+  fill: color-mix(in oklab, var(--silk) 14%, transparent);
+}
+.grip:focus-visible > .hit {
+  stroke: var(--silk);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}

@@ -13,6 +13,8 @@
   del handbook queda a un clic. Cada uno trae un video de 60 a 90 s armado con sus propios pasos. Al final, KiCad revisa tu placa (con el API) o lo hace una lista de control.
 - **El handbook de PCB muestra el KiCad de verdad:** sus treinta espacios para capturas y el apéndice H traen ventanas reales de
   KiCad 10, con los proyectos de los tutoriales. Los dibujos del capítulo 17 que imitan KiCad lo dicen.
+- **Cinco mini ejercicios de trazado** (PCB › Mini ejercicios): acercar un capacitor a su pin, separar dos pistas, liberar la antena, elegir un
+  ancho y rodear un corte del plano, con el mouse, el dedo o el teclado. Es un modelo simplificado: no reemplaza el DRC.
 - **Un visor de placas en la página:** acercar, ver el cobre de una cara, resaltar una red. Carga solo al abrirlo.
 - **Una pieza como módulo o como chip suelto:** BMI270, BME688, BMM350, MCP3008 y el nuevo TMP102. Como chip, el
   proyecto agrega lo que pide su hoja de datos (desacoplo, pin de dirección, regulador…), cada cosa con su página;

@@ -28,6 +28,11 @@
         "title": "From a part to KiCad",
         "text": "Search a part, read its datasheet, pick and audit its symbol and footprint, add them to your project and see it in 3D.",
         "when": "Use it when a part you need is not in KiCad's libraries yet."
+      },
+      "exercises": {
+        "title": "Small exercises",
+        "text": "Bring a capacitor to its pin, separate two tracks, free the antenna, choose a width and avoid a cut in the plane, right in the page.",
+        "when": "Use them after a tutorial, or to warm up: they need no KiCad."
       }
     },
     "crumb": "PCB design",
@@ -506,5 +511,150 @@
       "offline": "KiCad's check needs the course's API, which does not answer now. Check your board by eye with this list; KiCad's own DRC gives the same report.",
       "sample": "Try: {{state}}"
     }
+  },
+  "exercises": {
+    "title": "Small layout exercises",
+    "intro": "Five problems of one minute. Move the pieces until the answer says it is done: with the mouse, a finger, or Tab and the arrows (Shift moves five steps).",
+    "model": "Simplified model; it does not replace the DRC.",
+    "modelWhy": "Each exercise looks at one or two rules only. On your board, KiCad checks the rules and the data sheet gives the limits.",
+    "list": "The exercises",
+    "piece": "{{name}}, at {{place}}. Move it with the arrows",
+    "done": "Done.",
+    "notYet": "Not yet.",
+    "hint": "Show hint {{n}} of {{of}}",
+    "reset": "Start again",
+    "why": "Why",
+    "move": {
+      "left": "{{name}}: left",
+      "right": "{{name}}: right",
+      "up": "{{name}}: up",
+      "down": "{{name}}: down"
+    },
+    "loop": {
+      "short": "Capacitor",
+      "title": "Bring the capacitor to the pin",
+      "task": "C1 feeds U1 through its VDD and GND pins. Make the yellow loop 3 mm² or less, with 5 mm of copper or less.",
+      "alt": "U1 with its VDD and GND pins, capacitor C1 and the loop their tracks enclose",
+      "pieces": {
+        "cap": "Capacitor C1"
+      },
+      "readings": {
+        "area": "Area of the loop",
+        "length": "Copper, there and back"
+      },
+      "states": {
+        "overlap": "C1 is on top of U1. Leave room to solder both.",
+        "area": "The loop is larger than 3 mm². Bring C1 closer to the pins.",
+        "length": "The area is small, but the tracks are long. Put C1 in front of the pins.",
+        "ok": "C1 sits next to the pins and the loop is small."
+      },
+      "hints": {
+        "1": "The area grows with the distance between C1 and the pins: move left first.",
+        "2": "The centre of C1 goes at the height between VDD and GND."
+      },
+      "why": "The current pulses of the chip go around this loop. A smaller loop has less inductance, so the supply dips less and radiates less. The 3 mm² and 5 mm are goals of this exercise, not a limit of any data sheet.",
+      "learn": "See it in the buck converter"
+    },
+    "clearance": {
+      "short": "Clearance",
+      "title": "Separate two tracks",
+      "task": "The rule of this board asks for 0.2 mm between coppers of different nets. Move the SCL track until it is met on both sides.",
+      "alt": "The SDA track above, the SCL track in the middle and the VBUS pad below, with both distances",
+      "pieces": {
+        "track": "SCL track"
+      },
+      "readings": {
+        "toTrack": "From SCL to SDA",
+        "toPad": "From SCL to the VBUS pad"
+      },
+      "states": {
+        "short": "SCL touches another net: that is a short circuit.",
+        "track": "SCL is too close to SDA.",
+        "pad": "Now SCL is too close to the VBUS pad.",
+        "ok": "There are 0.2 mm or more on both sides."
+      },
+      "hints": {
+        "1": "Clearance is measured from edge to edge, not between centres.",
+        "2": "There is 1 mm between SDA and the pad, and SCL takes 0.25 mm of it. The middle leaves the same on both sides."
+      },
+      "why": "The factory cannot etch a gap below its limit without risk of joining the coppers. 0.2 mm is the rule of the course's boards; yours comes from your factory.",
+      "learn": "See the DRC find it"
+    },
+    "antenna": {
+      "short": "Antenna",
+      "title": "Free the antenna's zone",
+      "task": "The dashed yellow zone must have no copper and no parts. Take C1, J1 and the edge of the GND zone out of it.",
+      "alt": "An ESP32-S3 module with its antenna at the board edge, its keepout, capacitor C1, connector J1 and the GND zone",
+      "pieces": {
+        "cap": "Capacitor C1",
+        "conn": "Connector J1",
+        "zone": "Top edge of the GND zone"
+      },
+      "readings": {
+        "zone": "GND still inside the zone"
+      },
+      "states": {
+        "parts": "There is still a part inside the antenna's zone.",
+        "module": "A part is on top of the module.",
+        "together": "C1 and J1 are on top of each other.",
+        "zone": "The parts are out, but the GND zone still enters.",
+        "ok": "The antenna has its zone free."
+      },
+      "hints": {
+        "1": "The parts go below the dashed line, beside the module.",
+        "2": "The edge of GND moves down 6 mm: it must match the dashed line."
+      },
+      "why": "Metal near the antenna detunes it and takes range away. This zone, 48 mm wide with 6 mm on the board, is the one KiCad's ESP32-S3-WROOM-1 footprint carries. Range is measured on the real board; this model does not calculate it.",
+      "learn": "See it in the final challenge"
+    },
+    "width": {
+      "short": "Width",
+      "title": "Choose the track's width",
+      "task": "VBAT carries 1.5 A along 40 mm, in 35 µm copper at 70 °C. Its drop must be 50 mV or less, and there must be 0.2 mm left to the pads it passes between.",
+      "alt": "The VBAT track passing between two pads. Widths are drawn three times larger than lengths",
+      "pieces": {
+        "width": "Width"
+      },
+      "readings": {
+        "drop": "Voltage drop",
+        "room": "Room to each pad"
+      },
+      "states": {
+        "drop": "The drop is above 50 mV. The track needs more copper.",
+        "room": "The drop is fine, but less than 0.2 mm is left to the pads.",
+        "ok": "It drops 50 mV or less and passes between the pads."
+      },
+      "hints": {
+        "1": "Twice the width is half the resistance, and half the drop.",
+        "2": "The calculator gives the minimum width for this data. Take the next one on the slider."
+      },
+      "why": "The track is a resistor: its drop is what the load loses. This is the handbook's formula with copper at 70 °C; how much the track heats is a different question, answered with IPC-2152.",
+      "calculator": "Open the calculator with this data",
+      "learn": "See it in the battery charger"
+    },
+    "cut": {
+      "short": "Plane cut",
+      "title": "Do not cross the cut",
+      "task": "CLK travels over a GND plane with a cut. Move the corner of the track so it goes around the cut, 1 mm away or more.",
+      "alt": "The CLK track over the GND plane, the cut in the plane and the return path of the current, dashed",
+      "pieces": {
+        "corner": "Corner of CLK"
+      },
+      "readings": {
+        "detour": "Extra path of the return"
+      },
+      "states": {
+        "cross": "CLK crosses the cut: its return, dashed, has to go around.",
+        "near": "It no longer crosses, but it passes less than 1 mm from the cut.",
+        "ok": "CLK and its return travel together."
+      },
+      "hints": {
+        "1": "The cut is open at the top and ends before the bottom edge.",
+        "2": "Move the corner down until the track passes below the end of the cut."
+      },
+      "why": "At high frequency the return travels under the track. If the plane is cut, it goes around, and the loop radiates and picks up noise. The best answer on a real board is not to cut the plane. The 1 mm is a goal of this exercise.",
+      "learn": "See it in GND and return paths"
+    },
+    "practice": "One minute of practice: {{name}}"
   }
 }

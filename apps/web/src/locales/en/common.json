@@ -723,6 +723,10 @@
         "title": "Batteries and power",
         "text": "Cells, chargers, fast charge, balancing, protection, Qi and regulators: calculation, curve, schematic and program."
       },
+      "pcbExercises": {
+        "title": "Small PCB layout exercises",
+        "text": "Move a capacitor to its pin, separate two tracks, free the antenna, choose a track width and avoid a cut in the plane."
+      },
       "ownChip": {
         "title": "Your own I²C chip",
         "text": "Define a chip with its table of registers in JSON and talk to it from the Uno or the ESP32‑S3."

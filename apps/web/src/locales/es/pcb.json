@@ -28,6 +28,11 @@
         "title": "De la pieza a KiCad",
         "text": "Busca una pieza, lee su datasheet, elige y audita su símbolo y su footprint, agrégalos a tu proyecto y míralo en 3D.",
         "when": "Úsala cuando una pieza que necesitas aún no está en las bibliotecas de KiCad."
+      },
+      "exercises": {
+        "title": "Mini ejercicios",
+        "text": "Acerca un capacitor a su pin, separa dos pistas, libera la antena, elige un ancho y evita un corte del plano, en la misma página.",
+        "when": "Úsalos después de un tutorial o para entrar en calor: no necesitan KiCad."
       }
     },
     "crumb": "Diseño de PCB",
@@ -516,5 +521,150 @@
       "offline": "La revisión con KiCad necesita el API del curso, que ahora no responde. Revisa tu placa a ojo con esta lista; el DRC de tu KiCad da el mismo informe.",
       "sample": "Probar: {{state}}"
     }
+  },
+  "exercises": {
+    "title": "Mini ejercicios de trazado",
+    "intro": "Cinco problemas de un minuto. Mueve las piezas hasta que la respuesta diga que está listo: con el mouse, con el dedo, o con Tab y las flechas (Shift avanza cinco pasos).",
+    "model": "Modelo simplificado, no reemplaza el DRC.",
+    "modelWhy": "Cada ejercicio mira una o dos reglas. En tu placa, KiCad revisa las reglas y la hoja de datos da los límites.",
+    "list": "Los ejercicios",
+    "piece": "{{name}}, en {{place}}. Muévelo con las flechas",
+    "done": "Listo.",
+    "notYet": "Todavía no.",
+    "hint": "Ver pista {{n}} de {{of}}",
+    "reset": "Empezar de nuevo",
+    "why": "Por qué",
+    "move": {
+      "left": "{{name}}: a la izquierda",
+      "right": "{{name}}: a la derecha",
+      "up": "{{name}}: hacia arriba",
+      "down": "{{name}}: hacia abajo"
+    },
+    "loop": {
+      "short": "Capacitor",
+      "title": "Acerca el capacitor al pin",
+      "task": "C1 alimenta a U1 por sus pines VDD y GND. Deja el lazo amarillo en 3 mm² o menos, con 5 mm de cobre o menos.",
+      "alt": "U1 con sus pines VDD y GND, el capacitor C1 y el lazo que encierran sus pistas",
+      "pieces": {
+        "cap": "Capacitor C1"
+      },
+      "readings": {
+        "area": "Área del lazo",
+        "length": "Cobre, ida y vuelta"
+      },
+      "states": {
+        "overlap": "C1 quedó encima de U1. Deja espacio para soldar los dos.",
+        "area": "El lazo mide más de 3 mm². Acerca C1 a los pines.",
+        "length": "El área es chica, pero las pistas son largas. Pon C1 frente a los pines.",
+        "ok": "C1 quedó junto a los pines y el lazo es chico."
+      },
+      "hints": {
+        "1": "El área crece con la distancia entre C1 y los pines: primero muévelo a la izquierda.",
+        "2": "El centro de C1 va a la altura del medio entre VDD y GND."
+      },
+      "why": "Los pulsos de corriente del chip recorren este lazo. Un lazo más chico tiene menos inductancia: la alimentación cae menos e irradia menos. Los 3 mm² y los 5 mm son metas de este ejercicio, no el límite de una hoja de datos.",
+      "learn": "Míralo en el convertidor buck"
+    },
+    "clearance": {
+      "short": "Separación",
+      "title": "Separa dos pistas",
+      "task": "La regla de esta placa pide 0,2 mm entre cobres de redes distintas. Mueve la pista SCL hasta cumplirla por los dos lados.",
+      "alt": "La pista SDA arriba, la pista SCL en el medio y el pad VBUS abajo, con las dos distancias",
+      "pieces": {
+        "track": "Pista SCL"
+      },
+      "readings": {
+        "toTrack": "De SCL a SDA",
+        "toPad": "De SCL al pad VBUS"
+      },
+      "states": {
+        "short": "SCL toca otra red: es un cortocircuito.",
+        "track": "SCL está demasiado cerca de SDA.",
+        "pad": "Ahora SCL está demasiado cerca del pad VBUS.",
+        "ok": "Quedan 0,2 mm o más por los dos lados."
+      },
+      "hints": {
+        "1": "La separación se mide de borde a borde, no entre los centros.",
+        "2": "Entre SDA y el pad hay 1 mm, y SCL ocupa 0,25 mm. En el medio queda lo mismo a cada lado."
+      },
+      "why": "La fábrica no puede grabar un espacio menor que su límite sin riesgo de unir los cobres. 0,2 mm es la regla de las placas del curso; la tuya sale de tu fábrica.",
+      "learn": "Mira cómo lo encuentra el DRC"
+    },
+    "antenna": {
+      "short": "Antena",
+      "title": "Libera la zona de la antena",
+      "task": "La zona amarilla punteada no debe tener cobre ni piezas. Saca de ahí a C1, a J1 y al borde de la zona GND.",
+      "alt": "Un módulo ESP32-S3 con su antena en el borde de la placa, su zona prohibida, el capacitor C1, el conector J1 y la zona GND",
+      "pieces": {
+        "cap": "Capacitor C1",
+        "conn": "Conector J1",
+        "zone": "Borde de arriba de la zona GND"
+      },
+      "readings": {
+        "zone": "GND que sigue dentro de la zona"
+      },
+      "states": {
+        "parts": "Todavía hay una pieza dentro de la zona de la antena.",
+        "module": "Una pieza quedó encima del módulo.",
+        "together": "C1 y J1 quedaron uno encima del otro.",
+        "zone": "Las piezas ya salieron, pero la zona GND sigue entrando.",
+        "ok": "La antena tiene su zona libre."
+      },
+      "hints": {
+        "1": "Las piezas van bajo la línea punteada, a los lados del módulo.",
+        "2": "El borde de GND queda a 6 mm del borde de la placa: justo en la línea punteada."
+      },
+      "why": "El metal cerca de la antena la desintoniza y le quita alcance. Esta zona, de 48 mm de ancho y con 6 mm sobre la placa, es la que trae la huella del ESP32-S3-WROOM-1 de KiCad. El alcance se mide en la placa real; este modelo no lo calcula.",
+      "learn": "Míralo en el desafío final"
+    },
+    "width": {
+      "short": "Ancho",
+      "title": "Elige el ancho de la pista",
+      "task": "VBAT lleva 1,5 A por 40 mm, en cobre de 35 µm a 70 °C. Debe caer 50 mV o menos, y quedar a 0,2 mm o más de los pads entre los que pasa.",
+      "alt": "La pista VBAT pasando entre dos pads. Los anchos están dibujados tres veces más grandes que los largos",
+      "pieces": {
+        "width": "Ancho"
+      },
+      "readings": {
+        "drop": "Caída de tensión",
+        "room": "Espacio a cada pad"
+      },
+      "states": {
+        "drop": "Caen más de 50 mV. A la pista le falta cobre.",
+        "room": "La caída está bien, pero quedan menos de 0,2 mm hasta los pads.",
+        "ok": "Caen 50 mV o menos y pasa entre los pads."
+      },
+      "hints": {
+        "1": "El doble de ancho es la mitad de resistencia y la mitad de caída.",
+        "2": "La calculadora da el ancho mínimo para estos datos. Toma el siguiente en el control."
+      },
+      "why": "La pista es una resistencia: lo que cae en ella no llega a la carga. Es la fórmula del handbook con el cobre a 70 °C; cuánto se calienta la pista es otra pregunta, que se responde con IPC-2152.",
+      "calculator": "Abrir la calculadora con estos datos",
+      "learn": "Míralo en el cargador de batería"
+    },
+    "cut": {
+      "short": "Corte del plano",
+      "title": "No cruces el corte",
+      "task": "CLK viaja sobre un plano GND que tiene un corte. Mueve la esquina de la pista para que lo rodee, a 1 mm o más.",
+      "alt": "La pista CLK sobre el plano GND, el corte del plano y el camino de retorno de la corriente, punteado",
+      "pieces": {
+        "corner": "Esquina de CLK"
+      },
+      "readings": {
+        "detour": "Camino de más del retorno"
+      },
+      "states": {
+        "cross": "CLK cruza el corte: su retorno, punteado, tiene que rodearlo.",
+        "near": "Ya no lo cruza, pero pasa a menos de 1 mm del corte.",
+        "ok": "CLK y su retorno viajan juntos."
+      },
+      "hints": {
+        "1": "El corte está abierto por arriba y termina antes del borde de abajo.",
+        "2": "Baja la esquina hasta que la pista pase bajo el final del corte."
+      },
+      "why": "A alta frecuencia el retorno viaja bajo la pista. Si el plano está cortado, da la vuelta, y ese lazo irradia y recoge ruido. En una placa real lo mejor es no cortar el plano. El 1 mm es una meta de este ejercicio.",
+      "learn": "Míralo en GND y retornos"
+    },
+    "practice": "Un minuto de práctica: {{name}}"
   }
 }
