@@ -60,7 +60,18 @@
       "tutorials_other": "{{count}} tutoriales",
       "percent": "{{percent}} %"
     },
-    "tools": "Herramientas"
+    "tools": "Herramientas",
+    "online": {
+      "title": "Un editor en el navegador (opcional)",
+      "marks": {
+        "external": "externo",
+        "internet": "necesita internet",
+        "unofficial": "no oficial de KiCad"
+      },
+      "text": "Todo el trabajo del curso se hace en KiCad 10, instalado en tu computador. Si solo quieres mirar un proyecto en otro equipo, ZiroEDA es un proyecto independiente que lleva KiCad al navegador. Su código es GPL-3.0 y sus bibliotecas se cargan de la nube.",
+      "limits": "No necesitas crear una cuenta para este curso. No funciona en teléfonos, le faltan algunas ventanas de KiCad y no reemplaza la revisión en KiCad instalado.",
+      "open": "Abrir ZiroEDA (se abre en una pestaña nueva)"
+    }
   },
   "kind": {
     "tutorial": "Tutorial",

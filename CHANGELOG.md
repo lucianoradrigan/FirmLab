@@ -17,6 +17,8 @@
   The Web view of the handbook now shows the captions of their drawings, with the same number as the book.
 - **The PCB handbook in Spanish:** its 268 sections, in the Web view, with KiCad's menus in both languages. It is a translation made with AI
   that the author has not reviewed yet, and the page says so; the English original is one click away. The book (PDF) stays in English.
+- **An optional link to ZiroEDA** (PCB, at the end), an independent editor that brings KiCad to the browser: external, needs internet and not
+  official KiCad. The course does not need it.
 - **Five small layout exercises** (PCB › Small exercises): bring a capacitor to its pin, separate two tracks, free the antenna, choose a
   width and go around a cut in the plane, with the mouse, a finger or the keyboard. A simplified model: it does not replace the DRC.
 - **Find the fault** (PCB › Find the fault): the handbook's fifteen failure modes and eight diagnosis cases, each with a KiCad board

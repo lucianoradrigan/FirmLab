@@ -23,6 +23,10 @@ const TOOLS: readonly { to: string; key: string; icon: IconName; topic: Tutorial
   { to: "/pcb/parts", key: "parts", icon: "chip", topic: "libraries" },
 ];
 
+/** An independent port of KiCad to the browser (P8.9): only linked, never embedded; the course does not need it. */
+const ONLINE_EDITOR = "https://designer.ziroeda.com/";
+const ONLINE_MARKS = ["external", "internet", "unofficial"] as const;
+
 /**
  * #/pcb (Etapa 15.2): what the section teaches beside the reference board in 3D, the route through
  * the six topics with the reader's progress (each station opens the library filtered by it), the
@@ -132,6 +136,20 @@ export function PcbHome() {
           ))}
         </ul>
       </section>
+
+      <aside aria-labelledby="pcb-online" className={styles.online}>
+        <h3 id="pcb-online">{t("home.online.title")}</h3>
+        <ul className={styles.marks}>
+          {ONLINE_MARKS.map((mark) => (
+            <li key={mark}>{t(`home.online.marks.${mark}`)}</li>
+          ))}
+        </ul>
+        <p>{t("home.online.text")}</p>
+        <p className={styles.muted}>{t("home.online.limits")}</p>
+        <a href={ONLINE_EDITOR} target="_blank" rel="noopener noreferrer">
+          {t("home.online.open")}
+        </a>
+      </aside>
     </div>
   );
 }
