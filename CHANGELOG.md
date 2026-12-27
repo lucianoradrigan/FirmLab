@@ -5,6 +5,8 @@
 
 ## Unreleased — Line P: PCB labs, power and visual KiCad
 
+- **The School tutor stops more phrases about the pack:** taking its volts to the board or to other cells, or applying them to the pack itself. Its fixed answer adds
+  “Never connect a motor to a pin: always use its driver”.
 - **Fast charging starts off** (POT-05, POT-10 and the fast charging circuit): the BQ25895 charged at 2.048 A before the program spoke, and the cell
   accepts 1.625 A. Now a resistor keeps the charge off, also with the ESP32 unpowered, restarting or hung; the program writes the limits, reads them
   back and only then allows it. Three readings with no answer, or a write that fails, turn it off. Tested in the emulator, not on a board.

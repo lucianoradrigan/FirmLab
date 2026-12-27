@@ -5,6 +5,8 @@
 
 ## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
 
+- **El tutor de Colegio corta más frases sobre el pack:** llevar sus voltios a la placa o a otras pilas, o aplicárselos al propio pack. Su respuesta fija agrega
+  «Nunca conectes un motor a un pin: usa siempre su driver».
 - **La carga rápida nace apagada** (POT-05, POT-10 y el circuito de carga rápida): el BQ25895 cargaba a 2,048 A antes de que hablara el programa, y la celda
   acepta 1,625 A. Ahora una resistencia mantiene la carga apagada, también con el ESP32 sin energía, reiniciándose o colgado; el programa escribe los límites,
   los vuelve a leer y solo entonces la permite. Tres lecturas sin respuesta, o una escritura que falla, la apagan. Probado en el emulador, no en una placa.

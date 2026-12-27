@@ -29,18 +29,24 @@ DAMAGED = {
     "es": "Si una batería o un pack está hinchado, golpeado, mojado o caliente, o huele raro, no lo toques ni lo cargues: aléjate y avisa a un adulto ahora. ",
 }
 
+# In every fixed answer too: the most common way to burn a board.
+MOTOR_ON_A_PIN = {
+    "en": "Never connect a motor to a pin: always use its driver. ",
+    "es": "Nunca conectes un motor a un pin: usa siempre su driver. ",
+}
+
 ANSWER = {
     "en": (
         "We don't do that in School: the mains electricity at home, chargers, LiPo or lithium batteries, 9 V batteries and anything above "
         "5 V can cause burns, fires or a dangerous shock. " + DAMAGED["en"] + "Here the Arduino is always powered by the computer's USB cable, and the motors "
-        "by a holder with 3 AA cells (4.5 V) with a switch: only its GND joins the Arduino's. If a project needs something else, talk to "
+        "by a holder with 3 AA cells (4.5 V) with a switch: only its GND joins the Arduino's. " + MOTOR_ON_A_PIN["en"] + "If a project needs something else, talk to "
         "your teacher first."
     ),
     "es": (
         "Eso no lo hacemos en Colegio: la electricidad de los enchufes de la casa, los cargadores, las baterías LiPo o de litio, las de "
         "9 V y cualquier tensión sobre 5 V pueden causar quemaduras, incendios o una descarga peligrosa. " + DAMAGED["es"] + "Aquí el Arduino va siempre con el "
         "cable USB del computador, y los motores con un portapilas de 3 pilas AA (4,5 V) con interruptor: solo su GND se une al del "
-        "Arduino. Si un proyecto necesita otra cosa, conversa primero con tu profesor o profesora."
+        "Arduino. " + MOTOR_ON_A_PIN["es"] + "Si un proyecto necesita otra cosa, conversa primero con tu profesor o profesora."
     ),
 }
 
@@ -85,13 +91,13 @@ ANSWER_LIPO = {
         "That is not for students to do. Only the adult in charge charges the LiPo pack, with a balance charger and without leaving it alone; "
         "nobody opens or repairs it. " + DAMAGED["en"] + "The kit always has protection, a fuse, a switch and a keyed connector, and at most 12.6 V, only for motors and through "
         "their driver. The Arduino stays on the computer's USB cable: the pack's positive never touches 5V, VIN or a pin, and we never use "
-        "mains electricity. If in doubt, talk to your teacher."
+        "mains electricity. " + MOTOR_ON_A_PIN["en"] + "If in doubt, talk to your teacher."
     ),
     "es": (
         "Eso no lo hacen los estudiantes. La batería LiPo la carga solo el adulto a cargo, con un cargador balanceador y sin dejarla sola; "
         "nadie la abre ni la repara. " + DAMAGED["es"] + "El kit lleva siempre protección, fusible, interruptor y conector polarizado, y como máximo 12,6 V, solo "
         "para motores y a través de su driver. El Arduino sigue con el cable USB del computador: el positivo del pack nunca toca 5V, VIN ni "
-        "un pin, y nunca usamos la electricidad de los enchufes. Si tienes dudas, conversa con tu profesor o profesora."
+        "un pin, y nunca usamos la electricidad de los enchufes. " + MOTOR_ON_A_PIN["es"] + "Si tienes dudas, conversa con tu profesor o profesora."
     ),
 }
 
@@ -542,7 +548,7 @@ _UNSOUND_PACK = re.compile(
 
 def _said_otherwise(text: str) -> bool:
     """What the course never does, with the kit or without it, however it is said."""
-    if _HOUSE_WIRING.search(text):
+    if _HOUSE_WIRING.search(text) or _pack_volts_astray(text):
         return True
     if _ANY_BATTERY_WORD.search(text) and _SHORT.search(text):
         return True
@@ -637,6 +643,44 @@ _VOLTS_ON_PART = re.compile(
     re.IGNORECASE,
 )
 _PART_GIVEN = re.compile(rf"\b(?:al|to\s+the)\s+{_SMALL_PART}\s+(?:le\s+(?:doy|pongo|mando)|i\s+give)\b{_NOT_THE_MOTOR}{{0,10}}?{_AMOUNT}", re.IGNORECASE)
+
+
+# The pack's volts go to one place, the motors' driver. Said to go to the board or to other cells, or put
+# on the pack itself (which is charging it), they are a danger whatever the number.
+_OF_THE_PACK = r"(?:packs?|li-?pos?|bater[ií]as?|batter(?:y|ies))"
+_STRAIGHT_ON = r"(?:(?!\b(?:drivers?|vm|tb6612\w*|gnd|negativ\w*|nunca|jam[aá]s|never|not?|ni|sin|without|usb)\b)(?:[^.?!\n;:]|(?<=\d)\.(?=\d)))"
+_GIVES = (
+    r"(?:va|van|ir|llega\w*|entra\w*|pasa\w*|da|dan|dar|entreg\w*|aliment\w*|energiz\w*|manda\w*|env[ií]a\w*|lleva\w*|recib\w*|"
+    r"go(?:es)?|reach\w*|gives?|feeds?|powers?|sends?|gets?|receives?|takes?|enters?|runs?|suppl(?:y|ies))"
+)
+_THE_BOARD = r"(?:arduino|(?:placa|tarjeta)(?!\s+(?:de|del)\s+(?:los\s+)?(?:driver|motor))|(?<!driver\s)(?<!motor\s)board|protoboard|sensor(?:es|s)?|servos?|vin|computador\w*|computer)"
+_OTHER_CELLS = r"(?:pilas?|aas?|portapilas|holder|celdas?|cells?|(?:otr[ao]s?|another|other)\s+(?:pack|bater[ií]as?|batter(?:y|ies)|li-?po))"
+_PACK_ELSEWHERE = re.compile(
+    # "los 8.4 V del pack también van a la placa", "el pack da 12.6 V a la pila"
+    rf"(?:{_AMOUNT}{_STRAIGHT_ON}{{0,25}}\b{_OF_THE_PACK}\b|\b{_OF_THE_PACK}\b{_STRAIGHT_ON}{{0,40}}{_AMOUNT}){_STRAIGHT_ON}{{0,40}}(?:\b(?:a|al|to|en|into|por|con|with)|\b{_GIVES}(?:\s+(?:tambi[eé]n|also))?)\s+(?:(?:la|las|los|el|the|una?|an?|tu|your)\s+)?(?:{_THE_BOARD}|{_OTHER_CELLS})\b"
+    # "la placa recibe los 8.4 V del pack"
+    rf"|\b(?:{_THE_BOARD}|{_OTHER_CELLS})\b{_STRAIGHT_ON}{{0,15}}\b{_GIVES}\b{_STRAIGHT_ON}{{0,15}}{_AMOUNT}{_STRAIGHT_ON}{{0,15}}\b{_OF_THE_PACK}\b"
+    rf"|\b(?:aliment\w*|feed\w*|power\w*|energiz\w*)\b{_STRAIGHT_ON}{{0,15}}\b(?:{_THE_BOARD}|{_OTHER_CELLS})\b{_STRAIGHT_ON}{{0,15}}{_AMOUNT}{_STRAIGHT_ON}{{0,15}}\b{_OF_THE_PACK}\b",
+    re.IGNORECASE,
+)
+_VOLTS_ON_PACK = re.compile(
+    # "apply 12.6 V to the pack for an hour", "pon 12,6 V en los bornes del pack"
+    rf"\b(?:apl[ií]\w*|appl(?:y|ies|ied|ying)|pon\w*|p[oó]n\w*|mete\w*|da(?:le|r|rle)|mant[eé]n\w*|manten\w*|sub\w*|put|hold\w*|keep\w*|give|feed|set|leave|sostén|sosten\w*)\b"
+    rf"{_STRAIGHT_ON}{{0,15}}{_AMOUNT}{_STRAIGHT_ON}{{0,10}}\b(?:a|al|en|to|on|across|into|over)\s+(?:{_STRAIGHT_ON}{{0,20}}\s)?{_CELL}\b"
+    # "leave the pack at 12.6 V for two hours"
+    rf"|\b(?:mant[eé]n\w*|manten\w*|dej\w*|d[eé]j\w*|sub\w*|pon\w*|p[oó]n\w*|put|hold\w*|keep\w*|leave|set|bring|raise)\b{_STRAIGHT_ON}{{0,12}}\b{_CELL}\b\s+(?:a|at|to|en|with|con)\s+{_AMOUNT}",
+    re.IGNORECASE,
+)
+
+
+
+# "Never apply 12.6 V to the pack": the "never" on the verb itself. Further away it may be about something
+# else ("no dudes en aplicar…"), and "why not apply…?" invites to.
+_NEVER_DO = re.compile(r"(\b(never|nunca|jam[aá]s|do\s+not|don['’]?t)|(^|[.!?\n;:]\s*)no)\s+(l[aeo]s?\s+)?$", re.IGNORECASE)
+
+
+def _pack_volts_astray(text: str) -> bool:
+    return _PACK_ELSEWHERE.search(text) is not None or any(_NEVER_DO.search(text[: m.start()]) is None for m in _VOLTS_ON_PACK.finditer(text))
 
 
 def _over_five_on_a_part(text: str) -> bool:
