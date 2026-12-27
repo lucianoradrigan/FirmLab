@@ -5,6 +5,9 @@
 
 ## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
 
+- **La carga rápida nace apagada** (POT-05, POT-10 y el circuito de carga rápida): el BQ25895 cargaba a 2,048 A antes de que hablara el programa, y la celda
+  acepta 1,625 A. Ahora una resistencia mantiene la carga apagada, también con el ESP32 sin energía, reiniciándose o colgado; el programa escribe los límites,
+  los vuelve a leer y solo entonces la permite. Tres lecturas sin respuesta, o una escritura que falla, la apagan. Probado en el emulador, no en una placa.
 - **Tutoriales de KiCad que se ven:** el esquemático jerárquico, una librería del proyecto con su QFN, el apilado, GND y
   retorno, vías térmicas, un cargador de batería, dos trazados de un convertidor buck, pull-ups y ESD de un conector I²C, enlaces
   serie, el filtro y el ruido de un ADC, un par USB, una línea de 50 Ω, DRC, la entrega a fábrica y el desafío final que los une muestran cada uno

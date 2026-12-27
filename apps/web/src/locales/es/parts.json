@@ -852,6 +852,7 @@
       "adcError": "Lo que se equivoca el ADC de este chip",
       "trip": "Protector",
       "supply": "USB conectado",
+      "bus": "Cable SDA conectado",
       "connected": "Celda conectada",
       "celsius": "Temperatura",
       "stage": "Cargador",

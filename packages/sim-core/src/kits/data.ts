@@ -146,6 +146,7 @@ export const DATA: Readonly<Record<string, () => Table>> = {
     }
     return { head: ["min", "volts", "amps", "heat_w", "junction_c"], rows };
   },
+  // The program asks for 1536 mA: with the chip's 5 % it stays under the cell's 1625.
   "POT-05": () => {
     const inputs = [
       { volts: 5, amps: 0.5 },
@@ -159,7 +160,7 @@ export const DATA: Readonly<Record<string, () => Table>> = {
       states = states.map((s, i) => {
         let at = s;
         for (let k = 0; k < 60; k++) {
-          const step = chargeStep({ charger: bq25895(1.6), spec: NCR18650B, input: inputs[i]!, ambientC: 25 }, at, 5);
+          const step = chargeStep({ charger: bq25895(1.536), spec: NCR18650B, input: inputs[i]!, ambientC: 25 }, at, 5);
           at = step.state;
           amps[i] = step.amps;
         }
@@ -229,7 +230,7 @@ export const DATA: Readonly<Record<string, () => Table>> = {
       const left = state.cell.soc * 100;
       for (let k = 0; k < 180; k++) {
         if (usb) {
-          const step = chargeStep({ charger: bq25895(1.6), spec: NCR18650B, input: { volts: 9, amps: 2 }, ambientC: 25, loadA: load, powerPath: true }, state, 5);
+          const step = chargeStep({ charger: bq25895(1.536), spec: NCR18650B, input: { volts: 9, amps: 2 }, ambientC: 25, loadA: load, powerPath: true }, state, 5);
           ({ state, volts, amps } = step);
         } else {
           const step = stepCell(NCR18650B, state.cell, -load, 5, 25);

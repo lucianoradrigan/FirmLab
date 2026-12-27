@@ -6,7 +6,7 @@ import { RegisterDevice } from "./i2c.ts";
 // with the cell it charges. The registers a charge uses: input limit (REG00), measuring (REG02),
 // enable (REG03), current (REG04), ends (REG05), voltage (REG06), watchdog and timers (REG07), status
 // (REG0B), faults (REG0C) and what it measures (REG0E–REG12). The rest keep what is written, with no
-// effect. If the program does not come back within its watchdog's time, its settings go back to their reset.
+// effect. By itself, with /CE low, it charges at 2.048 A as soon as it has an input. If the program does not come back within its watchdog's time, its settings go back to their reset.
 
 const RESET: Readonly<Record<number, number>> = { 0x00: 0x08, 0x01: 0x05, 0x02: 0x3d, 0x03: 0x3a, 0x04: 0x20, 0x05: 0x13, 0x06: 0x5e, 0x07: 0x9d, 0x08: 0x03, 0x09: 0x44, 0x0a: 0x93, 0x0d: 0x12 };
 /** What the watchdog takes back: the charge's settings, not the input's. */
@@ -28,6 +28,8 @@ export class Bq25895 extends RegisterDevice {
   amps = 0;
   junctionC = 25;
   on = false;
+  /** Its /CE pin: high, it does not charge whatever its registers say (p. 4; high from 1.3 V, p. 11). */
+  ce: 0 | 1 = 0;
 
   constructor(soc = 0.3, cell: CellSpec = INR18650P28A) {
     super(0x6a, RESET);
@@ -67,7 +69,7 @@ export class Bq25895 extends RegisterDevice {
     }
     const s = this.settings;
     const good = supply !== null && supply.volts >= 3.9 && supply.volts <= 14;
-    this.on = good && s.enabled && !s.hiZ && s.fastA > 0;
+    this.on = good && this.ce === 0 && s.enabled && !s.hiZ && s.fastA > 0;
     const input = good && !s.hiZ ? { volts: supply.volts, amps: Math.min(supply.amps, s.inputA) } : { volts: 0, amps: 0 };
     const charger = { ...spec(this.on ? s.fastA : 0, s.termA), preA: 0.064 + (this.stored(0x05) >> 4) * 0.064, fullV: s.fullV, rechargeV: s.fullV - (this.stored(0x06) & 1 ? 0.2 : 0.1), preV: this.stored(0x06) & 2 ? 3.0 : 2.8 };
     let left = dt * fast;

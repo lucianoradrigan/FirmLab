@@ -1,10 +1,9 @@
 pd: 9 V pedidos
-cargador: listo
-USB, 12 %, celda 3.66 V, carga 750 mA, TS 59 %, salida prendida
-USB, 14 %, celda 3.70 V, carga 1600 mA, TS 59 %, salida prendida
-USB, 16 %, celda 3.72 V, carga 1600 mA, TS 59 %, salida prendida
+cargador: limites comprobados, carga permitida
+USB, 12 %, celda 3.66 V, carga 700 mA, TS 59 %, salida prendida
+USB, 14 %, celda 3.70 V, carga 1550 mA, TS 59 %, salida prendida
 # llevas la celda a 5 °C | you take the cell to 5 °C
-USB, 17 %, celda 3.80 V, carga 1600 mA, TS 71 %, salida prendida
-USB, 19 %, celda 3.82 V, carga 1600 mA, TS 71 %, salida prendida
-USB, 20 %, celda 3.82 V, carga 1600 mA, TS 71 %, salida prendida
-USB, 22 %, celda 3.82 V, carga 1600 mA, TS 71 %, salida prendida
+USB, 15 %, celda 3.78 V, carga 1550 mA, TS 71 %, salida prendida
+USB, 17 %, celda 3.78 V, carga 1550 mA, TS 71 %, salida prendida
+USB, 18 %, celda 3.80 V, carga 1550 mA, TS 71 %, salida prendida
+USB, 20 %, celda 3.82 V, carga 1550 mA, TS 71 %, salida prendida

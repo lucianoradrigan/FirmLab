@@ -267,6 +267,7 @@ export const powerLessons: readonly LessonEntry[] = [
     pins: [
       { pin: "8", role: "SDA", side: "L" },
       { pin: "9", role: "SCL", side: "L" },
+      { pin: "4", role: "CHG_ON", side: "L" },
     ],
     cmd: UPLOAD,
     preview: { widget: "power-run" },
@@ -276,11 +277,12 @@ export const powerLessons: readonly LessonEntry[] = [
     wiring: {
       rows: [
         ["GPIO 8 and 9", "SDA and SCL", "4.7 kΩ from each one to 3V3"],
+        ["GPIO 4", "CHG_ON, to the transistor that lowers /CE", "10 kΩ to GND: no charge until the program allows it"],
         ["STUSB4500, 0x28", "between the USB-C and the charger", "it asks for the voltage"],
         ["BQ25895, 0x6A", "input up to 14 V", "coil and capacitors next to it"],
       ],
     },
-    steps: ["Negotiate 9 V.", "Watch the current reach the cell's limit.", "Cool the cell.", "Change the charger and compare."],
+    steps: ["Negotiate 9 V.", "Watch the current reach the cell's limit.", "Cool the cell.", "Pull out SDA.", "Change the charger and compare."],
     note: "Safety: this lab is design and simulation. To build it you need a cell with its own protection, a charger that suits it, its thermistor, a fuse, a surface that does not burn, and someone watching; never a swollen or dented cell. Pending review by a teacher; not tested on hardware.",
   },
   {
@@ -418,6 +420,7 @@ export const powerLessons: readonly LessonEntry[] = [
     pins: [
       { pin: "8", role: "SDA", side: "L" },
       { pin: "9", role: "SCL", side: "L" },
+      { pin: "4", role: "CHG_ON", side: "L" },
       { pin: "10", role: "LOAD_ON", side: "L" },
     ],
     cmd: UPLOAD,
@@ -429,6 +432,7 @@ export const powerLessons: readonly LessonEntry[] = [
       rows: [
         ["GPIO 8 and 9", "SDA and SCL", "4.7 kΩ from each one to 3V3"],
         ["0x28, 0x6A and 0x36", "STUSB4500, BQ25895 and MAX17048", "three different addresses: they share the bus"],
+        ["GPIO 4", "CHG_ON, to the transistor that lowers /CE", "10 kΩ to GND: no charge until the program allows it"],
         ["GPIO 10", "LOAD_ON, the output's transistor", "with a resistor to GND: off until the program decides"],
       ],
     },

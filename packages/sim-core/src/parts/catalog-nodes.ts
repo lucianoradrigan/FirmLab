@@ -161,20 +161,32 @@ const chargeNode: DeviceMaker = (pins, io, options) => {
   });
 };
 
-/** POT-05 and 10: USB-PD, a switching charger and, if the options say so, the gauge: one cell on one bus. */
+/**
+ * POT-05 and 10: USB-PD, a switching charger and, if the options say so, the gauge: one cell on one bus.
+ * The charger's /CE is pulled up on the board and only a high CHG_ON lowers it; `bus` 0 is a loose SDA wire.
+ */
 const fastNode: DeviceMaker = (pins, io, options) => {
   if (!io.attach) return null;
   const pd = new Stusb4500();
   const chip = new Bq25895(0.3, NCR18650B);
   const gauge = options["gauge"] === 1 ? new Max17048() : null;
-  for (const d of [pd, chip, ...(gauge ? [gauge] : [])]) io.attach(d);
+  let wired = true;
+  for (const d of [pd, chip, ...(gauge ? [gauge] : [])]) {
+    const answer = d.begin.bind(d);
+    d.begin = (write) => wired && answer(write);
+    io.attach(d);
+  }
+  const allow = () => {
+    chip.ce = pins["CHG_ON"] !== undefined && io.level(pins["CHG_ON"]) === 1 ? 0 : 1;
+  };
   const fast = options["fast"] ?? 60;
   const tick = clock(io);
   let plugged = Number.NaN;
   let was = Number.NaN;
   let ambientC = 25;
   let load = 0;
-  const input = knobs({ charger: 3, soc: 30, celsius: 25, load: 0 }, options, (v) => {
+  const input = knobs({ charger: 3, soc: 30, celsius: 25, load: 0, bus: 1 }, options, (v) => {
+    wired = v.bus === 1;
     if (v.charger !== plugged) pd.plug(PD_CHARGERS[v.charger] ?? []);
     if (v.soc !== was || v.celsius !== ambientC) chip.setCell({ ...(v.soc !== was ? { soc: limit(v.soc / 100, 0, 1) } : {}), tempC: v.celsius });
     plugged = v.charger;
@@ -182,8 +194,10 @@ const fastNode: DeviceMaker = (pins, io, options) => {
     ambientC = v.celsius;
     load = v.load / 1000;
   });
+  allow();
   chip.step(0, pd.given, ambientC);
   return partDevice(input, () => {
+    allow();
     chip.step(tick(), pd.given, ambientC, fed(io, pins["LOAD_ON"]) ? load : 0, fast);
     const { cell, stage } = chip.state;
     gauge?.setCell(chip.volts, cell.soc * 100, (100 * chip.amps * 1000) / NCR18650B.capacityMah);

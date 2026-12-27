@@ -22,7 +22,7 @@ export type SystemWord =
   | "hold" | "shove" | "tilt" | "speed" | "stood" | "falls"
   | "error" | "push" | "id" | "iq"
   // Línea P, P6: a cell and its charger (content/power-labs.ts).
-  | "cell" | "cellVolts" | "drain" | "left" | "pinVolts" | "adcError" | "trip" | "supply" | "connected" | "celsius" | "stage"
+  | "cell" | "cellVolts" | "drain" | "left" | "pinVolts" | "adcError" | "trip" | "supply" | "connected" | "bus" | "celsius" | "stage"
   | "junctionC" | "heatW" | "cellC" | "charger" | "inputVolts" | "offset" | "metal" | "link" | "inWatts" | "total"
   | "top" | "bottom" | "pack" | "draining" | "chargeAmps";
 export type SystemUnit = "" | "V" | "A" | "mA" | "%" | "rpm" | "°C" | "mm" | "mJ" | "1/s" | "µs" | "°" | "Hz" | "mN·m" | "N" | "mm/s" | "s" | "W" | "mV";

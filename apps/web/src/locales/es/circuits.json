@@ -573,8 +573,8 @@
       "card": "Un cargador conmutado, un cargador de pared que da 9 V y una celda que pone el límite.",
       "lead": "El BQ25895 puede dar 5 A. La pregunta es otra: cuánto acepta tu celda y cuánto da tu cargador de pared.",
       "model": "Límites de las dos celdas y eficiencia a 2 y 3 A de sus hojas; el resto de la curva de eficiencia y el calentamiento de la celda son ilustrativos.",
-      "program": "Pide 9 V al STUSB4500, configura el BQ25895 y baja la corriente cuando el termistor dice que la celda está fría.",
-      "idea1": "El límite lo pone la hoja de la celda, no el cargador. Una NCR18650B de 3350 mAh acepta 1,6 A; una P28A de 2800 mAh, hecha para potencia, 8,4 A.",
+      "program": "Pide 9 V al STUSB4500, escribe los límites del BQ25895, los vuelve a leer y solo entonces permite cargar. Baja la corriente si la celda está fría, y apaga la carga si el chip deja de contestar.",
+      "idea1": "El límite lo pone la hoja de la celda, no el cargador. Una NCR18650B de 3350 mAh acepta 1,6 A; una P28A de 2800 mAh, hecha para potencia, 8,4 A. El chip no lo sabe: por su cuenta cargaría a 2,048 A. Por eso este circuito nace con la carga apagada.",
       "idea2": "Un cargador conmutado pierde poco: del 7 al 9 %. Con 9 V a la entrada pide menos corriente al cable y entrega más a la celda.",
       "idea3": "El BQ25895 solo se detiene en dos temperaturas, y las fija tu placa: bajo 0 °C y sobre 45 °C es el ejemplo de su hoja (p. 23), con un termistor 103AT y sus dos resistencias, las de este circuito. Con otras resistencias u otro NTC cambian. Bajar la corriente cuando está fresca le toca a tu programa.",
       "cell": {

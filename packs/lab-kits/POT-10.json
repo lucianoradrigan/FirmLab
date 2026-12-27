@@ -105,11 +105,11 @@
   },
   "fault": {
     "file": "packs/firmware/esp32-arduino/labs/POT-10/src/main.cpp",
-    "find": "if (usb) setCurrent(cool ? CELL_COOL_MA : CELL_MA);",
-    "change": "if (usb) setCurrent(CELL_MA);",
+    "find": "setCurrent(cool ? CELL_COOL_MA : CELL_MA)",
+    "change": "setCurrent(CELL_MA)",
     "symptom": {
-      "en": "It charges at 1600 mA with the cell at 5 °C. Nothing on the screen complains.",
-      "es": "Carga a 1600 mA con la celda a 5 °C. Nada en la pantalla se queja."
+      "en": "It charges at 1550 mA with the cell at 5 °C. Nothing on the screen complains.",
+      "es": "Carga a 1550 mA con la celda a 5 °C. Nada en la pantalla se queja."
     },
     "clues": [
       {
@@ -126,8 +126,8 @@
       }
     ],
     "cause": {
-      "en": "The program works out cool and does not use it: it always asks for 1600 mA. This BQ25895 does not lower the current by itself in the cold.",
-      "es": "El programa calcula cool y no la usa: pide siempre 1600 mA. Este BQ25895 no baja solo la corriente con el frío."
+      "en": "The program works out cool and does not use it: it always asks for 1536 mA. This BQ25895 does not lower the current by itself in the cold.",
+      "es": "El programa calcula cool y no la usa: pide siempre 1536 mA. Este BQ25895 no baja solo la corriente con el frío."
     },
     "fix": {
       "en": "setCurrent(cool ? CELL_COOL_MA : CELL_MA). A fault without symptoms is found only with a test that looks for it: write that test.",

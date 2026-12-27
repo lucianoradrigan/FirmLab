@@ -5,6 +5,9 @@
 
 ## Unreleased — Line P: PCB labs, power and visual KiCad
 
+- **Fast charging starts off** (POT-05, POT-10 and the fast charging circuit): the BQ25895 charged at 2.048 A before the program spoke, and the cell
+  accepts 1.625 A. Now a resistor keeps the charge off, also with the ESP32 unpowered, restarting or hung; the program writes the limits, reads them
+  back and only then allows it. Three readings with no answer, or a write that fails, turn it off. Tested in the emulator, not on a board.
 - **KiCad tutorials you can see:** the hierarchical schematic, a project library with its own QFN, the stackup, GND and return paths,
   thermal vias, a battery charger, two layouts of a buck converter, pull-ups and ESD of an I²C connector, serial links, the filter
   and the noise of an ADC, a USB pair, a 50 Ω line, DRC, the release to the factory and the final challenge that joins them show each

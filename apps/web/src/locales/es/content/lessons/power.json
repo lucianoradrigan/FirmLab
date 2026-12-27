@@ -789,6 +789,9 @@
       },
       "1": {
         "role": "SCL"
+      },
+      "2": {
+        "role": "CHG_ON"
       }
     },
     "wiring": {
@@ -797,6 +800,11 @@
           "GPIO 8 y 9",
           "SDA y SCL",
           "4,7 kΩ de cada una a 3V3"
+        ],
+        [
+          "GPIO 4",
+          "CHG_ON, al transistor que baja /CE",
+          "10 kΩ a GND: sin carga hasta que el programa la permita"
         ],
         [
           "STUSB4500, 0x28",
@@ -814,6 +822,7 @@
       "Negocia 9 V.",
       "Mira la corriente llegar al límite de la celda.",
       "Enfría la celda.",
+      "Suelta SDA.",
       "Cambia de cargador y compara."
     ],
     "note": "Seguridad: este lab es diseño y simulación. Para montarlo: celda con protección propia, cargador adecuado a la celda, su termistor, fusible, superficie que no se queme y alguien mirando; nunca una celda hinchada o golpeada. Pendiente de revisión docente; no probado en hardware.",
@@ -834,11 +843,12 @@
       "fast": {
         "goal": "Llegar al límite de la celda.",
         "do": "Espera dos lecturas.",
-        "expect": "<code>carga rapida</code> con 1600 mA.",
+        "expect": "<code>limites comprobados, carga permitida</code> y después <code>carga rapida</code> con unos 1550 mA.",
         "hints": [
-          "REG04 cuenta de a 64 mA."
+          "REG04 cuenta de a 64 mA.",
+          "El chip puede dar un 5 % más de lo que pides."
         ],
-        "why": "El cargador podría dar 5 A. El número sale de la hoja de la celda.",
+        "why": "El cargador podría dar 5 A, y por su cuenta cargaría a 2,048 A: por eso nace apagado, y el programa lo permite solo después de volver a leer sus límites. Pide 1536 mA para que ni con el error del chip pase los 1625 de la celda.",
         "link": {
           "label": "El BQ25895"
         }
@@ -846,16 +856,29 @@
       "cold": {
         "goal": "Bajar con el frío.",
         "do": "Baja la temperatura a 5 °C.",
-        "expect": "TS sube sobre 68 % y la corriente baja a unos 750 mA.",
+        "expect": "TS sube sobre 68 % y la corriente baja a unos 700 mA.",
         "hints": [
           "¿El chip lo hace solo? Lee el comentario."
         ],
         "why": "Este chip solo se detiene en sus límites: aquí 0 y 45 °C, por el ejemplo de su hoja (un 103AT y sus dos resistencias). Con otras resistencias cambian, y también el 68 % del programa. La reducción entre 0 y 10 °C es trabajo del programa."
       },
+      "wire": {
+        "goal": "Perder el bus.",
+        "do": "Vuelve a 25 °C y apaga <b>Cable SDA conectado</b>. Después préndelo de nuevo.",
+        "expect": "<code>carga apagada: tres lecturas sin respuesta</code>, y la carga se detiene.",
+        "hints": [
+          "¿Cómo la apaga el programa si el chip no contesta?",
+          "Busca CHG_ON."
+        ],
+        "why": "CHG_ON no pasa por el bus: es un cable a un transistor. Con el ESP32 apagado, reiniciándose o colgado, su resistencia deja la carga apagada.",
+        "link": {
+          "label": "Carga rápida"
+        }
+      },
       "chargers": {
         "goal": "Ver qué cambia el cargador de pared.",
         "do": "Cambia al cargador de 5 V y 0,5 A y compara la corriente de la celda.",
-        "expect": "Bastante menos de 1600 mA: la entrada no da más.",
+        "expect": "Bastante menos de 1550 mA: la entrada no da más.",
         "hints": [
           "Potencia de entrada × eficiencia = potencia en la celda."
         ],
@@ -1271,6 +1294,9 @@
         "role": "SCL"
       },
       "2": {
+        "role": "CHG_ON"
+      },
+      "3": {
         "role": "LOAD_ON"
       }
     },
@@ -1285,6 +1311,11 @@
           "0x28, 0x6A y 0x36",
           "STUSB4500, BQ25895 y MAX17048",
           "tres direcciones distintas: comparten el bus"
+        ],
+        [
+          "GPIO 4",
+          "CHG_ON, al transistor que baja /CE",
+          "10 kΩ a GND: sin carga hasta que el programa la permita"
         ],
         [
           "GPIO 10",
@@ -1304,7 +1335,7 @@
       "whole": {
         "goal": "Todo a la vez.",
         "do": "En <b>Vista previa</b>, compila y corre el lab. Lee una línea completa.",
-        "expect": "<code>USB, … %, celda … V, carga 1600 mA, … salida prendida</code>.",
+        "expect": "<code>USB, … %, celda … V, carga 1550 mA, … salida prendida</code>.",
         "hints": [
           "¿De qué chip sale cada cifra?"
         ],

@@ -120,10 +120,31 @@ describe("charge-node", () => {
 describe("fast-node", () => {
   it("needs a bus", () => expect(createDevice("fast-node", {}, { hz: 1, now: () => 0, watch: () => undefined, level: () => null, drive: () => undefined, at: () => undefined })).toBeNull());
   it("asks its charger for power, and never puts more than the cell takes", () => {
-    const b = bench("fast-node", {}, { charger: 3 });
+    const b = bench("fast-node", { CHG_ON: "4" }, { charger: 3 });
+    b.put("4", 1);
     b.run(1);
     expect(Number(b.state()["inputVolts"])).toBeGreaterThan(5);
     expect(Number(b.state()["amps"])).toBeLessThanOrEqual(2.1);
+  });
+});
+
+describe("fast-node, before its program and without it", () => {
+  // The chip's own values are 2.048 A and charging: only its /CE pin, high by default, stops it.
+  it("does not charge until CHG_ON is high, and stops as soon as it is let go", () => {
+    const b = bench("fast-node", { CHG_ON: "4" }, { charger: 2 });
+    b.run(1);
+    expect(b.state()).toMatchObject({ stage: "stopped", amps: 0, inputVolts: 5 });
+    b.put("4", 1);
+    b.run(1);
+    expect(Number(b.state()["amps"])).toBeGreaterThan(0.5);
+    b.put("4", 0);
+    b.run(1);
+    expect(b.state()).toMatchObject({ stage: "stopped", amps: 0 });
+  });
+  it("without the wire of CHG_ON it does not charge at all", () => {
+    const b = bench("fast-node", {}, { charger: 2 });
+    b.run(1);
+    expect(b.state()["amps"]).toBe(0);
   });
 });
 

@@ -153,10 +153,10 @@
         "es": "Cargador conmutado"
       },
       "note": {
-        "en": "The current is set by I2C; ILIM 130 Ω stops the input at 2.7 A.",
-        "es": "La corriente se fija por I2C; ILIM de 130 Ω corta la entrada en 2,7 A."
+        "en": "It starts off: R9 holds /CE high from REGN, and only CHG_ON lowers it. ILIM 130 Ω stops the input at 2.7 A.",
+        "es": "Nace apagado: R9 sube /CE desde REGN y solo CHG_ON lo baja. ILIM de 130 Ω corta la entrada en 2,7 A."
       },
-      "source": "BQ25895, SLUSC88C, p. 26 and figure 9-1, p. 49",
+      "source": "BQ25895, SLUSC88C, /CE p. 4 and 11, ILIM p. 26 and figure 9-1, p. 49",
       "parts": [
         {
           "ref": "U2",
@@ -267,7 +267,23 @@
           "ref": "R9",
           "kind": "R",
           "value": "100k",
-          "a": "CHG_OFF",
+          "a": "REGN",
+          "b": "CHG_OFF"
+        },
+        {
+          "ref": "Q2",
+          "chip": "ao3400a",
+          "nets": {
+            "G": "CHG_ON",
+            "S": "GND",
+            "D": "CHG_OFF"
+          }
+        },
+        {
+          "ref": "R13",
+          "kind": "R",
+          "value": "10k",
+          "a": "CHG_ON",
           "b": "GND"
         },
         {
@@ -336,7 +352,7 @@
             "3": "SDA",
             "4": "SCL",
             "5": "INT",
-            "6": "CHG_OFF"
+            "6": "CHG_ON"
           }
         }
       ]

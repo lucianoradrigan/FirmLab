@@ -884,6 +884,7 @@
       "adcError": "What this chip's ADC is off by",
       "trip": "Protector",
       "supply": "USB plugged in",
+      "bus": "SDA wire connected",
       "connected": "Cell connected",
       "celsius": "Temperature",
       "stage": "Charger",

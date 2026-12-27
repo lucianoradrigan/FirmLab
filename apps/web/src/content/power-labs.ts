@@ -12,6 +12,9 @@ const celsius: SystemControl = { kind: "slider", id: "celsius", min: -10, max: 6
 const load = (initial: number): SystemControl => ({ kind: "slider", id: "load", word: "drain", min: 0, max: 3000, step: 100, initial, unit: "mA" });
 const charger: SystemControl = { kind: "choice", id: "charger", values: [0, 1, 2, 3], initial: 3 };
 
+/** A loose SDA wire: the chips stop answering, whatever the program does. */
+const BUS: SystemControl = { kind: "switch", id: "bus", initial: 1 };
+
 const VOLTS: SystemReadout = { id: "volts", word: "cellVolts", unit: "V" };
 const LEFT: SystemReadout = { id: "left", unit: "%" };
 const AMPS: SystemReadout = { id: "amps", word: "chargeAmps", unit: "A" };
@@ -60,8 +63,8 @@ export const POWER_LABS: Readonly<Record<string, SystemLab>> = {
   },
   "POT-05": {
     board: BOARD,
-    device: { model: "fast-node", pins: I2C, options: {} },
-    controls: [charger, soc(30), celsius],
+    device: { model: "fast-node", pins: { ...I2C, CHG_ON: "4" }, options: {} },
+    controls: [charger, soc(30), celsius, BUS],
     orders: [],
     readouts: [STAGE, { id: "inputVolts", unit: "V" }, VOLTS, AMPS, LEFT, CELL_C],
     chart: { from: "device", series: [{ id: "chargeAmps", key: "amps" }], unit: "A", seconds: 30, min: 0, max: 2 },
@@ -99,8 +102,8 @@ export const POWER_LABS: Readonly<Record<string, SystemLab>> = {
   },
   "POT-10": {
     board: BOARD,
-    device: { model: "fast-node", pins: { ...I2C, LOAD_ON: "10" }, options: { gauge: 1 } },
-    controls: [charger, soc(12), celsius, load(600)],
+    device: { model: "fast-node", pins: { ...I2C, CHG_ON: "4", LOAD_ON: "10" }, options: { gauge: 1 } },
+    controls: [charger, soc(12), celsius, load(600), BUS],
     orders: [],
     readouts: [STAGE, { id: "inputVolts", unit: "V" }, VOLTS, AMPS, LEFT, CELL_C],
     chart: curve(30),

@@ -92,39 +92,39 @@
       "es": "¿Cuánto tarda cada uno de 10 % a 80 %? ¿Por qué el de 5 V mete más de 0,5 A en la celda?"
     },
     "answer": {
-      "en": "About 88 min with 9 V and 230 min with 5 V. 2.5 W at the input are, at 3.8 V and with 90% efficiency, about 0.6 A in the cell: a switching charger trades volts for amps.",
-      "es": "Unos 88 min con 9 V y 230 min con 5 V. 2,5 W a la entrada son, a 3,8 V y con 90 % de eficiencia, unos 0,6 A en la celda: un cargador conmutado cambia volts por amperes."
+      "en": "About 92 min with 9 V and 230 min with 5 V. 2.5 W at the input are, at 3.8 V and with 90% efficiency, about 0.6 A in the cell: a switching charger trades volts for amps.",
+      "es": "Unos 92 min con 9 V y 230 min con 5 V. 2,5 W a la entrada son, a 3,8 V y con 90 % de eficiencia, unos 0,6 A en la celda: un cargador conmutado cambia volts por amperes."
     }
   },
   "fault": {
     "file": "packs/firmware/esp32-arduino/labs/POT-05/src/main.cpp",
-    "find": "return write8(CHARGER, 0x04, ma / 64);",
-    "change": "return write8(CHARGER, 0x04, ma / 50);",
+    "find": "return put(0x04, ma / 64);",
+    "change": "return put(0x04, ma / 50);",
     "symptom": {
-      "en": "The program asks for 1600 mA and the charger puts in 2050. The cell allows 1625.",
-      "es": "El programa pide 1600 mA y el cargador mete 2050. La celda permite 1625."
+      "en": "The charge is allowed and turns itself off at once, again and again: «el chip cambio sus limites». The chip did not change anything.",
+      "es": "La carga se permite y se apaga al instante, una y otra vez: «el chip cambio sus limites». El chip no cambió nada."
     },
     "clues": [
       {
-        "en": "Divide what comes out by what was asked for: 2050 / 1600.",
-        "es": "Divide lo que sale por lo que se pidió: 2050 / 1600."
+        "en": "Which two lines of the program say how many mA a step of REG04 is worth?",
+        "es": "¿Qué dos líneas del programa dicen cuántos mA vale un paso de REG04?"
       },
       {
         "en": "How many mA is each step of REG04 worth in the BQ25895's data sheet?",
         "es": "¿Cuántos mA vale cada paso de REG04 en la hoja de datos del BQ25895?"
       },
       {
-        "en": "And in the program?",
-        "es": "¿Y en el programa?"
+        "en": "1536 / 50 = 30 steps. How many mA would the charger put in?",
+        "es": "1536 / 50 = 30 pasos. ¿Cuántos mA metería el cargador?"
       }
     ],
     "cause": {
-      "en": "setCurrent divides by 50, as if each step were of 50 mA. They are of 64: 1600 / 50 = 32, and 32 × 64 = 2048 mA.",
-      "es": "setCurrent divide por 50, como si cada paso fuera de 50 mA. Son de 64: 1600 / 50 = 32, y 32 × 64 = 2048 mA."
+      "en": "setCurrent divides by 50, as if each step were of 50 mA. They are of 64: 30 × 64 = 1920 mA, over the cell's 1625. The check divides by 64, does not find what it expects and turns the charge off.",
+      "es": "setCurrent divide por 50, como si cada paso fuera de 50 mA. Son de 64: 30 × 64 = 1920 mA, más que los 1625 de la celda. El control divide por 64, no encuentra lo que espera y apaga la carga."
     },
     "fix": {
-      "en": "ma / 64. And a check that would have caught it: read the current that the chip measures and stop if it passes the cell's limit.",
-      "es": "ma / 64. Y un control que lo habría atrapado: leer la corriente que mide el chip y detenerse si pasa el límite de la celda."
+      "en": "ma / 64. Reading back is not enough: put() finds what it wrote, even if it was wrong. A check that works it out on its own, and the current that the chip measures, do catch it.",
+      "es": "ma / 64. Volver a leer no basta: put() encuentra lo que escribió, aunque esté mal. Lo atrapan un control que hace su propia cuenta y la corriente que mide el chip."
     }
   },
   "rubric": [
@@ -163,6 +163,10 @@
       120
     ],
     "mistakes": [
+      {
+        "en": "Tying /CE to GND «because the program configures it»: before the program, and if it hangs, the chip charges with its own 2.048 A.",
+        "es": "Unir /CE a GND «porque el programa lo configura»: antes del programa, y si se cuelga, el chip carga con sus propios 2,048 A."
+      },
       {
         "en": "Leaving the charger's watchdog on: after 40 s it goes back to its own values.",
         "es": "Dejar puesto el perro guardián del cargador: a los 40 s vuelve a sus propios valores."

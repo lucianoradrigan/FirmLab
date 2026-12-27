@@ -1,6 +1,6 @@
 pd: 9 V pedidos
-cargador: listo
-carga rapida: celda 3.78 V, 1000 mA, TS 59 %
-carga rapida: celda 3.84 V, 2050 mA, TS 59 %
-carga rapida: celda 3.84 V, 2050 mA, TS 58 %
-# igual 1 vez más | the same 1 more time
+cargador: limites comprobados, carga permitida
+carga apagada: el chip cambio sus limites
+cargador: limites comprobados, carga permitida
+carga apagada: el chip cambio sus limites
+# igual 3 veces más | the same 3 more times

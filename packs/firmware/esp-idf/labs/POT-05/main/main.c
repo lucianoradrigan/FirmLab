@@ -1,12 +1,19 @@
 // POT-05 en ESP-IDF: cargar rápido sin pasarse. STUSB4500 (0x28) y BQ25895 (0x6A) en SDA GPIO8 y SCL GPIO9.
 // El límite lo pone la hoja de la celda (NCR18650B: 1,625 A; 0,81 A bajo 10 C).
+#include <driver/gpio.h>
 #include <driver/i2c_master.h>
+#include <esp_system.h>
+#include <esp_timer.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <stdio.h>
 
 #define HZ 400000
-enum { CELL_MA = 1600, CELL_COOL_MA = 800 };
+#define CHG_ON GPIO_NUM_4                         // en alto, un transistor baja /CE y deja cargar
+#define VOLTS ((4192 - 3840) / 16 << 2 | 0x02)   // REG06: 4,192 V
+#define TIMERS 0x8D                              // REG07: sin su perro guardián, que vuelve a 2,048 A; 12 h
+// NCR18650B: 1625 mA, y 812 bajo 10 C. El chip puede dar 5 % más, o 10 % con poca corriente: no lo pasan.
+enum { CELL_MAX_MA = 1625, CELL_MA = 1536, CELL_COOL_MA = 704 };
 
 static i2c_master_bus_handle_t bus;
 
@@ -46,32 +53,91 @@ static bool ask_9v(void) {
     return ok && write8(pd, 0x1A, 0x26);         // ...y enviarlo: se negocia de nuevo
 }
 
-static bool set_current(int ma) { return write8(charger, 0x04, ma / 64); }   // REG04: pasos de 64 mA
+// Escribe un límite y lo vuelve a leer: solo vale si quedó.
+static bool put(uint8_t reg, uint8_t value) {
+    uint8_t back;
+    return write8(charger, reg, value) && read_bytes(charger, reg, &back, 1) && back == value;
+}
+static bool set_current(int ma) { return put(0x04, ma / 64); }   // REG04: pasos de 64 mA
 
-static bool start_charger(void) {
-    bool ok = write8(charger, 0x07, 0x8D);       // sin perro guardián; termina sola; 12 h
-    ok &= set_current(CELL_COOL_MA);             // empieza suave, hasta saber la temperatura
-    ok &= write8(charger, 0x06, (4192 - 3840) / 16 << 2 | 0x02);   // 4,192 V: nunca sobre 4,20
-    ok &= write8(charger, 0x02, 0x70);           // mide cada segundo
-    return ok && write8(charger, 0x00, 0x40 | (2000 - 100) / 50);  // hasta 2 A del cargador de pared
+static bool asked;
+static bool charging, over;
+static int misses;
+
+static void stop_charge(const char *why) {
+    gpio_set_level(CHG_ON, 0);                   // /CE vuelve a subir: no depende del bus
+    if (charging) printf("carga apagada: %s\n", why);
+    charging = false;
+}
+
+// Primero los límites, después el permiso. Si uno solo no quedó, la carga sigue apagada.
+static void start_charge(void) {
+    // Sin este pedido puede llegar otra tensión.
+    if (!asked && (asked = ask_9v())) printf("pd: 9 V pedidos\n");
+    charging = asked && write8(charger, 0x00, 0x40 | (2000 - 100) / 50)   // hasta 2 A del cargador de pared
+               && write8(charger, 0x02, 0x70)    // mide cada segundo
+               && put(0x07, TIMERS) && put(0x06, VOLTS) && set_current(CELL_COOL_MA);   // empieza suave
+    gpio_set_level(CHG_ON, charging);
+    printf(charging ? "cargador: limites comprobados, carga permitida\n" : "cargador: no contesta, carga apagada\n");
+}
+
+// Lo que dice el chip (REG0B a REG12), o falso. Tres lecturas malas seguidas, o límites cambiados, apagan.
+static bool read_charger(uint8_t *r) {
+    uint8_t set[4];                              // REG04 a REG07
+    if (!read_bytes(charger, 0x04, set, 4) || !read_bytes(charger, 0x0B, r, 8)) {
+        if (++misses >= 3) stop_charge("tres lecturas sin respuesta");
+        return false;
+    }
+    misses = 0;
+    if ((set[0] != CELL_MA / 64 && set[0] != CELL_COOL_MA / 64) || set[2] != VOLTS || set[3] != TIMERS)
+        stop_charge("el chip cambio sus limites");
+    return true;
+}
+
+static void output(gpio_num_t pin, int level) {
+    gpio_set_level(pin, level);
+    const gpio_config_t cfg = {.pin_bit_mask = 1ULL << pin, .mode = GPIO_MODE_OUTPUT};
+    ESP_ERROR_CHECK(gpio_config(&cfg));
+}
+
+// Vigía: si el bucle se cuelga 5 s, apaga la carga y reinicia. Al reiniciar, una resistencia mantiene CHG_ON en bajo.
+static volatile int64_t alive;                   // cuándo pasó el bucle por última vez, us
+static void watch(void *arg) {
+    if (esp_timer_get_time() - alive < 5000000) return;
+    gpio_set_level(CHG_ON, 0);
+    esp_restart();
+}
+static void watch_start(void) {
+    const esp_timer_create_args_t args = {.callback = watch, .name = "vigia"};
+    esp_timer_handle_t dog;
+    ESP_ERROR_CHECK(esp_timer_create(&args, &dog));
+    ESP_ERROR_CHECK(esp_timer_start_periodic(dog, 1000000));
 }
 
 void app_main(void) {
+    output(CHG_ON, 0);                           // nace en bajo: sin carga
+    watch_start();
     bus_start();
     pd = device(0x28);
     charger = device(0x6A);
-    printf("pd: %s\n", ask_9v() ? "9 V pedidos" : "no contesta");
-    printf("cargador: %s\n", start_charger() ? "listo" : "no contesta");
+    asked = ask_9v();
+    printf("pd: %s\n", asked ? "9 V pedidos" : "no contesta");
     static const char *STAGE[] = {"en espera", "precarga", "carga rapida", "completa"};
     while (true) {
-        uint8_t r[8];                            // REG0B a REG12
-        if (read_bytes(charger, 0x0B, r, 8) && r[3] & 0x7F) {   // en cero: todavía no midió
+        alive = esp_timer_get_time();
+        uint8_t r[8];
+        if (!charging && !over) start_charge();
+        const bool fresh = read_charger(r);
+        if (fresh && charging && r[3] & 0x7F) {  // en cero: todavía no midió
+            const int ma = (r[7] & 0x7F) * 50;
             const float ts = 21 + (r[5] & 0x7F) * 0.465f;   // % de REGN; con un 103AT, 25 C es cerca del 58 %
             const bool cool = ts > 68;           // bajo unos 10 C
-            set_current(cool ? CELL_COOL_MA : CELL_MA);     // el chip no lo hace solo
             printf("%s: celda %.2f V, %d mA, TS %.0f %%%s\n", STAGE[r[0] >> 3 & 3], 2.304 + (r[3] & 0x7F) * 0.020,
-                   (r[7] & 0x7F) * 50, ts, cool ? " (fria)" : "");
+                   ma, ts, cool ? " (fria)" : "");
+            over = ma > CELL_MAX_MA + 50;        // el chip mide de a 50 mA
+            if (over) stop_charge("pasa el limite de la celda; revisa y reinicia");
+            else if (!set_current(cool ? CELL_COOL_MA : CELL_MA)) stop_charge("una escritura fallo");   // el chip no lo hace solo
         }
-        vTaskDelay(pdMS_TO_TICKS(2000));
+        vTaskDelay(pdMS_TO_TICKS(misses && charging ? 200 : 2000));
     }
 }

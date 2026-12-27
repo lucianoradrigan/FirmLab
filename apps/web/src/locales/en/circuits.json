@@ -571,8 +571,8 @@
       "card": "A switching charger, a wall charger that gives 9 V and a cell that sets the limit.",
       "lead": "The BQ25895 can give 5 A. The question is another: how much your cell accepts, and how much your wall charger gives.",
       "model": "Limits of the two cells and efficiency at 2 and 3 A from their sheets; the rest of the efficiency curve and the cell's heating are illustrative.",
-      "program": "Asks the STUSB4500 for 9 V, sets the BQ25895 and lowers the current when the thermistor says the cell is cool.",
-      "idea1": "The limit is set by the cell's sheet, not by the charger. A 3350 mAh NCR18650B accepts 1.6 A; a 2800 mAh P28A, made for power, 8.4 A.",
+      "program": "Asks the STUSB4500 for 9 V, writes the BQ25895's limits, reads them back and only then allows the charge. It lowers the current when the cell is cool, and turns the charge off if the chip stops answering.",
+      "idea1": "The limit is set by the cell's sheet, not by the charger. A 3350 mAh NCR18650B accepts 1.6 A; a 2800 mAh P28A, made for power, 8.4 A. The chip does not know: by itself it would charge at 2.048 A. That is why this circuit starts with the charge off.",
       "idea2": "A switching charger wastes little: 7 to 9 %. With 9 V at the input it takes less current from the cable and gives more to the cell.",
       "idea3": "The BQ25895 only stops at two temperatures, and your board sets them: under 0 °C and over 45 °C is its sheet's example (p. 23), with a 103AT thermistor and its two resistors, the ones of this circuit. With other resistors or another NTC they change. Lowering the current when it is cool is your program's job.",
       "cell": {
