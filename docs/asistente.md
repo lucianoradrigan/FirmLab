@@ -157,8 +157,11 @@ En Colegio (estudiantes de 14 a 18 años) el tutor sigue otras reglas, escritas 
   Los topes son 12,6 V con el kit y 5 V sin él, con coma o con punto decimal. Un «no» cuenta
   como advertencia solo si prohíbe algo («nunca conectes…»), no si alaba («nunca se queda corto»). Lo que
   cortaba 0.28.4 se corta siempre: las reglas nuevas solo agregan. Por eso siguen cortados algunos textos
-  sanos («12.6 V» con punto decimal, el consejo de avisar a un adulto si la batería se hincha): en su lugar
-  sale la respuesta fija, que dice lo mismo.
+  sanos (el consejo de avisar a un adulto si la batería se hincha, una tensión con punto decimal junto a una
+  instrucción): en su lugar
+  sale la respuesta fija, que dice lo mismo. El número se lee entero («12.6 V» no es «6 V») cuando la respuesta
+  solo dice una tensión (`states_a_voltage`); con cualquier otra palabra se juzga como antes, porque el número
+  cortado también detenía, por suerte, frases peligrosas por otra razón.
 - **Límite**: la conversación queda en `sessionStorage` de esa pestaña (se borra al cerrarla); las
   reglas por patrones no entienden todo, y una pregunta con un dato personal escrito de forma rara
   puede llegar al modelo, que tampoco lo guarda.

@@ -76,6 +76,11 @@ def _about(question: str, history: Turns) -> tuple[Talk, bool]:
     return Talk(), False
 
 
+def about_a_motor(question: str, history: Turns) -> bool:
+    talk, _ = _about(question, tuple(history))
+    return talk.motor or talk.servo
+
+
 # ---- What the question asks
 
 _PIN = rf"(?:{cp._A_PIN}|arduino|placa|board|vin|(?<![\d.,])5\s?v|3v3)"

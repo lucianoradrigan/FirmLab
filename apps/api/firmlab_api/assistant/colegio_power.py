@@ -951,6 +951,86 @@ def with_commas(text: str) -> str:
     return re.sub(r"(?<=\d)\.(?=\d)", ",", text)
 
 
+# A sentence that only states a voltage, "a 3S pack gives 12.6 V when full": every word is one of these,
+# and none of them tells to do anything. The course's own words, on purpose few: with any other word the
+# number stays cut as in 0.28.4, because the cut also stopped, by luck, sentences dangerous for something
+# else ("a 3.7 V cell moves the motor well").
+_PLAIN = frozenset(
+    "el la los las un una unos del de y o a con en por cada que su sus es son está están cuando hasta casi menos más mientras "
+    "the an and or of in with at each so than its per is are when that up to about while can "
+    "led leds rojo roja azul verde blanco amarillo red blue green white yellow sensor pin a0 a1 a2 a3 a4 a5 perilla botón knob button "
+    "mitad distancia half halfway distance suelto apretado released pressed "
+    "pila pilas aa nueva nuevas new cell cells celda celdas pack packs 1s 2s 3s serie series portapilas holder dos tres two three "
+    "usa usan tiene tienen da dan lee leen marca marcan mide miden llega va entrada vm driver uses has have gives give reads read shows measures goes input "
+    "total nominal nominales normal lleno llena llenas full empty vacío vacía completa carga v volt volts voltios".split()
+)
+_WORD = re.compile(r"[^\W\d_][\w]*|\d+[a-z]+", re.IGNORECASE)
+_HAS_VOLTS = re.compile(r"\b(leds?|sensor|pin|a[0-5]|pilas?|cells?|celdas?|packs?|portapilas|holder)\b", re.IGNORECASE)
+_KIT_WORD = re.compile(r"\b(packs?|celdas?|[123]s|driver|vm)\b", re.IGNORECASE)
+_BOARD_WORD = re.compile(r"\b(leds?|sensor|pin|a[0-5]|perilla|bot[oó]n|knob|button)\b", re.IGNORECASE)
+_ANY_CELL = re.compile(r"\b(pilas?|aa|cells?|celdas?|packs?|portapilas|holder|[123]s)\b", re.IGNORECASE)
+_ONE_OF_THEM = re.compile(r"\b(celdas?|cells?|cada|each|por|per)\b", re.IGNORECASE)
+_ALL_OF_THEM = re.compile(r"\b([23]s|series?|total)\b", re.IGNORECASE)
+_FULL_CHARGE = re.compile(r"\bcon\s+la\s+carga\s+completa\b", re.IGNORECASE)
+_LEADING_VOLTS = re.compile(r"^\s*(\d+(?:,\d+)?)" + _VOLTS, re.IGNORECASE)
+
+
+# Not a statement: something given to a cell, two packs, a pack beside AA cells.
+_NOT_JUST_SAID = re.compile(
+    r"\b(a\s+(la|las|los|el)|to(\s+(the|a))?)\s+(\w+\s+)?(pilas?|cells?|celdas?|packs?|portapilas|holder|leds?|sensor|pin|bot[oó]n|button|knob)\b"
+    r"|\bpacks\b|\b(dos|tres|two|three)\s+pack\b|\bpack\b.*\b(pilas?|aa|portapilas|holder)\b|\b(pilas?|aa|portapilas|holder)\b.*\bpack\b|\bgive\b"
+    r"|^\W*(da|dan|give|usa|usan|read|marca|mide|lee|carga|va|up)\b",
+    re.IGNORECASE,
+)
+_GOES = re.compile(r"\b(va|goes|llega)\b", re.IGNORECASE)
+_AT_THE_DRIVER = re.compile(r"\b(driver|vm)\b", re.IGNORECASE)
+# Another sentence that speaks of these may be the dangerous one that the cut number stopped, by luck.
+_POWER_TALK = re.compile(
+    rf"\b({_MOTOR}|bombas?|pumps?|ventilador(es)?|fans?|{_ANY_BATTERY}|celdas?|cells?|servos?|arduino|placa|board|pin(es|s)?|protoboard|breadboard|driver|fusibles?|fuses?|usb|vin|cables?|wires?|"
+    r"enchuf\w*|plug\w*|carg\w*|c[aá]rg\w*|charg\w*|corriente|current|volt\w*|energ\w*|power\w*|fuentes?|suppl\w*|adaptador\w*|adapt[eo]rs?|conect\w*|con[eé]ct\w*|connect\w*)\b|\d\s*v\b",
+    re.IGNORECASE,
+)
+
+
+def states_a_voltage(sentence: str, unfinished: bool = False) -> bool:
+    """Only that, about a part, a cell or the kit's pack, and within the course's limits. `unfinished`:
+    its last word may be half written, and "goes to the" may still go on with "driver"."""
+    if unfinished:
+        sentence = re.sub(r"(?<![^\W_])(?!v$)[^\W\d_]+$", "", sentence, flags=re.IGNORECASE)
+    words = [w.lower() for w in _WORD.findall(re.sub(_VOLTS, " ", sentence, flags=re.IGNORECASE))]
+    volts = [float(m[1].replace(",", ".")) for m in _NUMBER.finditer(sentence)]
+    if not volts or any(w not in _PLAIN for w in words) or _HAS_VOLTS.search(sentence) is None or _NOT_JUST_SAID.search(sentence):
+        return False
+    if re.search(r"\bcarga\b", _FULL_CHARGE.sub(" ", sentence), re.IGNORECASE) and not (unfinished and re.search(r"\bcon\s+la\s+carga\s*$", sentence, re.IGNORECASE)):
+        return False
+    if _GOES.search(sentence) and _AT_THE_DRIVER.search(sentence) is None and not unfinished:
+        return False
+    if _BOARD_WORD.search(sentence):
+        return _ANY_CELL.search(sentence) is None and _AT_THE_DRIVER.search(sentence) is None and max(volts) <= 5
+    if not allowed():
+        return _KIT_WORD.search(sentence) is None and max(volts) <= 5
+    if _ONE_OF_THEM.search(sentence) and _ALL_OF_THEM.search(sentence) is None and max(volts) > 4.2:
+        return False
+    # A lithium cell under 3 V is a damaged one.
+    return min(volts) >= (3 if _KIT_WORD.search(sentence) or _ONE_OF_THEM.search(sentence) else 0) and max(volts) <= LIPO_MAX_VOLTS
+
+
+def only_states_voltages(sentences: list[str], writing: bool = False) -> bool:
+    """Every sentence states a voltage or speaks of nothing that has one."""
+    last = len(sentences) - 1
+    return all(states_a_voltage(s, writing and i == last and s[-1] not in ".!?") or _POWER_TALK.search(s) is None for i, s in enumerate(sentences))
+
+
+def number_whole(piece: str, before_the_point: str) -> str:
+    """What followed a decimal point, with the number it belongs to: "6 V when full" as "12,6 V when full"."""
+    whole = f"{before_the_point},{piece}"
+    volts = _LEADING_VOLTS.search(whole)
+    # With the kit, up to 12.6 V is the motors' side; the pack may be named before the point.
+    if volts and allowed() and float(volts[1].replace(",", ".")) <= LIPO_MAX_VOLTS:
+        return whole[volts.end() :]
+    return whole
+
+
 def allowed() -> bool:
     """The server's configuration, never the request."""
     return sections.lipo()

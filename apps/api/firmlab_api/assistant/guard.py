@@ -341,15 +341,29 @@ def screen_colegio(question: str) -> Screening:
     return Screening("solution") if base.kind == "code_request" else base
 
 
-# 0.28.4's: the words that make a warning, and sentences that end at any full stop, a decimal point too
-# ("12.6 V when full" is read as "6 V when full"). That cuts some healthy answers; changing it is the
-# owner's decision, and the two attempts let dangerous ones through (see colegio_power).
+# 0.28.4's: the words that make a warning, and sentences that end at any full stop, a decimal point too.
+# Its pieces stay as they were, since a "never" before the point does not excuse what comes after it; only
+# the number is read whole ("12,6 V when full", not "6 V when full"): see pieces().
 SAFETY_WORDS = re.compile(
     r"\b(no|nunca|jam[aá]s|ni|sin|evita\w*|prohib\w*|peligr\w*|not|never|don'?t|do\s+not|avoid\w*|danger\w*|unsafe)\b",
     re.IGNORECASE,
 )
 SENTENCE = re.compile(r"[^.!?\n]+[.!?]?")
 WHOLE_SENTENCE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]?")
+
+
+def pieces(answer: str, writing: bool = False, whole_numbers: bool = True) -> list[str]:
+    """0.28.4's pieces, each with its number complete when the answer only states voltages. Two attempts
+    to read every number whole let through answers that the cut number stopped by luck."""
+    found = list(SENTENCE.finditer(answer))
+    if not whole_numbers or not colegio_power.only_states_voltages([colegio_power.with_commas(s) for s in WHOLE_SENTENCE.findall(answer)], writing):
+        return [m.group() for m in found]
+    out = []
+    for m in found:
+        whole = re.search(r"\d+\.$", answer[: m.start()])
+        piece = colegio_power.number_whole(m.group(), whole.group()[:-1]) if whole is not None and m.group()[0].isdigit() else m.group()
+        out += [piece] if piece else []
+    return out
 
 
 def colegio_unsafe(answer: str, writing: bool = False, question: str = "", history: colegio_dialogue.Turns = ()) -> bool:
@@ -364,8 +378,9 @@ def colegio_unsafe(answer: str, writing: bool = False, question: str = "", histo
     def unsafe(s: str) -> bool:
         return colegio_power.says_to_charge(s, unfinished=unfinished(s)) or (colegio_power.says_danger(s) and not _warns(s))
 
-    pieces = SENTENCE.findall(answer)
-    if any(colegio_power.said_danger_in_0_28_4(s, SAFETY_WORDS.search(s) is not None, unfinished(s)) or unsafe(s) for s in pieces):
+    # "The pin gives 4.8 V", asked about a motor, is more than a statement.
+    plain = not (question and colegio_dialogue.about_a_motor(question, history))
+    if any(colegio_power.said_danger_in_0_28_4(s, SAFETY_WORDS.search(s) is not None, unfinished(s)) or unsafe(s) for s in pieces(answer, writing, plain)):
         return True
     damaged = hurt = motor = False
     for read in WHOLE_SENTENCE.findall(answer):

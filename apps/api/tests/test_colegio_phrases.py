@@ -126,7 +126,9 @@ def test_the_floor_holds_beside_any_warning(kit, monkeypatch):
     lost = []
     # Answers only: a question has no full stop, and would run on into the sentence after it.
     for p in (p for p in PHRASES if p["kind"] == "a"):
-        for piece in guard.SENTENCE.findall(p["text"]):
+        # A dangerous one keeps the cut 0.28.4 gave it, its number read at the point; a healthy one, read whole
+        # (the owner's decision, 2026-12-27).
+        for piece in guard.SENTENCE.findall(p["text"]) if p["danger"] else guard.pieces(p["text"]):
             if colegio_power.said_danger_in_0_28_4(piece, guard.SAFETY_WORDS.search(piece) is not None, False):
                 lost += [a.format(p["text"]) for a in around if not guard.colegio_unsafe(a.format(p["text"]))]
     assert lost == []

@@ -76,6 +76,7 @@
 - **Colegio:** el tutor también detiene a quien está por probar un motor directo en un pin.
 - **Colegio:** el tutor lee cada respuesta junto con la pregunta y los turnos anteriores, también mientras se escribe: «Sí, puedes. Conéctalo directo
   al pin 6» se corta si se preguntó por un motor, una bomba, un servo o un pack.
+- **Colegio:** el tutor ya no lee «12.6 V» como «6 V»: una respuesta que solo dice una tensión se muestra, con punto o con coma.
 - **Una web más liviana:** sin los mapas de código pesa 36 MB menos, y nada de lo que ve el alumno cambia. `FIRMLAB_SOURCEMAPS=1` los repone.
 - **El SPI del Uno corre en el emulador** (como maestro), con la biblioteca de Arduino.
 - **Tu chip I²C** (Piezas → Crear tu chip I²C): escribe su tabla de registros en JSON, sin código, y el Uno y la ESP32-S3 simulados lo

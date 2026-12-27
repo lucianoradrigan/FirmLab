@@ -75,6 +75,7 @@
 - **School:** the tutor also stops a student about to try a motor straight on a pin.
 - **School:** the tutor reads each answer with its question and the turns before it, also while it is being written: "Yes, you can. Wire it straight
   to pin 6" is cut when the question was about a motor, a pump, a servo or a pack.
+- **School:** the tutor no longer reads "12.6 V" as "6 V": an answer that only states a voltage is shown, with a point or a comma.
 - **A lighter build:** without source maps the site weighs 36 MB less, with nothing a student sees changed. `FIRMLAB_SOURCEMAPS=1` brings them back.
 - **The Uno's SPI runs in the emulator** (as a master), with Arduino's own library.
 - **Your own I²C chip** (Parts → Make your own I²C chip): write its table of registers in JSON, with no code, and the simulated Uno
