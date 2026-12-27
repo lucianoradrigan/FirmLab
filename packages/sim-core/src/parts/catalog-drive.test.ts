@@ -71,15 +71,17 @@ describe("the drive parts' programs in the Uno", () => {
     expect([Number(s["rise"]) < 10, s["hot"]]).toEqual([true, false]);
     expect(bootPart("solenoid-5v", { warm: 100 }).run(100)["hot"]).toBe(true);
   });
-  it("pump: 50 ml each time; without water it runs dry until it is damaged", () => {
+  it("pump: 50 ml each time", () => {
     const p = bootPart("water-pump-5v");
     expect(p.run(4000)["given"]).toBe(50);
     expect(p.text()).toContain("regado: 50 ml");
+  });
+  it("pump: without water it runs dry until it is damaged", () => {
     const dry = bootPart("water-pump-5v", { tank: 0 });
     expect(dry.run(1000)).toMatchObject({ dry: true, harm: false, given: 0 });
     expect(dry.run(13_500)["harm"]).toBe(true);
   });
-  it("fan: 25 kHz, and what the program reads by its tachometer is its speed; blocked, it says so", () => {
+  it("fan: 25 kHz, and what the program reads by its tachometer is its speed", () => {
     const p = bootPart("fan-4wire");
     p.run(3050);
     expect(p.state()["wrong"]).toBe(false);
@@ -88,6 +90,8 @@ describe("the drive parts' programs in the Uno", () => {
     expect(Math.abs(Number(/-> (\d+)/.exec(p.last())![1]) - FAN.max)).toBeLessThan(90);
     p.run(3000);
     expect(Math.abs(Number(/-> (\d+)/.exec(p.last())![1]) - fanRpm(0.5))).toBeLessThan(90);
+  });
+  it("fan: blocked, the program says so", () => {
     const stuck = bootPart("fan-4wire", { blocked: 1 });
     stuck.run(3100);
     expect(stuck.last()).toBe("100 % -> 0 rpm: TRABADO");
