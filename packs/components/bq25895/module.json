@@ -56,7 +56,7 @@
       },
       {
         "what": "I²C address 0x6A",
-        "where": "Section 8.3"
+        "where": "Register maps, p. 32"
       },
       {
         "what": "current in REG04, voltage in REG06, status in REG0B, faults in REG0C, measurements in REG0E–REG12",
@@ -64,7 +64,11 @@
       },
       {
         "what": "the watchdog takes the settings back after 40 s",
-        "where": "p. 31"
+        "where": "p. 31, and REG07, p. 39"
+      },
+      {
+        "what": "as it comes, 2048 mA and 4.208 V; it stops below 0 and above 45 °C with a 103AT",
+        "where": "Table 8-4, p. 21, and p. 22 and 23"
       }
     ]
   },

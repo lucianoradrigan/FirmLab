@@ -49,7 +49,7 @@ export function curve(points: readonly (readonly [number, number])[]): (x: numbe
   };
 }
 
-/** MCP73831: I = 1000 V / R (its equation 4-1), from 2 kΩ (500 mA) to 67 kΩ (15 mA). */
+/** MCP73831: I = 1000 V / R (section 5.1.2, p. 15), from 2 kΩ (500 mA) to 67 kΩ (15 mA). */
 export const mcp73831Amps = (ohms: number): number => 1000 / ohms;
 /** MCP73831-2 (DS20001984H): precharge 10 % below 66.5 % of 4.2 V, ends at 5 %, recharges at 94 %; 230 °C/W; figure 2-10. No thermistor and no timer. */
 export const mcp73831 = (ohms: number, thetaJA = 230): ChargerSpec => {
@@ -92,7 +92,7 @@ export const bq24074 = (fastA: number): ChargerSpec => ({
   thetaJA: 44.5,
   derate: curve([[120, 1], [130, 0]]),
 });
-/** The profile of a charger with the JEITA windows (BQ25887, SLUSD89B, section 7.5): off below 0 and above 60 °C, half the current below 10 °C, 4.05 V a cell above 45 °C. */
+/** The JEITA guideline as the BQ25887's sheet tells it (SLUSD89B, p. 22, and its windows on p. 9): off below 0 and above 60 °C, half the current or less below 10 °C, under 4.1 V a cell above 45 °C. The chip itself starts lower: `sensors/bq25887.ts`. */
 export const JEITA: TempWindow = { min: 0, cool: 10, coolFactor: 0.5, warm: 45, warmV: 4.05, max: 60 };
 /**
  * BQ25895 (SLUSC88C): 64 mA steps to 5056 mA, 3.0 V, 100 mV to recharge, 4 h and 12 h; 31.8 °C/W; 93 % at

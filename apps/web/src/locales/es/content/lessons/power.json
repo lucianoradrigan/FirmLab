@@ -658,7 +658,7 @@
       "hysteresis": {
         "goal": "Encontrar los dos umbrales.",
         "do": "Súbela de a un grado: ¿a qué temperatura vuelve a cargar?",
-        "expect": "Se detiene cerca de 7 °C y vuelve cerca de 10 °C.",
+        "expect": "Se detiene cerca de 9 °C y vuelve cerca de 11 °C.",
         "hints": [
           "Busca COLD_MV y COLD_BACK_MV."
         ],

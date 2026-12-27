@@ -47,7 +47,7 @@
       },
       {
         "what": "I = 1000 V / R; 500 mA with 2 kΩ",
-        "where": "Equation 4-1"
+        "where": "Section 5.1.2, p. 15"
       },
       {
         "what": "precharge below 66.5 % and recharge below 94 % of 4.20 V",
@@ -55,7 +55,7 @@
       },
       {
         "what": "STAT: low charging, high done, high impedance with no battery",
-        "where": "Figure 5-1 and section 5.2.1"
+        "where": "Table 5-1, p. 15"
       }
     ]
   },

@@ -13,15 +13,15 @@
     "cite": [
       {
         "what": "3.6 V nominal; 3350 mAh typical; 48.5 g",
-        "where": "Specifications"
+        "where": "Specifications, p. 1"
       },
       {
         "what": "charging: 0.5C at most (1.625 A) to 4.20 V, ends at 65 mA, 0 to 45 °C",
-        "where": "Specifications and charge characteristics"
+        "where": "Specifications and charge characteristics, p. 1"
       },
       {
         "what": "discharging down to 2.50 V, -20 to 60 °C",
-        "where": "Discharge characteristics"
+        "where": "Specifications and discharge characteristics, p. 1"
       }
     ]
   },

@@ -520,7 +520,7 @@
       "amps": "Corriente que entra a la celda",
       "cellV": "Celda",
       "cellA": "A la celda",
-      "jeita": "El perfil JEITA del BQ25887: la mitad de la corriente bajo {{cool}} °C, menos tensión sobre {{warm}} °C y nada sobre {{max}} °C. La NCR18650B es más estricta: su hoja termina en 45 °C.",
+      "jeita": "JEITA, como lo resume la hoja del BQ25887 (p. 22): bajo {{cool}} °C, la mitad de la corriente o menos; sobre {{warm}} °C, menos de 4,1 V por celda; sobre {{max}} °C, nada. El chip, tal como viene, es más prudente: 20 % y 4,0 V (p. 41). La NCR18650B es más estricta: su hoja termina en 45 °C.",
       "findings": {
         "normal": "Carga normal: corriente, tensión y corte.",
         "low": "Muy baja, pero viva: primero una precarga suave y después la carga normal.",
@@ -537,7 +537,7 @@
       "title": "Carga lineal y calor",
       "card": "Un cargador barato convierte en calor toda la tensión que baja. Eso es lo que lo limita.",
       "lead": "El MCP73831 cuesta poco y necesita un puñado de piezas. Una resistencia fija la corriente; el calor decide cuánta sale de verdad.",
-      "model": "Ecuación 4-1, resistencias térmicas y figura 2-10 de la hoja del MCP73831. La curva de la celda es ilustrativa.",
+      "model": "Sección 5.1.2 (p. 15), resistencias térmicas (p. 5) y figura 2-10 (p. 8) de la hoja del MCP73831. La curva de la celda es ilustrativa.",
       "program": "STAT tiene tres niveles: cargando, completa y suelto. Leído con el ADC, un solo pin los distingue.",
       "idea1": "La corriente es 1000 V dividido por la resistencia: 2 kΩ dan 500 mA y 10 kΩ, 100 mA.",
       "idea2": "Toda la diferencia entre la entrada y la celda se vuelve calor en una pieza de 3 mm. Lo peor es al principio, con la celda baja.",
@@ -576,7 +576,7 @@
       "program": "Pide 9 V al STUSB4500, configura el BQ25895 y baja la corriente cuando el termistor dice que la celda está fría.",
       "idea1": "El límite lo pone la hoja de la celda, no el cargador. Una NCR18650B de 3350 mAh acepta 1,6 A; una P28A de 2800 mAh, hecha para potencia, 8,4 A.",
       "idea2": "Un cargador conmutado pierde poco: del 7 al 9 %. Con 9 V a la entrada pide menos corriente al cable y entrega más a la celda.",
-      "idea3": "El BQ25895 solo se detiene bajo 0 °C. Bajar la corriente cuando está fresca le toca a tu programa.",
+      "idea3": "El BQ25895 solo se detiene bajo 0 °C y sobre 45 °C. Bajar la corriente cuando está fresca le toca a tu programa.",
       "cell": {
         "label": "Celda",
         "ncr": "NCR18650B, 3350 mAh",

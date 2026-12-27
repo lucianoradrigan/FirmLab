@@ -62,11 +62,11 @@
       },
       {
         "what": "three cells go to VC1, VC2 and VC5",
-        "where": "Cell connections"
+        "where": "Table 9-2, p. 39 and 40"
       },
       {
         "what": "gain in ADCGAIN and offset in ADCOFFSET, each chip its own",
-        "where": "Tables 8-21 to 8-23"
+        "where": "Tables 8-21 to 8-23, p. 36 and 37"
       },
       {
         "what": "up to 50 mA of balancing by itself",

@@ -518,7 +518,7 @@
       "amps": "Current into the cell",
       "cellV": "Cell",
       "cellA": "Into the cell",
-      "jeita": "The JEITA profile of the BQ25887: half the current under {{cool}} °C, a lower voltage over {{warm}} °C and nothing over {{max}} °C. The NCR18650B is stricter: its sheet ends at 45 °C.",
+      "jeita": "JEITA, as the BQ25887's sheet tells it (p. 22): under {{cool}} °C, half the current or less; over {{warm}} °C, under 4.1 V a cell; over {{max}} °C, nothing. The chip as it comes is more careful: 20 % and 4.0 V (p. 41). The NCR18650B is stricter: its sheet ends at 45 °C.",
       "findings": {
         "normal": "Normal charge: current, voltage and cut-off.",
         "low": "Very low, but alive: a gentle precharge first, and then the normal charge.",
@@ -535,7 +535,7 @@
       "title": "Linear charge and heat",
       "card": "A cheap charger turns into heat all the voltage it takes off. That is what limits it.",
       "lead": "The MCP73831 costs little and needs a handful of parts. A resistor sets the current; the heat decides how much really comes out.",
-      "model": "Equation 4-1, thermal resistances and figure 2-10 of the MCP73831 sheet. The cell's curve is illustrative.",
+      "model": "Section 5.1.2 (p. 15), thermal resistances (p. 5) and figure 2-10 (p. 8) of the MCP73831 sheet. The cell's curve is illustrative.",
       "program": "STAT has three levels: charging, done and released. Read with the ADC, a single pin tells them apart.",
       "idea1": "The current is 1000 V divided by the resistor: 2 kΩ give 500 mA and 10 kΩ, 100 mA.",
       "idea2": "All the difference between the input and the cell becomes heat in a part 3 mm long. It is worst at the start, with the cell low.",
@@ -574,7 +574,7 @@
       "program": "Asks the STUSB4500 for 9 V, sets the BQ25895 and lowers the current when the thermistor says the cell is cool.",
       "idea1": "The limit is set by the cell's sheet, not by the charger. A 3350 mAh NCR18650B accepts 1.6 A; a 2800 mAh P28A, made for power, 8.4 A.",
       "idea2": "A switching charger wastes little: 7 to 9 %. With 9 V at the input it takes less current from the cable and gives more to the cell.",
-      "idea3": "The BQ25895 only stops under 0 °C. Lowering the current when it is cool is your program's job.",
+      "idea3": "The BQ25895 only stops under 0 °C and over 45 °C. Lowering the current when it is cool is your program's job.",
       "cell": {
         "label": "Cell",
         "ncr": "NCR18650B, 3350 mAh",

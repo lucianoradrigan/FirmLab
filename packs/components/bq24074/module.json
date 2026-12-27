@@ -55,7 +55,7 @@
     "cite": [
       {
         "what": "I = 890 AΩ / R",
-        "where": "Equation 2, p. 25"
+        "where": "Electrical characteristics, p. 13, and equation 2, p. 25"
       },
       {
         "what": "CHG and PGOOD are open-drain outputs",
@@ -64,6 +64,14 @@
       {
         "what": "input limited from 4.35 V down; 4.2 V a cell",
         "where": "Electrical characteristics, p. 12"
+      },
+      {
+        "what": "ends at a tenth of the current, and charges again 0.1 V below",
+        "where": "Electrical characteristics, p. 13"
+      },
+      {
+        "what": "charges from 0 to 50 °C with a 10 kΩ 103AT-2",
+        "where": "Section 9.3.6, p. 30, and p. 14"
       }
     ]
   },

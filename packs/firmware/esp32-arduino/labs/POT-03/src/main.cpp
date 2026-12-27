@@ -6,8 +6,8 @@
 
 const uint8_t PGOOD = 4, CHG = 5, CHG_OFF = 6, TS = 7, CELL = 1;
 // 75 uA por un termistor 103AT: menos tensión es más calor.
-const int COLD_MV = 1450, COLD_BACK_MV = 1300;   // para cerca de 7,5 C, vuelve cerca de 10,5 C
-const int HOT_MV = 380, HOT_BACK_MV = 430;       // para cerca de 43 C, vuelve cerca de 39,5 C
+const int COLD_MV = 1450, COLD_BACK_MV = 1300;   // para cerca de 9 C, vuelve cerca de 11 C
+const int HOT_MV = 380, HOT_BACK_MV = 430;       // para cerca de 44 C, vuelve cerca de 40 C
 const unsigned long LIMIT_S = 7UL * 3600;        // el temporizador del chip corta a las 6,2 h
 
 enum State { NO_USB, PRECHARGE, CURRENT, VOLTAGE, DONE, COLD, HOT, TIMEOUT };

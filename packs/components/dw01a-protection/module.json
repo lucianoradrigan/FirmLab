@@ -23,11 +23,11 @@
     "cite": [
       {
         "what": "opens at 4.30 V, closes again at 4.10 V",
-        "where": "Ordering information, p. 2"
+        "where": "Product name list, p. 2"
       },
       {
         "what": "opens at 2.40 V, closes again at 3.0 V",
-        "where": "Ordering information, p. 2"
+        "where": "Product name list, p. 2"
       },
       {
         "what": "over-current at 150 mV, short circuit at 1.2 V",
@@ -35,7 +35,7 @@
       },
       {
         "what": "FS8205A: 21 mΩ typical each transistor at 4.5 V",
-        "where": "FS8205A, Rev. 1.2 (Fortune), p. 4"
+        "where": "FS8205A, Rev. 1.2 (Fortune), electrical characteristics, p. 4"
       }
     ]
   },

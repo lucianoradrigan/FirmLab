@@ -42,7 +42,7 @@
         "en": "CS reads the drop in the two transistors: at 0.15 V, about 3.6 A, it opens.",
         "es": "CS lee la caída en los dos transistores: con 0,15 V, unos 3,6 A, abre."
       },
-      "source": "DW01A, p. 3 and 4; FS8205A, p. 3",
+      "source": "DW01A, p. 3 and 4; FS8205A, p. 4",
       "parts": [
         {
           "ref": "U1",

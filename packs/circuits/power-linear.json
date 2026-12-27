@@ -58,7 +58,7 @@
         "en": "PROG 2 kΩ: 500 mA. STAT rises to 5 V: the divider takes it to 3.2 V.",
         "es": "PROG de 2 kΩ: 500 mA. STAT sube a 5 V: el divisor lo baja a 3,2 V."
       },
-      "source": "MCP73831, DS20001984H, 4.5 and 5.1",
+      "source": "MCP73831, DS20001984H, p. 1 and 15",
       "parts": [
         {
           "ref": "U1",

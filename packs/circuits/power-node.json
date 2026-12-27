@@ -48,7 +48,7 @@
         "en": "Raises or lowers: 1.8 to 5.5 V in. R 1M and 180k: 3.28 V.",
         "es": "Sube o baja: entrada de 1,8 a 5,5 V. R de 1M y 180k: 3,28 V."
       },
-      "source": "TPS63020, SLVS916I, figure 7",
+      "source": "TPS63020, SLVS916I, figure 7, p. 13",
       "parts": [
         {
           "ref": "U1",
@@ -148,7 +148,7 @@
         "en": "R 732k and 100k: 4.95 V.",
         "es": "R de 732k y 100k: 4,95 V."
       },
-      "source": "TPS61023, SLVSF14B, figure 8-1",
+      "source": "TPS61023, SLVSF14B, figure 8-1, p. 12",
       "parts": [
         {
           "ref": "U2",

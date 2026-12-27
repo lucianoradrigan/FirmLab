@@ -60,7 +60,7 @@
         "en": "ISET 1.13 kΩ: 0.79 A. ILIM 1.18 kΩ: 1.36 A. TMR 46.4 kΩ: 6.2 h.",
         "es": "ISET 1,13 kΩ: 0,79 A. ILIM 1,18 kΩ: 1,36 A. TMR 46,4 kΩ: 6,2 h."
       },
-      "source": "BQ24074, SLUS810N, figure 10-1",
+      "source": "BQ24074, SLUS810N, figure 10-1, p. 33, and p. 34",
       "parts": [
         {
           "ref": "U1",

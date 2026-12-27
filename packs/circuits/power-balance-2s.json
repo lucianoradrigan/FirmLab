@@ -59,7 +59,7 @@
         "en": "CBSET 9.5 Ω: 0.4 A off the fuller cell.",
         "es": "CBSET de 9,5 Ω: 0,4 A menos en la celda más llena."
       },
-      "source": "BQ25887, SLUSD89B, figure 69",
+      "source": "BQ25887, SLUSD89B, p. 20 and figure 69, p. 69",
       "parts": [
         {
           "ref": "U1",

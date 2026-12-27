@@ -51,12 +51,12 @@
     "url": "https://cdn.sparkfun.com/assets/b/b/2/c/b/MAX17048.pdf",
     "cite": [
       {
-        "what": "2.5 to 4.5 V on the cell; its other pins up to 6 V",
-        "where": "Absolute maximum ratings and electrical characteristics, p. 2"
+        "what": "2.5 to 4.5 V on the cell; SDA, SCL and ALRT up to 5.5 V",
+        "where": "Electrical characteristics, p. 2"
       },
       {
         "what": "I²C address 0x36",
-        "where": "I²C bus system"
+        "where": "Slave address, p. 16"
       },
       {
         "what": "volts in 0x02 (78.125 µV), percent in 0x04 (1/256 %), rate in 0x16 (0.208 % per hour)",

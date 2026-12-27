@@ -47,7 +47,7 @@
         "en": "The transistor lets VBUS through once there is an agreement.",
         "es": "El transistor deja pasar VBUS cuando hay acuerdo."
       },
-      "source": "STUSB4500, DS12499, figure 10",
+      "source": "STUSB4500, DS12499, figure 10, p. 26",
       "parts": [
         {
           "ref": "U1",
@@ -156,7 +156,7 @@
         "en": "The current is set by I2C; ILIM 130 Ω stops the input at 2.7 A.",
         "es": "La corriente se fija por I2C; ILIM de 130 Ω corta la entrada en 2,7 A."
       },
-      "source": "BQ25895, SLUSC88C, figure 9-1",
+      "source": "BQ25895, SLUSC88C, p. 26 and figure 9-1, p. 49",
       "parts": [
         {
           "ref": "U2",

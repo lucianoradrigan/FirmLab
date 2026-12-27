@@ -116,7 +116,8 @@ export const DATA: Readonly<Record<string, () => Table>> = {
       let now = { volts: 0, amps: 0 };
       for (let k = 0; k < 36; k++) {
         const c = state.cell.tempC;
-        held = held ? c < 10.5 : c < 7.5;
+        // Its 1450 and 1300 mV on TS, with 75 µA through a 103AT.
+        held = held ? c < 11.4 : c < 8.9;
         if (held) {
           const idle = stepCell(INR18650P28A, state.cell, 0, 5, ambientC);
           state = { ...state, cell: idle.cell };

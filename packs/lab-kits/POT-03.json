@@ -91,8 +91,8 @@
       "es": "La habitación se enfrió un rato. ¿Cuándo se detuvo la carga y cuándo volvió? ¿Cuánto tardó la carga completa?"
     },
     "answer": {
-      "en": "It stops near minute 70, at 7.5 °C, and comes back near minute 108, at 10.5 °C: some 38 minutes. The charge ends near minute 270; without the cold it would have been near 230.",
-      "es": "Se detiene cerca del minuto 70, a 7,5 °C, y vuelve cerca del 108, a 10,5 °C: unos 38 minutos. La carga termina cerca del minuto 270; sin el frío habría sido cerca del 230."
+      "en": "It stops near minute 68, near 9 °C, and comes back near minute 107, near 11 °C: some 39 minutes. The charge ends near minute 270; without the cold it would have been near 230.",
+      "es": "Se detiene cerca del minuto 68, cerca de 9 °C, y vuelve cerca del 107, cerca de 11 °C: unos 39 minutos. La carga termina cerca del minuto 270; sin el frío habría sido cerca del 230."
     }
   },
   "fault": {
@@ -118,8 +118,8 @@
       }
     ],
     "cause": {
-      "en": "To leave the cold it compares with the limit for the heat: it asks for less than 430 mV, that is, more than 39 °C.",
-      "es": "Para salir del frío compara con el límite del calor: pide menos de 430 mV, o sea, más de 39 °C."
+      "en": "To leave the cold it compares with the limit for the heat: it asks for less than 430 mV, that is, more than 40 °C.",
+      "es": "Para salir del frío compara con el límite del calor: pide menos de 430 mV, o sea, más de 40 °C."
     },
     "fix": {
       "en": "COLD_BACK_MV in that condition. It failed on the safe side: it did not charge. Look for the faults that fail on the other side too.",

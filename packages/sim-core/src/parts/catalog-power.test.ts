@@ -127,6 +127,24 @@ describe("BQ25887", () => {
     expect(word(c, 0x1d)).toBe(Math.round((c.cellVolts[0] + c.cellVolts[1]) * 1000));
     expect(c.peek(0x0b) & 7).toBe(6);
   });
+  it("as it comes, a fifth of the current when cool and 4.0 V a cell when warm (table 16, p. 41)", () => {
+    const at = (tempC: number, soc: number, reg08?: number) => {
+      const c = new Bq25887();
+      write(c, 0x05, 0x8d);
+      if (reg08 !== undefined) write(c, 0x08, reg08);
+      c.setCells([{ soc, tempC }, { soc, tempC }]);
+      c.step(5, { volts: 5, amps: 3 }, tempC);
+      return c;
+    };
+    const full = at(25, 0.3).amps;
+    expect(full).toBeCloseTo(1.5, 6);
+    expect(at(5, 0.3).amps).toBeCloseTo(0.3, 6);
+    expect(at(5, 0.3, 0x0e).amps).toBeCloseTo(0.6, 6);
+    expect(at(5, 0.3, 0x0c).on).toBe(false);
+    expect(Math.max(...at(50, 0.75).cellVolts)).toBeLessThanOrEqual(4.0001);
+    expect(at(50, 0.3, 0x05).on).toBe(false);
+    expect(at(65, 0.3).on).toBe(false);
+  });
   it("does not start without its input nor below 0 °C", () => {
     const c = new Bq25887();
     c.step(5, null, 25);

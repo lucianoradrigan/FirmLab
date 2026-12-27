@@ -268,7 +268,7 @@ export const POWER_LAB_STEPS: Readonly<Record<string, readonly GuidedStep[]>> = 
       id: "hysteresis",
       goal: "Find the two thresholds.",
       do: "Raise it one degree at a time: at what temperature does it charge again?",
-      expect: "It stops near 7 °C and comes back near 10 °C.",
+      expect: "It stops near 9 °C and comes back near 11 °C.",
       check: { kind: "serial", pattern: "estado: muy fria[\\s\\S]*estado: (precarga|corriente constante)" },
       hints: ["Look for COLD_MV and COLD_BACK_MV."],
       why: "With a single threshold it would start and stop with each tenth of a degree.",

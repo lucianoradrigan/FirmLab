@@ -46,15 +46,23 @@
       },
       {
         "what": "I²C address 0x6B",
-        "where": "Section 8.4"
+        "where": "Section 8.4, p. 29 and 31"
       },
       {
         "what": "balancing up to 400 mA above 3.7 V, from 80 mV apart to 40 mV",
-        "where": "Section 8.3.4.3 and table 4, p. 20"
+        "where": "Electrical characteristics, p. 9 and 10, and table 4, p. 20 and 21"
       },
       {
         "what": "volts per cell in REG00, current in REG01, each cell measured in REG1F and REG26",
-        "where": "Register maps"
+        "where": "Register maps, p. 33, 34, 60 and 64"
+      },
+      {
+        "what": "4.20 V a cell and 1.5 A as it comes; the volts in steps of 5 mV",
+        "where": "Tables 8 and 9, p. 33 and 34"
+      },
+      {
+        "what": "as it comes, 20 % of the current from 0 to 10 °C, 4.0 V a cell from 45 to 60 °C, and nothing outside",
+        "where": "Table 16, p. 41, and electrical characteristics, p. 9"
       }
     ]
   },

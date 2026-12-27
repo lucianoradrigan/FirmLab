@@ -5,12 +5,16 @@ import { RegisterDevice } from "./i2c.ts";
 
 // Línea P, P5: the BQ25887, a charger for two cells in series from 5 V, that balances them (TI SLUSD89B,
 // section 8.5), with its two cells. The registers a charge uses: volts per cell (REG00), current
-// (REG01), input limit (REG03), ends (REG04), watchdog and timers (REG05), enable (REG06), status (REG0B–REG0D), its
+// (REG01), input limit (REG03), ends (REG04), watchdog and timers (REG05), enable (REG06), temperature (REG08), status (REG0B–REG0D), its
 // measurements (REG15 on, REG17–REG27) and balancing (REG28–REG2B). It balances above 3.7 V, from
 // VDIFF_START apart down to VDIFF_END. The pauses it makes to measure are not modelled.
 
 const RESET: Readonly<Record<number, number>> = { 0x00: 0xa0, 0x01: 0x5e, 0x02: 0x84, 0x03: 0x39, 0x04: 0x22, 0x05: 0x9d, 0x06: 0x7d, 0x07: 0x00, 0x08: 0x0d, 0x15: 0x30, 0x25: 0x28, 0x28: 0x2a, 0x29: 0xf4, 0x2a: 0xc0 };
-const WATCHED = [0x00, 0x01, 0x04, 0x05, 0x06] as const;
+const WATCHED = [0x00, 0x01, 0x04, 0x05, 0x06, 0x08] as const;
+/** REG08 (table 16, p. 41): the share of the current from 0 to 10 °C and from 45 to 60 °C, and the volts of a cell when warm (0: it stops; null: no change). */
+const COOL = [0, 0.2, 0.4, 1] as const;
+const WARM = [0.4, 1] as const;
+const WARM_V = [0, 4, 4.15, null] as const;
 const WATCHDOG_S = [Number.POSITIVE_INFINITY, 40, 80, 160] as const;
 /** The resistor between CBSET and the middle, plus its transistor, for 400 mA at 4.2 V (p. 20). */
 export const BALANCE_OHMS = 10.5;
@@ -68,13 +72,17 @@ export class Bq25887 extends RegisterDevice {
     if (this.pack.done && Math.min(...this.cellVolts) < s.fullV - 0.1) this.pack = startPack(this.pack.cells);
     const tempC = Math.max(...this.pack.cells.map((c) => c.tempC));
     const coldest = Math.min(...this.pack.cells.map((c) => c.tempC));
-    const cold = coldest < JEITA.min;
-    const hot = tempC > JEITA.max;
+    const window = this.stored(0x08);
+    const cool = coldest < JEITA.cool! ? COOL[window & 3]! : 1;
+    const warm = tempC > JEITA.warm!;
+    const warmV = warm ? WARM_V[(window >> 3) & 3]! : null;
+    const cold = coldest < JEITA.min || cool === 0;
+    const hot = tempC > JEITA.max || warmV === 0;
     this.on = good && s.enabled && !cold && !hot && !(this.stored(0x01) & 0x80);
     // A boost: what it can take from the input, less its losses (93.4 %), at the pack's voltage.
     const most = supply ? (supply.volts * Math.min(supply.amps, 0.5 + (this.stored(0x03) & 0x1f) * 0.1) * 0.934) / Math.max(5, this.cellVolts[0] + this.cellVolts[1]) : 0;
-    const fastA = Math.min(coldest < JEITA.cool! ? s.fastA * JEITA.coolFactor! : s.fastA, most);
-    const fullV = tempC > JEITA.warm! ? Math.min(s.fullV, JEITA.warmV!) : s.fullV;
+    const fastA = Math.min(s.fastA * cool * (warm ? WARM[(window >> 2) & 1]! : 1), most);
+    const fullV = warmV ? Math.min(s.fullV, warmV) : s.fullV;
     const manual = this.stored(0x2b);
     let left = dt * fast;
     let bleeding: readonly boolean[] = [false, false];

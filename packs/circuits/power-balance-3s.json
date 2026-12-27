@@ -61,7 +61,7 @@
         "en": "43 Ω per wire: 46 mA through its transistor. VC2 to VC4 joined for 3 cells. The two pack transistors are not drawn: figure 9-1.",
         "es": "43 Ω por hilo: 46 mA por su transistor. VC2 a VC4 unidos para 3 celdas. Los dos transistores del pack no están dibujados: figura 9-1."
       },
-      "source": "BQ769x0, SLUSBK2I, table 9-1 and figure 9-1",
+      "source": "BQ769x0, SLUSBK2I, p. 9, table 9-2 (p. 39) and figure 9-1 (p. 41)",
       "parts": [
         {
           "ref": "U1",

@@ -17,7 +17,7 @@
       },
       {
         "what": "the two 5.1 kΩ resistors from CC1 and CC2 to GND",
-        "where": "USB Type-C specification, sink termination (Rd)"
+        "where": "USB Type-C specification, sink termination (Rd); the same value in the STUSB4500 sheet, p. 29"
       }
     ]
   },

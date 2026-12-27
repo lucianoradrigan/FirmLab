@@ -186,7 +186,7 @@
         "en": "PROG 2 kΩ: 500 mA.",
         "es": "PROG de 2 kΩ: 500 mA."
       },
-      "source": "MCP73831, DS20001984H",
+      "source": "MCP73831, DS20001984H, p. 15",
       "parts": [
         {
           "ref": "U2",

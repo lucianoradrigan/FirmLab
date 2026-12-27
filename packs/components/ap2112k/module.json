@@ -13,7 +13,7 @@
         "typ": 0.055,
         "max": 0.08
       },
-      "where": "Electrical characteristics, p. 4"
+      "where": "Electrical characteristics at 3.3 V, p. 8"
     }
   ],
   "load": {
@@ -43,7 +43,7 @@
       },
       {
         "what": "EN: on from 1.5 V, off below 0.4 V",
-        "where": "Electrical characteristics, p. 4"
+        "where": "Electrical characteristics at 3.3 V, p. 8"
       }
     ]
   },

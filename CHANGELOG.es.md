@@ -70,6 +70,10 @@
   no da nivel de oxígeno (**no es un equipo médico**, y lo dice en su ficha, su programa y su seguridad); el driver TMC2209 para
   paso a paso, cuyos puentes no significan lo mismo que en el A4988; y el balanceador HY2213, uno por celda, con su
   circuito y una opción nueva en el lab de balance. MAX30102 y HY2213, solo en Universidad.
+- **Las cifras de baterías, revisadas de nuevo con cada hoja abierta:** el BQ25887 simulado obedece su registro de temperatura (tal como viene, 20 % de
+  la corriente bajo 10 °C y 4,0 V por celda sobre 45 °C), el lab POT-03 dice las temperaturas que dan sus límites (cerca de 9 y 11 °C), y las
+  fichas citan la página correcta. Sigue pendiente de revisión docente.
+- **Colegio:** el tutor también detiene a quien está por probar un motor directo en un pin.
 - **El SPI del Uno corre en el emulador** (como maestro), con la biblioteca de Arduino.
 - **Tu chip I²C** (Piezas → Crear tu chip I²C): escribe su tabla de registros en JSON, sin código, y el Uno y la ESP32-S3 simulados lo
   encuentran en su bus. La página dice qué falla en la tabla, mueve sus valores y escribe su programa. El explorador en el Uno no
