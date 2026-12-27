@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { freshBattery, LIPO_1500, stepBattery } from "./battery.ts";
 import { AP2112K, cellFuse, runtime, TPS63020 } from "./budget.ts";
 import { type CellSpec, type CellState, INR18650P28A, NCR18650B, ocv, packVolts, resistance, socAt, stepCell } from "./cells.ts";
-import { bq24074, bq25895, chargerAmps, type ChargeOptions, JEITA, linearWatts, mcp73831, mcp73831Amps, runCharge } from "./charger.ts";
+import { bq24074, bq25895, chargerAmps, chargeStep, type ChargeOptions, JEITA, linearWatts, mcp73831, mcp73831Amps, runCharge, startCharge } from "./charger.ts";
 import { batteryError, dividerAmps, pinVolts, reviewDivider, settling, tau } from "./divider.ts";
 import { balanceMinutes, bleedAmps, bleedWatts, HY2213, runPack } from "./packs.ts";
 import { DW01A, PROTECTED, protect, runFault, tripAmps } from "./protection.ts";
@@ -12,6 +12,29 @@ const divider = (top: number, bottom: number, farads = 100e-9, switched = false)
 const usb = { volts: 5, amps: 1.5 };
 
 describe("the plan's control values (P5)", () => {
+  it("MCP73831T-2ACI: ends at 7.5 % and recharges below 96.5 % (options table, p. 26)", () => {
+    const charger = mcp73831(2000);
+    expect(charger.termA).toBeCloseTo(0.0375, 9);
+    expect(charger.rechargeV).toBeCloseTo(4.053, 9);
+    // It fills the cell, stops, and starts again only once the cell has fallen under 4.053 V.
+    const from = (soc: number) => {
+      let state = startCharge({ soc, tempC: 25 });
+      let last = 0;
+      for (let s = 0; s < 40_000 && state.stage !== "done"; s += 5) {
+        const n = chargeStep({ charger, spec: INR18650P28A, input: usb, ambientC: 25 }, state, 5);
+        state = n.state;
+        if (state.stage !== "done") last = n.amps;
+      }
+      return { state, last };
+    };
+    const { state, last } = from(0.9);
+    expect(state.stage).toBe("done");
+    expect(last).toBeGreaterThan(0.0375);
+    expect(last).toBeLessThan(0.0385);
+    const stage = (volts: number) => chargeStep({ charger, spec: INR18650P28A, input: usb, ambientC: 25 }, { ...state, cell: { soc: socAt(volts), tempC: 25 } }, 1).state.stage;
+    expect(stage(4.1)).toBe("done");
+    expect(stage(4.0)).toBe("current");
+  });
   it("MCP73831: 2 kΩ and 10 kΩ give 500 and 100 mA", () => {
     expect(mcp73831Amps(2000)).toBeCloseTo(0.5, 12);
     expect(mcp73831Amps(10_000)).toBeCloseTo(0.1, 12);

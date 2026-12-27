@@ -2,6 +2,7 @@
 // niveles, y el calor se calcula: (5 V - celda) por la corriente.
 //
 // Conexiones: STAT_3V en GPIO1 y USB_3V en GPIO2, cada uno por un divisor de 10k y 18k. PROG de 2k: 500 mA.
+// La 2ACI termina al 7,5 % de esa corriente (37,5 mA) y recarga bajo 4,05 V: hoja DS20001984H, p. 26.
 #include <Arduino.h>
 
 const uint8_t STAT = 1, USB = 2;

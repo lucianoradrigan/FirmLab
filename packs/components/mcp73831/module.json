@@ -50,8 +50,8 @@
         "where": "Section 5.1.2, p. 15"
       },
       {
-        "what": "precharge below 66.5 % and recharge below 94 % of 4.20 V",
-        "where": "DC characteristics, p. 4"
+        "what": "version 2ACI: precharge below 66.5 %, ends at 7.5 % of the current, recharge below 96.5 % of 4.20 V",
+        "where": "Product identification system, options AC, p. 26"
       },
       {
         "what": "STAT: low charging, high done, high impedance with no battery",

@@ -281,7 +281,7 @@
       "Su falla se reconoce fácil: funciona con un cable A a C y está muerto con uno C a C. Faltan las resistencias."
     ],
     "mcp73831": [
-      "Es un transistor entre los 5 V y la celda que deja pasar una corriente fija hasta que la celda llega a 4,20 V, y después solo la necesaria para mantener esa tensión. Cuando entra poca, terminó.",
+      "Es un transistor entre los 5 V y la celda que deja pasar una corriente fija hasta que la celda llega a 4,20 V, y después solo la necesaria para mantener esa tensión. Cuando entra poca, terminó: la versión de los circuitos, 2ACI, corta al 7,5 % (37,5 mA si pediste 500) y vuelve a cargar bajo 4,05 V. Otras letras cambian esos números.",
       "Lo que no entrega a la celda lo vuelve calor: de 5 V a una celda de 3,7 V con 500 mA, 0,65 W en una pieza de 3 mm. Si se calienta mucho baja la corriente sola, y la carga tarda más.",
       "STAT tiene tres estados, no dos. Con un pull-up, «sin celda» se lee igual que «completa»: para distinguirlos se lee con el ADC, como en la sección de potencia."
     ],

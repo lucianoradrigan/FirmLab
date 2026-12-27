@@ -313,7 +313,7 @@
       "Its fault is easy to know: it works with an A-to-C cable and is dead with a C-to-C one. The resistors are missing."
     ],
     "mcp73831": [
-      "It is a transistor between the 5 V and the cell that lets through a fixed current until the cell reaches 4.20 V, and then only what is needed to hold that voltage. When little goes in, it is done.",
+      "It is a transistor between the 5 V and the cell that lets through a fixed current until the cell reaches 4.20 V, and then only what is needed to hold that voltage. When little goes in, it is done: the version in the circuits, 2ACI, stops at 7.5 % (37.5 mA if you asked for 500) and charges again under 4.05 V. Other letters change those numbers.",
       "What it does not give to the cell it turns into heat: from 5 V to a cell at 3.7 V with 500 mA, 0.65 W in a part of 3 mm. If it gets too hot it lowers the current by itself, and the charge takes longer.",
       "STAT has three states, not two. With a pull-up, «no cell» reads the same as «done»: to tell them apart, read it with the ADC, as the power section does."
     ],

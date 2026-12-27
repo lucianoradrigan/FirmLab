@@ -169,6 +169,10 @@
       {
         "en": "Connecting STAT, which rises to 5 V, straight to a pin.",
         "es": "Conectar STAT, que sube a 5 V, directo a un pin."
+      },
+      {
+        "en": "Reading 5 % and 94 % on page 4 of the sheet: those are other versions. The circuit's is the 2ACI, row AC of the options table (p. 26): it ends at 7.5 %, 37.5 mA of 500, and recharges under 96.5 % of 4.20 V, 4.05 V.",
+        "es": "Leer 5 % y 94 % en la página 4 de la hoja: son otras versiones. La del circuito es la 2ACI, fila AC de la tabla de opciones (p. 26): termina al 7,5 %, 37,5 mA de 500, y recarga bajo el 96,5 % de 4,20 V, 4,05 V."
       }
     ]
   }

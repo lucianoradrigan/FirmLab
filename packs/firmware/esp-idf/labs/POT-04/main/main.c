@@ -1,5 +1,6 @@
 // POT-04 en ESP-IDF: el estado de un MCP73831 por su pin STAT de tres niveles, y el calor que tiene que sacar.
 // STAT_3V en GPIO1 y USB_3V en GPIO2, cada uno por un divisor de 10k y 18k. PROG de 2k: 500 mA.
+// La 2ACI termina al 7,5 % de esa corriente (37,5 mA) y recarga bajo 4,05 V: hoja DS20001984H, p. 26.
 #include <esp_adc/adc_cali.h>
 #include <esp_adc/adc_cali_scheme.h>
 #include <esp_adc/adc_oneshot.h>

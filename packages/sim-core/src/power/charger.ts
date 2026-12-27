@@ -51,17 +51,21 @@ export function curve(points: readonly (readonly [number, number])[]): (x: numbe
 
 /** MCP73831: I = 1000 V / R (section 5.1.2, p. 15), from 2 kΩ (500 mA) to 67 kΩ (15 mA). */
 export const mcp73831Amps = (ohms: number): number => 1000 / ohms;
-/** MCP73831-2 (DS20001984H): precharge 10 % below 66.5 % of 4.2 V, ends at 5 %, recharges at 94 %; 230 °C/W; figure 2-10. No thermistor and no timer. */
+/**
+ * MCP73831T-2ACI, the one in the circuits (DS20001984H). The letters choose its row of the options table (p. 26): "2" is
+ * 4.20 V and "AC", precharge 10 % below 66.5 %, end at 7.5 % and recharge below 96.5 %. 230 °C/W; figure 2-10. No
+ * thermistor and no timer.
+ */
 export const mcp73831 = (ohms: number, thetaJA = 230): ChargerSpec => {
   const fastA = mcp73831Amps(ohms);
   return {
     kind: "linear",
     fastA,
     preA: fastA * 0.1,
-    termA: fastA * 0.05,
+    termA: fastA * 0.075,
     fullV: 4.2,
     preV: 0.665 * 4.2,
-    rechargeV: 0.94 * 4.2,
+    rechargeV: 0.965 * 4.2,
     preS: null,
     fastS: null,
     temp: null,

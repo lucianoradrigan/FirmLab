@@ -9,6 +9,8 @@
   «Nunca conectes un motor a un pin: usa siempre su driver».
 - **Cortes que no se olvidan:** el bloque del BQ24074, si detuvo la carga por tiempo, lo dice hasta que desconectas el USB, y nunca «carga completa». En POT-06 y en el
   bloque de balance, con una celda sobre 4,25 V el programa detiene la carga en el cargador y solo una persona la reanuda, también después de un reinicio.
+- **El MCP73831 de los circuitos es la versión 2ACI:** termina al 7,5 % de la corriente y recarga bajo el 96,5 % de 4,20 V (p. 26 de su hoja). El modelo, la ficha, POT-04
+  y su kit usaban 5 % y 94 %, que son de otras versiones.
 - **La carga rápida nace apagada** (POT-05, POT-10 y el circuito de carga rápida): el BQ25895 cargaba a 2,048 A antes de que hablara el programa, y la celda
   acepta 1,625 A. Ahora una resistencia mantiene la carga apagada, también con el ESP32 sin energía, reiniciándose o colgado; el programa escribe los límites,
   los vuelve a leer y solo entonces la permite. Tres lecturas sin respuesta, o una escritura que falla, la apagan. Probado en el emulador, no en una placa.
