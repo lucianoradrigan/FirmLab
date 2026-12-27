@@ -95,6 +95,15 @@ esp32_sensor_node/
 \end{verbatim}
 Use the schematic editor to create five functional areas: USB-C input, power conversion, ESP32-S3 control, SPI IMU, and I2C environmental sensing. A single sheet is acceptable at this scale if names and grouping are clear. For hierarchical sheets, expose power and data explicitly at sheet pins; avoid global labels that accidentally join unrelated signals.
 
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\draw[draw=HBnavy,fill=HBlightblue,rounded corners=1mm] (0,0) rectangle (56,46);\node[font=\footnotesize\bfseries] at (28,42) {sources: edited};\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (4,34) {*.kicad\_pro, \_sch, \_pcb};\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (4,27) {lib/};\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (4,20) {datasheets/};\node[anchor=west,align=left] at (4,9) {under version control,\\with a tag per revision};\draw[draw=HBgreen,fill=HBlightgreen,rounded corners=1mm] (76,0) rectangle (132,46);\node[font=\footnotesize\bfseries] at (104,42) {generated or recorded};\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (80,34) {review/  ERC, DRC};\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (80,27) {release/revA/};\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (80,20) {test/  measurements};\node[anchor=west,align=left] at (80,9) {never corrected by hand:\\fix the source and export};\draw[->,very thick,HBnavy] (57,27)--(75,27);\node at (66,31) {export};
+\end{tikzpicture}
+\captionof{figure}{What is written and what is generated in the project folder. Only the left side is edited. The right side is produced again from it, so each release folder must name the revision it came from.}\label{fig:node-project-tree}
+\end{minipage}
+\end{center}
+
 \textbf{Naming policy.} Name nets for physical function: \texttt{VBUS\_RAW}, \texttt{VBUS\_5V}, \texttt{+3V3}, \texttt{GND}, \texttt{USB\_D+}, \texttt{USB\_D-}, \texttt{IMU\_SCK}, \texttt{IMU\_MOSI}, \texttt{IMU\_MISO}, \texttt{IMU\_CS}, \texttt{IMU\_INT1}, \texttt{ENV\_SDA}, \texttt{ENV\_SCL}, \texttt{MCU\_EN}, \texttt{BOOT0}. Names ending in \texttt{+} and \texttt{-} support KiCad's differential-pair convention. If series resistors divide the USB path, give the connector-side and module-side pair distinct names with matching suffixes.
 
 \begin{enumerate}
@@ -284,6 +293,15 @@ L1 & Shielded 2.2 $\mu$H & Saturation/current, height, DCR, supplier's land patt
 \begin{kicadbox}
 If no exact footprint exists: open Footprint Editor, create it in the project library, and set the origin to the intended assembly reference. Add copper pads with the manufacturer pad numbering, F.Fab body outline and pin-1 marker, F.SilkS labels outside pads, and a valid F.CrtYd. Verify mask/paste expansions, pad shapes, hole plating and dimensions against the mechanical drawing. Open the 3D viewer for mechanical plausibility, but do not use the 3D model as the pad-number authority.
 \end{kicadbox}
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\draw[thick,HBnavy,fill=HBlightblue] (0,0) rectangle (34,30);\fill[HBred!60] (2,23.4) rectangle (8,26.6);\fill[HBred!60] (26,23.4) rectangle (32,26.6);\node at (11.5,25.0) {1};\node at (22.5,25.0) {8};\fill[HBred!60] (2,16.799999999999997) rectangle (8,20.0);\fill[HBred!60] (26,16.799999999999997) rectangle (32,20.0);\node at (11.5,18.4) {2};\node at (22.5,18.4) {7};\fill[HBred!60] (2,10.200000000000001) rectangle (8,13.4);\fill[HBred!60] (26,10.200000000000001) rectangle (32,13.4);\node at (11.5,11.8) {3};\node at (22.5,11.8) {6};\fill[HBred!60] (2,3.6000000000000028) rectangle (8,6.8000000000000025);\fill[HBred!60] (26,3.6000000000000028) rectangle (32,6.8000000000000025);\node at (11.5,5.200000000000003) {4};\node at (22.5,5.200000000000003) {5};\draw[very thick,HBnavy] (-1,25) circle (0);\draw[thick,HBnavy,fill=HBlightblue] (74,0) rectangle (108,30);\fill[HBred!60] (76,23.4) rectangle (82,26.6);\fill[HBred!60] (100,23.4) rectangle (106,26.6);\node at (85.5,25.0) {8};\node at (96.5,25.0) {1};\fill[HBred!60] (76,16.799999999999997) rectangle (82,20.0);\fill[HBred!60] (100,16.799999999999997) rectangle (106,20.0);\node at (85.5,18.4) {7};\node at (96.5,18.4) {2};\fill[HBred!60] (76,10.200000000000001) rectangle (82,13.4);\fill[HBred!60] (100,10.200000000000001) rectangle (106,13.4);\node at (85.5,11.8) {6};\node at (96.5,11.8) {3};\fill[HBred!60] (76,3.6000000000000028) rectangle (82,6.8000000000000025);\fill[HBred!60] (100,3.6000000000000028) rectangle (106,6.8000000000000025);\node at (85.5,5.200000000000003) {5};\node at (96.5,5.200000000000003) {4};\draw[very thick,HBnavy] (103,25) circle (0);\node[font=\footnotesize\bfseries] at (17,35) {top view: the footprint};\node[font=\footnotesize\bfseries] at (91,35) {bottom view: the drawing};\draw[<->,very thick,HBgreen] (40,15)--(68,15);\node[HBgreen] at (54,19) {mirror};\draw[HBred,thick] (5,25) circle (4.4);\draw[HBred,thick] (103,25) circle (4.4);\node[HBred] at (17,-5) {pad 1 on the left};\node[HBred] at (91,-5) {pad 1 on the right};
+\end{tikzpicture}
+\captionof{figure}{The same eight-pad package in the two views a data sheet can print. Copied without mirroring, the bottom view puts pad 1 on the wrong side. ERC and DRC accept it, because names and nets agree; the assembled part does not.}\label{fig:node-mirrored-footprint}
+\end{minipage}
+\end{center}
+
 \textbf{Two-pass audit.} Print the schematic pin map and compare each pad number, signal name and actual footprint pad. First review the pin count and numbering; then check the dimensions and assembly orientation independently. For fine-pitch LGA parts, verify the vendor's top/bottom view convention before copying geometry. A mirrored footprint can pass electrical checks while producing an unassemblable board.
 
 Annotate the schematic (Tools $\rightarrow$ Annotate Schematic), then run Inspect $\rightarrow$ Electrical Rules Checker. Investigate each issue, including unpowered power-input pins, output conflicts and floating inputs. A \texttt{PWR\_FLAG} describes a real externally supplied net to ERC; it is not an electrical voltage source and must not be used to conceal a missing regulator output. Mark intentionally unused pins with no-connect flags. Record any waivers, with reason and reviewer. Cross-probe the two sensors and the connector to verify each footprint assignment.
@@ -419,6 +437,15 @@ Native project & Schematic, PCB, project settings, libraries, revision, ERC/DRC 
 \bottomrule
 \end{tabularx}
 
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\node[draw=HBnavy,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (r) at (0,0) {release/revA};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (f) at (50,18) {board\\factory};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (a) at (50,0) {assembly\\house};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (k) at (50,-18) {your own\\archive};\draw[->,thick,HBnavy] (r.east)--(f.west);\draw[->,thick,HBnavy] (r)--(a);\draw[->,thick,HBnavy] (r.east)--(k.west);\node[anchor=west,align=left] at (66,18) {Gerbers, drills, outline,\\stackup and impedance};\node[anchor=west,align=left] at (66,0) {BOM, positions, paste,\\assembly drawing};\node[anchor=west,align=left] at (66,-18) {native project, ERC and DRC,\\pin audit, manifest};
+\end{tikzpicture}
+\captionof{figure}{One release, three readers. Each one receives only what it needs, and all of it carries the same revision. The native project is kept, not sent, unless the supplier asks for it.}\label{fig:node-release-package}
+\end{minipage}
+\end{center}
+
 \textbf{Gerber review sequence.} Start from Edge.Cuts and drills. Add the outer layers, then inner copper. Verify the antenna opening on every relevant layer, actual plane copper, pad connections and solder-mask clearance. Overlay paste with top copper for the LGA pads and exposed pads. Confirm BOM/position reference designators match, and preview the manufacturer assembly mapping; rotations are not universal between tools.
 
 \begin{verbatim}
@@ -437,6 +464,20 @@ release/revA/
 
 \clearpage
 \section{Stage 14: Bring-up and functional verification}
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=34mm,minimum height=9mm] (p0) at (0,0) {1. Without power};\node[anchor=west] at (20,0) {polarity, bridges, resistance to GND};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=34mm,minimum height=9mm] (p1) at (9,-13) {2. First power};\node[anchor=west] at (29,-13) {limited current, 3.3\,V at the module};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=34mm,minimum height=9mm] (p2) at (18,-26) {3. Programming};\node[anchor=west] at (38,-26) {EN, GPIO0, both USB orientations};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=34mm,minimum height=9mm] (p3) at (27,-39) {4. Sensors};\node[anchor=west] at (47,-39) {identifier, samples, bus waveforms};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=34mm,minimum height=9mm] (p4) at (36,-52) {5. Radio and heat};\node[anchor=west] at (56,-52) {rail droop, sensor bias, temperature};
+\draw[->,thick,HBnavy] (4,-4.5)--(4,-8.5);\draw[->,thick,HBnavy] (13,-17.5)--(13,-21.5);\draw[->,thick,HBnavy] (22,-30.5)--(22,-34.5);\draw[->,thick,HBnavy] (31,-43.5)--(31,-47.5);
+\end{tikzpicture}
+\captionof{figure}{The order of a first power-up. Each stage uses only what the previous one proved. If one fails, stop there: a later test would only hide the cause.}\label{fig:node-bringup-ladder}
+\end{minipage}
+\end{center}
+
 \begin{enumerate}
 \item \textbf{Unpowered inspection.} Compare assembled polarity and orientation against the assembly drawing. Inspect for solder bridges, missing parts and blocked sensor vents. Check rail resistance and continuity to ground, and confirm no unexpected VBUS-to-3.3-V short. Do not infer a fault solely from charging capacitors or a low initial resistance reading.
 \item \textbf{First power.} Use a current-limited 5-V source in a controlled fixture; begin at a low current limit and increase only after ruling out faults and accounting for normal startup. Verify 3.3 V at the converter and at the module. Monitor EN, current and temperature; stop if voltage collapses or current/temperature is unexplained. Do not simultaneously connect a PC USB VBUS and a separate supply unless the design explicitly supports it.

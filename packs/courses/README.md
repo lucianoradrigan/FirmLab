@@ -5,7 +5,7 @@ Fuentes LaTeX (Overleaf) de los handbooks del curso, del mismo autor, publicados
 | Carpeta | Handbook | Material excluido (ver `THIRD_PARTY_NOTICES.md`) |
 |---|---|---|
 | `firmware-v9/source/` | *Embedded Systems and Firmware Engineering Handbook* v9 | — |
-| `pcb-v12/source/` | *PCB Design Engineering Handbook* v12 | `assets/thermal_source/` (imágenes de un PDF de terceros sin licencia) y `assets/author_portrait.png` (pendiente) |
+| `pcb-v12/source/` | *PCB Design Engineering Handbook* v12 | `assets/thermal_source/` (imágenes de un PDF de terceros sin licencia; el texto ya no las usa: hay dibujos propios) y `assets/author_portrait.png` (pendiente) |
 
 | Archivo | Qué es |
 |---|---|

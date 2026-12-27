@@ -10,6 +10,22 @@ The following are \emph{teaching cases}. They are deliberately posed as observat
 \subsection{Case C: 400-kHz I\texorpdfstring{$^2$}{2}C fails only with a long cable}
 \textbf{Observation:} the bus decodes reliably on a short bench connection but has missing ACK events with a long sensor cable. \textbf{Hypothesis 1:} increased line capacitance violates rise-time limits; \textbf{hypothesis 2:} excessive ringing/crosstalk creates threshold crossings; \textbf{hypothesis 3:} voltage levels or pull-up domains differ. \textbf{Discriminating evidence:} measure the actual 30--70\% rise time and logic-low level at the remote device, estimate cable-plus-device capacitance, and compare the admissible $R_p$ interval from Eqs.~\ref{eq:i2c-rise}--\ref{eq:i2c-pull-min}. A protocol analyzer cannot independently prove analog margin.
 
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\node[font=\footnotesize\bfseries,anchor=west] at (0,9) {symptom};\node[font=\footnotesize\bfseries,anchor=west] at (46,9) {possible cause};\node[font=\footnotesize\bfseries,anchor=west] at (99,9) {what tells it apart};\node[anchor=west,HBred] at (0,0) {A. ADC moves with PWM};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=47mm,minimum height=7mm,anchor=west] (h0) at (46,0) {shared ground drop};\node[anchor=west] (m0) at (99,0) {voltage between the two grounds};\draw[->,thick,HBgreen] (h0)--(m0);
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=47mm,minimum height=7mm,anchor=west] (h1) at (46,-9) {coupling from the SW node};\node[anchor=west] (m1) at (99,-9) {input signal with the filter near and far};\draw[->,thick,HBgreen] (h1)--(m1);
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=47mm,minimum height=7mm,anchor=west] (h2) at (46,-18) {ripple on the reference};\node[anchor=west] (m2) at (99,-18) {reference and PWM, same screen};\draw[->,thick,HBgreen] (h2)--(m2);
+\node[anchor=west,HBred] at (0,-30) {B. Buck rings};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=47mm,minimum height=7mm,anchor=west] (h3) at (46,-30) {long ground lead of the probe};\node[anchor=west] (m3) at (99,-30) {same point, short spring};\draw[->,thick,HBgreen] (h3)--(m3);
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=47mm,minimum height=7mm,anchor=west] (h4) at (46,-39) {large input loop};\node[anchor=west] (m4) at (99,-39) {capacitor closer, same probe};\draw[->,thick,HBgreen] (h4)--(m4);
+\node[anchor=west,HBred] at (0,-51) {C. I$^2$C with a long cable};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=47mm,minimum height=7mm,anchor=west] (h5) at (46,-51) {slow rising edge};\node[anchor=west] (m5) at (99,-51) {30 to 70\,\% rise time, far end};\draw[->,thick,HBgreen] (h5)--(m5);
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=47mm,minimum height=7mm,anchor=west] (h6) at (46,-60) {ringing or crosstalk};\node[anchor=west] (m6) at (99,-60) {threshold crossings, far end};\draw[->,thick,HBgreen] (h6)--(m6);
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=47mm,minimum height=7mm,anchor=west] (h7) at (46,-69) {different levels or pull-ups};\node[anchor=west] (m7) at (99,-69) {high and low level at each end};\draw[->,thick,HBgreen] (h7)--(m7);
+\end{tikzpicture}
+\captionof{figure}{One symptom, several causes, and the measurement that tells them apart. A test that would give the same result for two hypotheses does not help to choose.}\label{fig:diagnosis-hypotheses}
+\end{minipage}
+\end{center}
+
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{>{\bfseries}p{0.2\textwidth} X X}
 \toprule

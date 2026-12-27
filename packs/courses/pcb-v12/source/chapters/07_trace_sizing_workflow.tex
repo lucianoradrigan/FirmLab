@@ -17,6 +17,15 @@ w_{\min,\Delta V}=\frac{\rho_{70}L I}{t\,\Delta V_{\max}}\approx1.76\,\mathrm{mm
 \]
 At that width, the theoretical conductor loss is $I\Delta V=0.125\,$W. If the layout contains \emph{both} a 60\,mm outgoing path and a similar return, the total loop drop may approach $100\,$mV; the voltage-drop budget must cover the \emph{complete} path including vias, connectors, contacts and copper necks. A 1.76\,mm trace is a \emph{voltage-drop result}, not a thermally qualified width.
 
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=20mm,minimum height=11mm,align=center] (s) at (0,10) {source};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=20mm,minimum height=11mm,align=center] (l) at (112,10) {load};\draw[line width=2.2mm,HBred!70] (10,14)--(102,14);\draw[line width=2.2mm,HBblue!70] (10,6)--(102,6);\draw[->,thick] (46,20)--(66,20) node[right] {2.5\,A};\draw[->,thick] (66,0)--(46,0) node[left] {2.5\,A};\node[HBred,anchor=west] at (11,19) {out: 50\,mV};\node[HBblue,anchor=west] at (11,1) {back: 50\,mV};\draw[<->] (10,-6)--(102,-6) node[midway,below] {60\,mm, 1.76\,mm wide, 35\,$\mu$m thick};
+\end{tikzpicture}
+\captionof{figure}{The drop is counted along the whole loop. At 2.5\,A, a 60\,mm trace of 1.76\,mm loses 50\,mV on the way out, and an equal return loses 50\,mV more: the load receives 100\,mV less than the source gives. Connectors, vias and necks are still to be added.}\label{fig:trace-drop-budget}
+\end{minipage}
+\end{center}
+
 \subsection{Thermal rating is a separate analysis}
 IPC-2152 addresses the relationship between conductor cross-section, current, allowable temperature rise and board construction. A universal current-per-millimetre shortcut is not reliable. For a practical design:
 \begin{enumerate}

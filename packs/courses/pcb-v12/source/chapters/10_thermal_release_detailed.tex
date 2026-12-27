@@ -1,8 +1,34 @@
 % Source pp. 65-74; original workflow graphic used in two enlarged panels.
 \subsection{Release process: translate a design decision into traceable evidence}\label{sec:thermal-release-workflow}
-The source's production workflow starts with a defined power/loss budget, proceeds through electrical and thermal co-design and ends with measured evidence and controlled production documentation. The enlarged source panels in Figures~\ref{fig:thermal-workflow-top}--\ref{fig:thermal-workflow-bottom} can be used as a visual release checklist.
-\handbookfigure[0.96\textwidth]{assets/thermal_source/fig07_workflow_top.jpg}{Source workflow, stages 1--8: requirements, electrical loss budget, package/stackup, layout, thermal simulation, experimental validation and production documentation (Fig.\ 7, p.\ 74). \label{fig:thermal-workflow-top}}
-\handbookfigure[0.96\textwidth]{assets/thermal_source/fig07_workflow_example.jpg}{Source workflow's associated buck-converter layout and release outputs, enlarged from Fig.\ 7 (p.\ 74). \label{fig:thermal-workflow-bottom}}
+The source's production workflow starts with a defined power/loss budget, proceeds through electrical and thermal co-design and ends with measured evidence and controlled production documentation. Figures~\ref{fig:thermal-workflow-top} and~\ref{fig:thermal-workflow-bottom} can be used as a visual release checklist.
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (s0) at (0,0) {1. Requirements};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (s1) at (31,0) {2. Loss budget};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (s2) at (62,0) {3. Package and\\stackup};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (s3) at (93,0) {4. Layout};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (s4) at (93,-20) {5. Thermal\\simulation};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (s5) at (62,-20) {6. Prototype};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (s6) at (31,-20) {7. Measurement};
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (s7) at (0,-20) {8. Release\\documents};
+\draw[->,thick,HBnavy] (s0)--(s1);\draw[->,thick,HBnavy] (s1)--(s2);\draw[->,thick,HBnavy] (s2)--(s3);\draw[->,thick,HBnavy] (s3)--(s4);\draw[->,thick,HBnavy] (s4)--(s5);\draw[->,thick,HBnavy] (s5)--(s6);\draw[->,thick,HBnavy] (s6)--(s7);\draw[->,thick,dashed,HBred] (s6)--(s1);
+\end{tikzpicture}
+\captionof{figure}{From a requirement to a release, in eight stages. The dashed arrow is the usual way back: when a measurement misses the target, the loss budget is reviewed before copper is added.}\label{fig:thermal-workflow-top}
+\end{minipage}
+\end{center}
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\node[draw=HBnavy,fill=HBlightblue,rounded corners=1mm,minimum width=40mm,minimum height=8mm] (a0) at (0,0) {Loss budget};\node[draw=HBgreen,fill=HBlightgreen,rounded corners=1mm,minimum width=62mm,minimum height=8mm] (b0) at (70,0) {loss table with its load condition};\draw[->,thick,HBgreen] (a0)--(b0);
+\node[draw=HBnavy,fill=HBlightblue,rounded corners=1mm,minimum width=40mm,minimum height=8mm] (a1) at (0,-11) {Copper and vias};\node[draw=HBgreen,fill=HBlightgreen,rounded corners=1mm,minimum width=62mm,minimum height=8mm] (b1) at (70,-11) {Gerbers, drills, stackup drawing};\draw[->,thick,HBgreen] (a1)--(b1);
+\node[draw=HBnavy,fill=HBlightblue,rounded corners=1mm,minimum width=40mm,minimum height=8mm] (a2) at (0,-22) {Exposed pad contact};\node[draw=HBgreen,fill=HBlightgreen,rounded corners=1mm,minimum width=62mm,minimum height=8mm] (b2) at (70,-22) {paste design, inspection or X-ray};\draw[->,thick,HBgreen] (a2)--(b2);
+\node[draw=HBnavy,fill=HBlightblue,rounded corners=1mm,minimum width=40mm,minimum height=8mm] (a3) at (0,-33) {Operating temperature};\node[draw=HBgreen,fill=HBlightgreen,rounded corners=1mm,minimum width=62mm,minimum height=8mm] (b3) at (70,-33) {temperature log at a stated ambient};\draw[->,thick,HBgreen] (a3)--(b3);
+\node[draw=HBnavy,fill=HBlightblue,rounded corners=1mm,minimum width=40mm,minimum height=8mm] (a4) at (0,-44) {Thermal protection};\node[draw=HBgreen,fill=HBlightgreen,rounded corners=1mm,minimum width=62mm,minimum height=8mm] (b4) at (70,-44) {trip and recovery record};\draw[->,thick,HBgreen] (a4)--(b4);\node[font=\footnotesize\bfseries] at (0,8) {the claim};\node[font=\footnotesize\bfseries] at (70,8) {the record that proves it};
+\end{tikzpicture}
+\captionof{figure}{What a release claims and what proves it. A claim without its record on the right is not ready.}\label{fig:thermal-workflow-bottom}
+\end{minipage}
+\end{center}
 
 \subsection{Fabrication and assembly information to freeze at release}
 The procurement and assembly packages should make each thermal assumption enforceable. Specify, as applicable:

@@ -13,6 +13,8 @@
   del handbook queda a un clic. Cada uno trae un video de 60 a 90 s armado con sus propios pasos. Al final, KiCad revisa tu placa (con el API) o lo hace una lista de control.
 - **El handbook de PCB muestra el KiCad de verdad:** sus treinta espacios para capturas y el apéndice H traen ventanas reales de
   KiCad 10, con los proyectos de los tutoriales. Los dibujos del capítulo 17 que imitan KiCad lo dicen.
+- **Una figura en cada sección larga del handbook de PCB:** veinticinco dibujos propios. Trece reemplazan figuras que la licencia no dejaba mostrar.
+  La vista Web de los dos handbooks muestra ahora el pie de sus dibujos, con el mismo número que el libro.
 - **Cinco mini ejercicios de trazado** (PCB › Mini ejercicios): acercar un capacitor a su pin, separar dos pistas, liberar la antena, elegir un
   ancho y rodear un corte del plano, con el mouse, el dedo o el teclado. Es un modelo simplificado: no reemplaza el DRC.
 - **Encuentra la falla** (PCB › Encuentra la falla): los quince modos de falla y los ocho casos de diagnóstico del handbook, cada uno con una placa

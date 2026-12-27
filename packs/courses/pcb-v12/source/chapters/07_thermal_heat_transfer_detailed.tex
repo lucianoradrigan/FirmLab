@@ -1,7 +1,33 @@
 % Heat-transfer detail and original source image, from PDF pp. 10-17.
 \subsection{Interpreting a multilayer heat-flow diagram}\label{sec:thermal-visual-heatflow}
 Figure~\ref{fig:thermal-source-heatflow} shows a power MOSFET rejecting heat by several mechanisms. The package first conducts heat into local copper, while an exposed pad and thermal vias provide a route into inner and bottom copper planes. Some heat also leaves through the top package or a mechanically coupled heat sink. An internal plane is thermally useful only when its electrical net and insulation requirements permit the intended via connections.
-\handbookfigure[0.98\textwidth]{assets/thermal_source/fig01_heat_flow.jpg}{Multilayer heat flow, exposed pad and cooling pathways. Reproduced from the supplied thermal-design PDF, Fig.\ 1 (p.\ 10). \label{fig:thermal-source-heatflow}}
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\fill[HBgreen!18] (0,0) rectangle (120,22);
+\fill[HBred!70] (18,20.6) rectangle (102,22.4);
+\fill[HBred!45] (6,13.6) rectangle (114,14.8);
+\fill[HBgray!45] (6,7.2) rectangle (114,8.4);
+\fill[HBred!70] (6,-.4) rectangle (114,1.4);
+\foreach \x in {50,55,60,65,70} {\fill[HBred!70] (\x-.9,0) rectangle (\x+.9,22);\fill[white] (\x-.35,0) rectangle (\x+.35,22);}
+\fill[HBgray!45] (48.2,7.2) rectangle (48.6,8.4);\fill[HBgreen!18] (47.6,6.8) rectangle (49.1,8.8);\foreach \x in {52.5,57.5,62.5,67.5} \fill[HBgreen!18] (\x-1.6,6.8) rectangle (\x+1.6,8.8);\fill[HBgreen!18] (70.9,6.8) rectangle (72.4,8.8);
+\fill[HBgray!70] (48,22.4) rectangle (72,23.6);
+\fill[HBdark!85] (42,23.6) rectangle (78,35);
+\fill[HBred] (52,24.6) rectangle (68,27);
+\node[white] at (60,31.2) {power package};
+\draw[->,very thick,HBred] (60,24.6)--(60,17);
+\draw[->,very thick,HBred] (47,21.5)--(26,21.5);\draw[->,very thick,HBred] (73,21.5)--(94,21.5);
+\draw[->,very thick,HBred] (49,14.2)--(22,14.2);\draw[->,very thick,HBred] (71,14.2)--(98,14.2);
+\draw[->,very thick,HBred] (49,.5)--(22,.5);\draw[->,very thick,HBred] (71,.5)--(98,.5);
+\foreach \x in {12,30,90,108} \draw[->,thick,dashed,HBblue] (\x,24)--(\x,35);
+\foreach \x in {20,60,100} \draw[->,thick,dashed,HBblue] (\x,-2)--(\x,-11);
+\draw[->,very thick,dotted,HBpurple] (47,35.6)--(40,43);\draw[->,very thick,dotted,HBpurple] (73,35.6)--(80,43);
+\node[HBpurple,anchor=east] at (39,43) {radiation};\node[HBblue,anchor=west] at (92,31) {to the air};\node[HBblue,anchor=west] at (63,-8) {to the air};
+\node[anchor=west] at (121,21.5) {top copper};\node[anchor=west] at (121,14.2) {plane, same net};\node[anchor=west,HBgray] at (121,7.8) {plane, other net};\node[anchor=west] at (121,.5) {bottom copper};
+\end{tikzpicture}
+\captionof{figure}{Heat paths of a power package on a four-layer board, not to scale. Solid arrows: conduction. Dashed: convection to the air. Dotted: radiation. The inner plane helps only if it is on the same net as the pad.}\label{fig:thermal-source-heatflow}
+\end{minipage}
+\end{center}
 
 \subsection{Conduction, convection and radiation are distinct paths}\label{sec:thermal-three-modes}
 The solid-material conduction model in Eq.~\ref{eq:thermal-conduction} is only one part of the system. For convective heat exchange with local air,

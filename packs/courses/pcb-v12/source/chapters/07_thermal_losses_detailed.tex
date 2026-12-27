@@ -20,6 +20,21 @@ Controller and other devices & 1.06 \\
 \caption{Illustrative dissipation distribution for a 120\,W converter with 94\% efficiency. This is not a measurement or device specification.}
 \label{tab:thermal-loss-allocation}
 \end{table}
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\fill[HBblue] (38,-2.2) rectangle (101.0,2.2);\node[anchor=east] at (36.5,0) {High-side MOSFET};\node[anchor=west] at (102.0,0) {2.10\,W};
+\fill[HBblue] (38,-9.2) rectangle (98.0,-4.8);\node[anchor=east] at (36.5,-7) {Power inductor};\node[anchor=west] at (99.0,-7) {2.00\,W};
+\fill[HBblue] (38,-16.2) rectangle (86.0,-11.8);\node[anchor=east] at (36.5,-14) {Low-side MOSFET};\node[anchor=west] at (87.0,-14) {1.60\,W};
+\fill[HBblue] (38,-23.2) rectangle (69.8,-18.8);\node[anchor=east] at (36.5,-21) {Controller and others};\node[anchor=west] at (70.8,-21) {1.06\,W};
+\fill[HBblue] (38,-30.2) rectangle (53.0,-25.8);\node[anchor=east] at (36.5,-28) {Input capacitors};\node[anchor=west] at (54.0,-28) {0.50\,W};
+\fill[HBblue] (38,-37.2) rectangle (50.0,-32.8);\node[anchor=east] at (36.5,-35) {Output capacitors};\node[anchor=west] at (51.0,-35) {0.40\,W};
+\draw[HBgray] (38,3.5)--(38,-38.5);
+\end{tikzpicture}
+\captionof{figure}{Where the 7.66\,W of the illustrative 120\,W, 94\,\% converter are lost (Table~\ref{tab:thermal-loss-allocation}). The four largest sources hold 88\,\% of the total: they are the ones that need a heat path first.}\label{fig:thermal-budget-bars}
+\end{minipage}
+\end{center}
+
 A 2.1\,W MOSFET may become hotter than a 2.0\,W inductor because package and board thermal paths differ. Therefore, \emph{maximum local temperature}, rather than only summed wattage, controls the design.
 
 \subsection{Semiconductor conduction and switching}\label{sec:thermal-loss-formulas}

@@ -103,14 +103,14 @@
      "id": "the-first-project-is-intentionally-simple",
      "title": "The first project is intentionally simple",
      "n": "2.1",
-     "words": 44,
+     "words": 63,
      "headings": 0
     },
     {
      "id": "step-1-create-the-project",
      "title": "Step 1 - Create the project",
      "n": "2.2",
-     "words": 330,
+     "words": 372,
      "headings": 2
     },
     {
@@ -222,7 +222,7 @@
      "id": "logical-domain-versus-physical-domain",
      "title": "Logical domain versus physical domain",
      "n": "3.1",
-     "words": 0,
+     "words": 17,
      "headings": 0
     },
     {
@@ -257,7 +257,7 @@
      "id": "worked-footprint-audit-from-package-drawing-to-manufacturable",
      "title": "Worked footprint audit: from package drawing to manufacturable land pattern",
      "n": "3.6",
-     "words": 434,
+     "words": 481,
      "headings": 2
     },
     {
@@ -285,7 +285,7 @@
      "id": "a-pcb-is-a-manufactured-laminate",
      "title": "A PCB is a manufactured laminate",
      "n": "4.1",
-     "words": 93,
+     "words": 109,
      "headings": 0
     },
     {
@@ -299,7 +299,7 @@
      "id": "holes-are-not-all-the-same",
      "title": "Holes are not all the same",
      "n": "4.3",
-     "words": 74,
+     "words": 87,
      "headings": 0
     },
     {
@@ -320,7 +320,7 @@
      "id": "the-manufactured-board-is-not-the-cad-sketch",
      "title": "The manufactured board is not the CAD sketch",
      "n": "4.6",
-     "words": 193,
+     "words": 211,
      "headings": 1
     },
     {
@@ -376,7 +376,7 @@
      "id": "thermal-aware-placement-coupling-airflow-and-sensitive-devices",
      "title": "Thermal-aware placement: coupling, airflow, and sensitive devices",
      "n": "5.5",
-     "words": 664,
+     "words": 702,
      "headings": 3
     }
    ]
@@ -397,7 +397,7 @@
      "id": "every-signal-has-a-return-path",
      "title": "Every signal has a return path",
      "n": "6.1",
-     "words": 68,
+     "words": 82,
      "headings": 0
     },
     {
@@ -439,7 +439,7 @@
      "id": "when-a-signal-changes-layer-where-does-its-return-current-flow",
      "title": "When a signal changes layer, where does its return current flow?",
      "n": "6.7",
-     "words": 238,
+     "words": 260,
      "headings": 1
     },
     {
@@ -502,42 +502,42 @@
      "id": "worked-method-trace-width-from-resistance-loss-and-temperature",
      "title": "Worked method: trace width from resistance, loss and temperature rise",
      "n": "7.6",
-     "words": 500,
+     "words": 552,
      "headings": 2
     },
     {
      "id": "thermal-design-begins-with-a-quantitative-budget",
      "title": "Thermal design begins with a quantitative budget",
      "n": "7.7",
-     "words": 573,
+     "words": 610,
      "headings": 4
     },
     {
      "id": "follow-the-complete-heat-path",
      "title": "Follow the complete heat path",
      "n": "7.8",
-     "words": 591,
+     "words": 622,
      "headings": 4
     },
     {
      "id": "copper-spreading-without-compromising-emi",
      "title": "Copper spreading without compromising EMI",
      "n": "7.9",
-     "words": 462,
+     "words": 518,
      "headings": 3
     },
     {
      "id": "thermal-via-arrays-and-exposed-pad-assembly",
      "title": "Thermal via arrays and exposed-pad assembly",
      "n": "7.10",
-     "words": 569,
+     "words": 631,
      "headings": 2
     },
     {
      "id": "stackup-and-cooling-are-one-design-decision",
      "title": "Stackup and cooling are one design decision",
      "n": "7.11",
-     "words": 577,
+     "words": 616,
      "headings": 2
     },
     {
@@ -614,7 +614,7 @@
      "id": "interface-design-calculations-rather-than-copied-values",
      "title": "Interface design calculations rather than copied values",
      "n": "8.7",
-     "words": 441,
+     "words": 467,
      "headings": 3
     },
     {
@@ -649,7 +649,7 @@
      "id": "board-setup-is-an-engineering-step",
      "title": "Board setup is an engineering step",
      "n": "9.1",
-     "words": 18,
+     "words": 30,
      "headings": 0
     },
     {
@@ -859,7 +859,7 @@
      "id": "thermal-specific-dfm-dfa-and-verification-evidence",
      "title": "Thermal-specific DFM, DFA, and verification evidence",
      "n": "10.17",
-     "words": 575,
+     "words": 586,
      "headings": 3
     },
     {
@@ -957,14 +957,14 @@
      "id": "oscilloscope-grounding-and-safe-probing-of-power-circuits",
      "title": "Oscilloscope grounding and safe probing of power circuits",
      "n": "11.11",
-     "words": 541,
+     "words": 566,
      "headings": 3
     },
     {
      "id": "thermal-characterization-of-a-populated-pcb",
      "title": "Thermal characterization of a populated PCB",
      "n": "11.12",
-     "words": 992,
+     "words": 1036,
      "headings": 7
     }
    ]
@@ -992,7 +992,7 @@
      "id": "five-paths-to-mark-before-placement",
      "title": "Five paths to mark before placement",
      "n": "12.2",
-     "words": 20,
+     "words": 34,
      "headings": 0
     },
     {
@@ -1020,14 +1020,14 @@
      "id": "worked-buck-converter-pre-layout-calculations",
      "title": "Worked buck-converter pre-layout calculations",
      "n": "12.6",
-     "words": 543,
+     "words": 595,
      "headings": 4
     },
     {
      "id": "optional-extension-thermal-scaling-of-a-120-w-buck-converter",
      "title": "Optional extension: thermal scaling of a 120 W buck converter",
      "n": "12.7",
-     "words": 702,
+     "words": 761,
      "headings": 3
     },
     {
@@ -1055,7 +1055,7 @@
      "id": "functional-architecture",
      "title": "Functional architecture",
      "n": "13.1",
-     "words": 39,
+     "words": 56,
      "headings": 0
     },
     {
@@ -1118,7 +1118,7 @@
      "id": "precision-analog-and-adc-layout-accuracy-has-a-physical-current",
      "title": "Precision analog and ADC layout: accuracy has a physical current path",
      "n": "13.10",
-     "words": 364,
+     "words": 382,
      "headings": 2
     },
     {
@@ -1167,7 +1167,7 @@
      "id": "the-return-path-is-part-of-the-transmission-line",
      "title": "The return path is part of the transmission line",
      "n": "14.2",
-     "words": 31,
+     "words": 51,
      "headings": 0
     },
     {
@@ -1251,7 +1251,7 @@
      "id": "example-rf-verification-plan-for-a-pcb-interconnect",
      "title": "Example RF verification plan for a PCB interconnect",
      "n": "14.14",
-     "words": 319,
+     "words": 360,
      "headings": 0
     },
     {
@@ -1356,7 +1356,7 @@
      "id": "three-evidence-driven-failure-investigations",
      "title": "Three evidence-driven failure investigations",
      "n": "15.9",
-     "words": 397,
+     "words": 424,
      "headings": 3
     }
    ]
@@ -1510,7 +1510,7 @@
      "id": "project-brief-and-milestones",
      "title": "Project brief and milestones",
      "n": "17.1",
-     "words": 230,
+     "words": 246,
      "headings": 0
     },
     {
@@ -1524,98 +1524,98 @@
      "id": "stage-1-establish-a-reproducible-kicad-project",
      "title": "Stage 1: Establish a reproducible KiCad project",
      "n": "17.3",
-     "words": 333,
+     "words": 369,
      "headings": 0
     },
     {
      "id": "stage-2-usb-c-input-and-programming-path",
      "title": "Stage 2: USB-C input and programming path",
      "n": "17.4",
-     "words": 274,
+     "words": 306,
      "headings": 0
     },
     {
      "id": "stage-3-supply-design-transient-margin-and-heat",
      "title": "Stage 3: Supply design, transient margin and heat",
      "n": "17.5",
-     "words": 293,
+     "words": 319,
      "headings": 0
     },
     {
      "id": "stage-4-esp32-s3-control-reset-and-pin-assignment",
      "title": "Stage 4: ESP32-S3 control, reset and pin assignment",
      "n": "17.6",
-     "words": 284,
+     "words": 307,
      "headings": 0
     },
     {
      "id": "stage-5-bmi270-inertial-sensor-spi",
      "title": "Stage 5: BMI270 inertial sensor (SPI)",
      "n": "17.7",
-     "words": 328,
+     "words": 349,
      "headings": 0
     },
     {
      "id": "stage-6-bme688-environmental-sensor-i2c",
      "title": "Stage 6: BME688 environmental sensor (I2C)",
      "n": "17.8",
-     "words": 219,
+     "words": 236,
      "headings": 0
     },
     {
      "id": "stage-7-optional-protected-li-ion-power-path",
      "title": "Stage 7: Optional protected Li-ion power path",
      "n": "17.9",
-     "words": 307,
+     "words": 319,
      "headings": 0
     },
     {
      "id": "stage-8-footprints-pin-audit-and-erc",
      "title": "Stage 8: Footprints, pin audit, and ERC",
      "n": "17.10",
-     "words": 392,
+     "words": 433,
      "headings": 0
     },
     {
      "id": "stage-9-transfer-and-configure-the-pcb-stackup",
      "title": "Stage 9: Transfer and configure the PCB stackup",
      "n": "17.11",
-     "words": 230,
+     "words": 247,
      "headings": 0
     },
     {
      "id": "stage-10-placement-and-antenna-constraints",
      "title": "Stage 10: Placement and antenna constraints",
      "n": "17.12",
-     "words": 210,
+     "words": 243,
      "headings": 0
     },
     {
      "id": "stage-11-route-power-differential-usb-and-signals",
      "title": "Stage 11: Route power, differential USB, and signals",
      "n": "17.13",
-     "words": 179,
+     "words": 200,
      "headings": 0
     },
     {
      "id": "stage-12-copper-zones-and-drc-review",
      "title": "Stage 12: Copper zones and DRC review",
      "n": "17.14",
-     "words": 302,
+     "words": 325,
      "headings": 0
     },
     {
      "id": "stage-13-fabrication-and-assembly-release",
      "title": "Stage 13: Fabrication and assembly release",
      "n": "17.15",
-     "words": 357,
+     "words": 389,
      "headings": 0
     },
     {
      "id": "stage-14-bring-up-and-functional-verification",
      "title": "Stage 14: Bring-up and functional verification",
      "n": "17.16",
-     "words": 404,
+     "words": 432,
      "headings": 0
     },
     {
@@ -1965,7 +1965,7 @@
      "id": "step-05-transfer-to-pcb-and-configure-the-stackup",
      "title": "Step 05: Transfer to PCB and configure the stackup",
      "n": "H.6",
-     "words": 302,
+     "words": 322,
      "headings": 0
     },
     {
@@ -2067,9 +2067,9 @@
  ],
  "stats": {
   "sectioning": 417,
-  "figures": 51,
-  "tikz": 47,
-  "excluded": 13,
+  "figures": 52,
+  "tikz": 72,
+  "excluded": 0,
   "equations": 57,
   "tables": 81,
   "code": 3

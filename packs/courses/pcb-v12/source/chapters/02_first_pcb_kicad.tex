@@ -47,6 +47,15 @@ KiCad maintains separate symbol and footprint library tables. A global library i
 
 The path variable \texttt{\$\{KIPRJMOD\}} points to the current project directory. Using it for project-local libraries avoids hard-coded absolute paths such as a particular user's home directory. That makes a project easier to move between computers, share with a teammate, or open later from a tagged release.
 
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\draw[draw=HBnavy,fill=HBlightblue,rounded corners=1mm] (0,0) rectangle (70,46);\node[font=\footnotesize\bfseries,anchor=west] at (2,42) {project folder};\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (4,35) {project.kicad\_pro};\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (4,29) {project.kicad\_sch};\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (4,23) {project.kicad\_pcb};\draw[draw=HBgreen,fill=HBlightgreen,rounded corners=1mm] (4,3) rectangle (66,17);\node[anchor=west,font=\footnotesize\ttfamily,text=HBnavy] at (6,13) {lib/};\node[anchor=west] at (6,7) {own symbols and footprints};\draw[draw=HBgray,fill=HBlightgray,rounded corners=1mm] (86,24) rectangle (126,40);\node[align=center] at (106,32) {global library\\of this computer};\draw[->,thick,dashed,HBgray] (86,32)--(71,29);\draw[->,very thick,HBgreen] (71,10)--(86,10);\node[anchor=west,align=left] at (87,10) {goes with the copy,\\the ZIP or the tag};
+\end{tikzpicture}
+\captionof{figure}{A project that can be moved. The three source files and the project's own library travel together, and the library's path starts at \texttt{\$\{KIPRJMOD\}}. The global library stays on each computer: whatever comes only from it may be missing on another one.}\label{fig:kicad-project-directory}
+\end{minipage}
+\end{center}
+
 \begin{engineeringrule}
 A PCB release is reproducible only if another engineer can open the project and resolve the exact symbols, footprints, models, and rules used to create it. Project-local libraries are valuable when a design depends on custom or modified library content.
 \end{engineeringrule}

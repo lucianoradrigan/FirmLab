@@ -24,6 +24,21 @@ Polarity/mating & Manufacturer top view and mating counterpart & 3D alignment an
 
 \subsection{Worked thought exercise: 0.50-mm-pitch QFN}
 For a \emph{hypothetical} $0.50\,$mm terminal pitch, a $0.25\,$mm copper pad width leaves $0.25\,$mm nominal copper-to-copper gap between neighboring pads (assuming parallel rectangular pads on a uniform row). This simple subtraction is \emph{not} proof that the design can be fabricated or assembled: mask registration, stencil apertures, paste bridging, copper etch tolerance and package lead tolerances must be considered separately. The exposed pad requires its own electrical net and thermal via/paste treatment. Compare this provisional geometry with the real device land pattern rather than treating $0.25\,$mm as a recommendation.
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\foreach \i in {0,1,2} {\fill[HBred!60] (16*\i,0) rectangle (16*\i+8,22);}
+\draw[<->] (0,-3)--(8,-3) node[midway,below] {0.25};\draw[<->] (8,-3)--(16,-3) node[midway,below] {0.25};\draw[<->] (20,25)--(36,25) node[midway,above] {0.50};\draw[HBgray,dotted] (20,0)--(20,26);\draw[HBgray,dotted] (36,0)--(36,26);
+\node at (20,-12) {pads and gaps, in mm};
+\foreach \o/\t/\c/\d/\e in {58/copper/HBred!60/0/0,77/mask opening/HBgreen!45/1.4/1.4,96/paste/HBgray!60/-1/-2,115/legend/white/0/0} {\fill[\c] (\o-\d,-\e) rectangle (\o+8+\d,22+\e);\node[rotate=90,anchor=west] at (\o+13,1) {\t};}
+\foreach \o in {77,96} \draw[HBred,dashed] (\o,0) rectangle (\o+8,22);
+\draw[HBgray,dashed] (115,0) rectangle (123,22);\draw[very thick,HBdark] (113,-3)--(113,25);
+\node at (92,-12) {the same pad in four layers (dashed: copper)};
+\end{tikzpicture}
+\captionof{figure}{The hypothetical QFN of the exercise. Left: a row of pads, where a 0.50\,mm pitch and 0.25\,mm pads leave 0.25\,mm of gap. Right: one pad is four different drawings, one for each step of the process, and each has its own size and tolerance.}\label{fig:footprint-qfn-pitch}
+\end{minipage}
+\end{center}
+
 \begin{labtask}
 Choose a real QFN sensor or power IC and cite its exact orderable suffix and datasheet revision. Make a dimensioned footprint-audit table with every numerical measurement and drawing page. Export the four fabrication/assembly views: top copper, solder mask, paste and silkscreen, and explain why they must not be merged.
 \end{labtask}

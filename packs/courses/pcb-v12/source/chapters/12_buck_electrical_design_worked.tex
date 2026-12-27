@@ -12,6 +12,21 @@ L\approx\frac{12(1-0.5)}{400000(0.6)}=25\,\mu\mathrm{H}.
 \]
 Choose a practical standard inductance \emph{after} checking minimum/maximum input voltage, switch frequency tolerance, saturation at $I_{L,peak}\approx2+0.6/2=2.3\,$A, winding RMS current, DC resistance at temperature and core loss. A larger $L$ reduces nominal ripple but changes dynamic response, size and losses; its value is not solely an electrical filtering choice.
 
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\draw[->] (0,30)--(92,30);\draw[->] (0,30)--(0,48);\node[anchor=east] at (-1,42) {24\,V};\node[anchor=east] at (-1,30) {0};\node[anchor=west] at (1,50) {SW voltage};
+\draw[very thick,HBblue] (0,42)--(20,42)--(20,30)--(40,30)--(40,42)--(60,42)--(60,30)--(80,30);
+\draw[->] (0,0)--(92,0) node[below] {time};\draw[->] (0,0)--(0,24);\node[anchor=west] at (1,26) {inductor current};
+\draw[very thick,HBred] (0,5)--(20,21)--(40,5)--(60,21)--(80,5);
+\draw[dashed,HBgray] (0,13)--(88,13);\node[anchor=east] at (-1,13) {2.0\,A};\node[anchor=east] at (-1,21) {2.3\,A};\node[anchor=east] at (-1,5) {1.7\,A};
+\draw[<->] (0,-3.5)--(40,-3.5) node[midway,below] {2.5\,$\mu$s};\draw[<->] (86,5)--(86,21) node[midway,right] {0.6\,A};
+\draw[HBgray,dotted] (80,5)--(86,5);\draw[HBgray,dotted] (60,21)--(86,21);
+\end{tikzpicture}
+\captionof{figure}{Ideal waveforms of the example: 24\,V to 12\,V, 2\,A, 400\,kHz and 25\,$\mu$H. Each period lasts 2.5\,$\mu$s and half of it is on. The inductor current goes from 1.7 to 2.3\,A around the 2\,A of the load. The current axis does not start at zero.}\label{fig:buck-waveforms}
+\end{minipage}
+\end{center}
+
 \subsection{Capacitor and ripple first estimates}
 Under idealized triangular inductor ripple and a simple output capacitor model,
 \begin{equation}\label{eq:buck-cap-ripple}

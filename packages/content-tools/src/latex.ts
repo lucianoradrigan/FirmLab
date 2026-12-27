@@ -85,7 +85,7 @@ export function flattenCourse(course: Course, sourceDir: string): FlatCourse {
     return `\\includegraphics{${TIKZ_PREFIX}${hash}.svg}`;
   });
 
-  tex = tex
+  tex = captionedDrawings(tex)
     // pandoc cannot read the course's .sty; its macros come in the prelude instead.
     .replace(/^\\usepackage\{handbook\}.*$/m, "")
     .replace(/\\begin\{document\}/, (m) => `${m}\n${course.prelude}`)
@@ -98,6 +98,37 @@ export function flattenCourse(course: Course, sourceDir: string): FlatCourse {
       (_, file: string) => `\\par\\href{media:source/${file.trim()}}{Open the lab sheets (PDF)}\\par`,
     );
   return { tex, tikz: [...tikz.values()] };
+}
+
+/** The text of the brace group that opens at `from`, with the index after its closing brace. */
+function braceGroup(tex: string, from: number): { body: string; end: number } | null {
+  if (tex[from] !== "{") return null;
+  let depth = 0;
+  for (let i = from; i < tex.length; i++) {
+    if (tex[i] === "\\") i++;
+    else if (tex[i] === "{") depth++;
+    else if (tex[i] === "}" && --depth === 0) return { body: tex.slice(from + 1, i), end: i + 1 };
+  }
+  return null;
+}
+
+/**
+ * pandoc drops \captionof, and with it the caption, the number and the label of a drawing: here a
+ * drawing followed by its \captionof{figure} becomes the figure environment it stands for.
+ */
+export function captionedDrawings(tex: string): string {
+  const drawing = /(\\includegraphics\{@tikz\/[^}]*\})(\s*(?:\\end\{center\}\s*)?)\\captionof\{figure\}/g;
+  let out = "";
+  let last = 0;
+  for (const m of tex.matchAll(drawing)) {
+    const caption = braceGroup(tex, m.index + m[0].length);
+    if (!caption) continue;
+    const label = /^\s*(\\label\{[^}]*\})/.exec(tex.slice(caption.end));
+    const inside = m[2]?.includes("\\end{center}") ? "\n\\end{center}\n" : "";
+    out += `${tex.slice(last, m.index)}\\begin{figure}${m[1]}\\caption{${caption.body}${label?.[1] ?? ""}}\\end{figure}${inside}`;
+    last = caption.end + (label?.[0].length ?? 0);
+  }
+  return out + tex.slice(last);
 }
 
 const NODE_TEXT = /\bnode\s*(?:\[[^\]]*\])?\s*(?:\([^)]*\))?\s*(?:at\s*\([^)]*\))?\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g;

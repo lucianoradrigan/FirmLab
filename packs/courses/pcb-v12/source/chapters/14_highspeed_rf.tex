@@ -426,6 +426,15 @@ For a simple connector-to-connector or connector-to-device RF path, define the v
 \item \textbf{Explain before tuning.} First investigate stackup, launch, connector/fixture, calibration, and fabrication tolerance. Do not immediately add matching components to compensate for a measurement whose boundary is not understood.
 \end{enumerate}
 
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=20mm,minimum height=11mm,align=center] (v1) at (0,0) {VNA\\port 1};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=18mm,minimum height=11mm,align=center] (c1) at (29,0) {cable};\node[draw=HBred,fill=HBlightred,rounded corners=1mm,minimum width=20mm,minimum height=11mm,align=center] (l1) at (54,0) {connector\\and launch};\node[draw=HBgreen,fill=HBlightgreen,rounded corners=1mm,minimum width=22mm,minimum height=11mm,align=center] (t) at (79,0) {50\,$\Omega$ line};\node[draw=HBred,fill=HBlightred,rounded corners=1mm,minimum width=20mm,minimum height=11mm,align=center] (l2) at (104,0) {connector\\and launch};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=18mm,minimum height=11mm,align=center] (c2) at (129,0) {cable};\draw[thick] (v1)--(c1);\draw[thick] (c1)--(l1);\draw[thick] (l1)--(t);\draw[thick] (t)--(l2);\draw[thick] (l2)--(c2);\draw[thick,->] (c2.east)--(143,0) node[right,align=left] {VNA\\port 2};\draw[HBnavy,very thick,dashed] (41.5,-12)--(41.5,14);\draw[HBnavy,very thick,dashed] (116.5,-12)--(116.5,14);\draw[<->,HBnavy,thick] (41.5,-10)--(116.5,-10) node[midway,below] {what is measured, and what the model must contain};\node[HBnavy] at (41.5,17) {plane 1};\node[HBnavy] at (116.5,17) {plane 2};
+\end{tikzpicture}
+\captionof{figure}{Where the measurement begins and ends. Calibrated at the cable ends, the instrument sees both connectors and their launches as well as the line. The model must contain the same pieces, between the same two planes, before the curves are compared.}\label{fig:rf-verification-planes}
+\end{minipage}
+\end{center}
+
 \begin{infobox}{Minimum RF evidence package}
 Keep the predicted Touchstone file, measured Touchstone file, stackup/fabrication revision, connector/launch drawing, VNA setup notes, and one overlay plot in the project release folder. That package allows a later revision to distinguish design changes from measurement-setup changes.
 \end{infobox}

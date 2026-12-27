@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mathLines, slug } from "./convert.ts";
-import { countSectioning, stripComment, tikzAlt } from "./latex.ts";
+import { captionedDrawings, countSectioning, stripComment, tikzAlt } from "./latex.ts";
 
 describe("latex", () => {
   it("strips comments but not escaped percent signs", () => {
@@ -25,6 +25,20 @@ describe("latex", () => {
 \end{tikzpicture}`;
     expect(tikzAlt(src)).toBe("Diagram: GPIO edge, ISR-safe queue, 50 %");
     expect(tikzAlt(String.raw`\begin{tikzpicture}\draw (0,0)--(1,1);\end{tikzpicture}`)).toBe("Diagram");
+  });
+});
+
+describe("a drawing's caption", () => {
+  it("stays with the drawing, with its label, also after the centre", () => {
+    const image = String.raw`\includegraphics{@tikz/ab12.svg}`;
+    expect(captionedDrawings(String.raw`a ${image}
+\captionof{figure}{Loss of 7\,W, \emph{not measured}.}\label{fig:x}
+b`)).toBe(String.raw`a \begin{figure}${image}\caption{Loss of 7\,W, \emph{not measured}.\label{fig:x}}\end{figure}
+b`);
+    expect(captionedDrawings(`${image}\n\\end{center}\n\\captionof{figure}{T}`)).toBe(
+      `\\begin{figure}${image}\\caption{T}\\end{figure}\n\\end{center}\n`,
+    );
+    expect(captionedDrawings(String.raw`${image} text \captionof{table}{T}`)).toBe(String.raw`${image} text \captionof{table}{T}`);
   });
 });
 

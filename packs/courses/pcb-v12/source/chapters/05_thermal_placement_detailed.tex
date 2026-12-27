@@ -1,8 +1,28 @@
 % Source Figure 4 and expanded discussion from PDF pp. 31-35.
 \subsection{Visual placement comparison: thermal and electrical constraints}\label{sec:thermal-placement-visual}
-The source's side-by-side converter example illustrates why merely clustering all power-stage parts can produce intense overlapping heat regions. The alternative arrangement seeks more useful copper spreading and thermal separation while keeping the high-frequency switching path compact. The images are design illustrations rather than a guarantee of particular temperatures.
-\handbookfigure[0.82\textwidth]{assets/thermal_source/fig04_poor_placement.jpg}{Placement with concentrated heat sources and challenging hot spots (source Fig.\ 4, p.\ 35, left detail). \label{fig:thermal-placement-poor}}
-\handbookfigure[0.82\textwidth]{assets/thermal_source/fig04_improved_placement.jpg}{Improved distribution of thermal sources with attention to high-$di/dt$ loops and cooling air (source Fig.\ 4, p.\ 35, right detail). \label{fig:thermal-placement-better}}
+Figures~\ref{fig:thermal-placement-poor} and~\ref{fig:thermal-placement-better} illustrate why merely clustering all power-stage parts can produce intense overlapping heat regions. The alternative arrangement seeks more useful copper spreading and thermal separation while keeping the high-frequency switching path compact. The images are design illustrations rather than a guarantee of particular temperatures.
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\draw[HBgray,fill=HBgreen!10] (0,0) rectangle (112,46);
+\foreach \y in {10,23,36} \draw[->,thick,dashed,HBblue] (-12,\y)--(-2,\y);\node[HBblue] at (-7,43) {air};
+\fill[HBred!22] (38,23) ellipse (32 and 20);
+\draw[draw=HBred,fill=HBlightred,rounded corners=.6mm] (18,24) rectangle (34,36);\node[align=center] at (26.0,30.0) {MOSFET};\draw[draw=HBred,fill=HBlightred,rounded corners=.6mm] (18,9) rectangle (34,21);\node[align=center] at (26.0,15.0) {MOSFET};\draw[draw=HBred,fill=HBlightred,rounded corners=.6mm] (37,13) rectangle (57,33);\node[align=center] at (47.0,23.0) {inductor};\draw[draw=HBnavy,fill=HBlightblue,rounded corners=.6mm] (62,24) rectangle (79,36);\node[align=center] at (70.5,30.0) {capacitor};\draw[draw=HBnavy,fill=HBlightblue,rounded corners=.6mm] (62,8) rectangle (79,20);\node[align=center] at (70.5,14.0) {voltage\\reference};\draw[draw=HBnavy,fill=HBlightblue,rounded corners=.6mm] (88,17) rectangle (104,29);\node[align=center] at (96.0,23.0) {output};
+\end{tikzpicture}
+\captionof{figure}{A placement that gathers the heat. The three hottest parts share one patch of copper, and their warm air reaches the capacitor and the voltage reference. Conceptual drawing: the shaded area is not a simulation.}\label{fig:thermal-placement-poor}
+\end{minipage}
+\end{center}
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\draw[HBgray,fill=HBgreen!10] (0,0) rectangle (112,46);
+\foreach \y in {10,23,36} \draw[->,thick,dashed,HBblue] (-12,\y)--(-2,\y);\node[HBblue] at (-7,43) {air};
+\fill[HBred!22] (22,31) ellipse (19 and 13);\fill[HBred!22] (61,31) ellipse (17 and 13);
+\draw[draw=HBred,fill=HBlightred,rounded corners=.6mm] (14,31.5) rectangle (30,40.5);\node[align=center] at (22.0,36.0) {MOSFET};\draw[draw=HBred,fill=HBlightred,rounded corners=.6mm] (14,21.5) rectangle (30,30.5);\node[align=center] at (22.0,26.0) {MOSFET};\draw[draw=HBnavy,fill=HBlightblue,rounded corners=.6mm] (34,25) rectangle (43,37);\node[align=center] at (38.5,31.0) {input\\cap.};\draw[draw=HBred,fill=HBlightred,rounded corners=.6mm] (51,21) rectangle (71,41);\node[align=center] at (61.0,31.0) {inductor};\draw[draw=HBnavy,fill=HBlightblue,rounded corners=.6mm] (80,25) rectangle (99,37);\node[align=center] at (89.5,31.0) {output\\capacitor};\draw[draw=HBnavy,fill=HBlightblue,rounded corners=.6mm] (6,3) rectangle (23,15);\node[align=center] at (14.5,9.0) {voltage\\reference};\draw[draw=HBnavy,fill=HBlightblue,rounded corners=.6mm] (80,5) rectangle (99,17);\node[align=center] at (89.5,11.0) {output};
+\end{tikzpicture}
+\captionof{figure}{The same parts, better spread. The switching loop is still short, the inductor has its own copper, and the reference is out of the warm air. No universal distance follows from this drawing: temperatures are verified in the real enclosure.}\label{fig:thermal-placement-better}
+\end{minipage}
+\end{center}
 
 \subsection{Compute an initial self- and mutual-heating estimate}\label{sec:thermal-coupling-example}
 For two interacting power components, the first-order relation in Eq.~\ref{eq:thermal-coupling} becomes

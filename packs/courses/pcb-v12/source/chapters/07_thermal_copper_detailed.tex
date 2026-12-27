@@ -7,8 +7,41 @@ R_{\theta,\mathrm{strip}}\simeq
 \]
 This is the \emph{one-dimensional longitudinal resistance of the copper strip alone}, not the complete PCB's junction-to-ambient resistance. It demonstrates that a small neck may severely restrict lateral heat transport even when the connected plane is extensive.
 
-\handbookfigure[0.90\textwidth]{assets/thermal_source/fig02_comparison_left.jpg}{Two initial copper-spreading arrangements, enlarged from the source's Fig.\ 2 (p.\ 22): isolated pad and narrow connecting path. \label{fig:thermal-source-copper-left}}
-\handbookfigure[0.90\textwidth]{assets/thermal_source/fig02_comparison_right.jpg}{Expanded copper arrangements including multilayer spreading, enlarged from the source's Fig.\ 2 (p.\ 22). Source figure temperatures are illustrative. \label{fig:thermal-source-copper-right}}
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\draw[HBgray,fill=HBgreen!12] (0,0) rectangle (50,40);\draw[HBgray,fill=HBgreen!12] (60,0) rectangle (122,40);
+\fill[HBred!75] (18,13) rectangle (32,27);\node[white,align=center] at (25,20) {hot\\pad};
+\node at (25,35.5) {isolated pad};
+\fill[HBred!75] (64,13) rectangle (78,27);\node[white,align=center] at (71,20) {hot\\pad};
+\fill[HBred!45] (78,19) rectangle (92,21);\fill[HBred!25] (92,4) rectangle (118,32);
+\node[align=center] at (105,18) {large\\plane};
+\node at (91,36) {narrow neck};
+\draw[<->] (78,16.5)--(92,16.5) node[midway,below] {10\,mm};
+\draw[->,HBnavy] (85,28)--(85,21.3);\node at (85,30) {1\,mm};
+\end{tikzpicture}
+\captionof{figure}{Two arrangements that waste copper, seen from above. Left: the pad has nowhere to spread its heat. Right: there is a large plane, but it is reached through a neck of 10\,mm by 1\,mm. With 35\,$\mu$m copper that neck alone is about 733\,$^\circ$C/W.}\label{fig:thermal-source-copper-left}
+\end{minipage}
+\end{center}
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\draw[HBgray,fill=HBgreen!12] (0,0) rectangle (54,40);
+\fill[HBred!25] (4,4) rectangle (50,32);\fill[HBred!75] (8,11) rectangle (22,25);\node[white,align=center] at (15,18) {hot\\pad};
+\foreach \a in {-32,-12,12,32} \draw[->,thick,HBred] (23,18)--++(\a:18);
+\node at (27,36) {wide connection};
+\begin{scope}[shift={(64,6)}]
+\fill[HBgreen!18] (0,0) rectangle (58,16);
+\fill[HBred!60] (2,15.4) rectangle (56,17);\fill[HBred!60] (2,-1) rectangle (56,.6);
+\foreach \x in {23,26,29,32,35} \fill[HBred!75] (\x-.6,0) rectangle (\x+.6,16);
+\fill[HBdark!85] (19,17.4) rectangle (39,24);
+\draw[->,thick,HBred] (18,16.2)--(6,16.2);\draw[->,thick,HBred] (40,16.2)--(52,16.2);\draw[->,thick,HBred] (22,-.2)--(6,-.2);\draw[->,thick,HBred] (36,-.2)--(52,-.2);
+\node at (29,30) {two planes, one net};
+\end{scope}
+\end{tikzpicture}
+\captionof{figure}{The same area put to work. Left: a wide connection lets the heat reach the whole plane. Right: seen from the side, vias take it to a second plane \emph{of the same net}. Conceptual drawing: how many degrees it lowers must be simulated or measured.}\label{fig:thermal-source-copper-right}
+\end{minipage}
+\end{center}
 
 \subsection{Copper thickness and board construction}\label{sec:thermal-copper-weight}
 The nominal weight-to-thickness convention is useful for an initial layout, but finished thickness must be verified with the board manufacturer.

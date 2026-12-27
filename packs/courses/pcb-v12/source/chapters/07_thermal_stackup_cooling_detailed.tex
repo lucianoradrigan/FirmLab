@@ -22,6 +22,24 @@ Through-thickness dielectric resistance is $R_{\theta,\mathrm{dielectric}}=L/(kA
 \subsection{Choose package and cooling architecture together}\label{sec:thermal-package-cooling}
 A bottom-cooled MOSFET primarily uses its PCB-facing thermal pad; a top-cooled package can couple into an external heat spreader or enclosure. An SO-8, DFN/QFN, TO-252, TO-263 or LFPAK-class package may differ sharply in electrical tab potential, lead geometry, exposed thermal interface and permitted cooling method. Do not select the package solely by $R_{\mathrm{DS(on)}}$ or by a nominal $R_{\theta JA}$ obtained on a different test board.
 
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\foreach \o in {0,68} {\fill[HBgreen!18] (\o,0) rectangle (\o+54,10);\fill[HBred!60] (\o+2,9.4) rectangle (\o+52,11);\fill[HBred!60] (\o+2,-1) rectangle (\o+52,.6);\fill[HBdark!85] (\o+15,11.6) rectangle (\o+39,20);}
+\foreach \x in {21,24,27,30,33} \fill[HBred!75] (\x-.6,0) rectangle (\x+.6,10);
+\fill[HBred] (20,12) rectangle (34,13.6);\fill[HBred] (88,18) rectangle (102,19.6);
+\fill[HBpurple!45] (83,20) rectangle (107,21.8);\fill[HBgray!55] (74,21.8) rectangle (116,25);\foreach \x in {76,82,88,94,100,106,112} \fill[HBgray!55] (\x,25) rectangle (\x+2,33);
+\draw[->,very thick,HBred] (27,13)--(27,2.5);\draw[->,thick,HBred] (18,-.2)--(6,-.2);\draw[->,thick,HBred] (36,-.2)--(48,-.2);
+\draw[->,very thick,HBred] (95,18.6)--(95,30);
+\foreach \x in {12,27,42} \draw[->,thick,dashed,HBblue] (\x,-3)--(\x,-10);
+\foreach \x in {80,91,103,111} \draw[->,thick,dashed,HBblue] (\x,34)--(\x,41);
+\node at (27,26) {cooled from below};\node at (95,45) {cooled from above};
+\node[anchor=west] at (108.5,18.2) {TIM};
+\end{tikzpicture}
+\captionof{figure}{The package decides on which side the heat leaves. Left: bottom-cooled, through the pad and the vias of the board. Right: top-cooled, through an interface material (TIM) into a heat sink or the enclosure. Conceptual section, not to scale.}\label{fig:thermal-cooling-side}
+\end{minipage}
+\end{center}
+
 The interface material itself has an idealized bulk contribution
 \begin{equation}\label{eq:thermal-tim}
 R_{\theta,\mathrm{TIM}}\simeq\frac{t_{\mathrm{bond}}}{k_{\mathrm{TIM}}A},

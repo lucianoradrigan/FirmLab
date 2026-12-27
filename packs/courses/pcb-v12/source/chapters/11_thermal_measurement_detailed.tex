@@ -1,8 +1,32 @@
 % Source pp. 50-55 and 65-70; measurement figure and new validation details.
 \subsection{Illustrated measurement bench and thermal evidence}\label{sec:thermal-measurement-setup}
-The source measurement figure combines a thermal camera, contact measurements, electrical power analyzers and a data logger. It is particularly useful because thermal characterization needs both \emph{heat-source power} and \emph{temperature response}; a hot spot image alone cannot determine why a component heated.
-\handbookfigure[0.96\textwidth]{assets/thermal_source/fig06_validation_top.jpg}{Reference thermal image and temperature-versus-time plots (source Fig.\ 6, p.\ 55, upper detail). \label{fig:thermal-validation-thermal-image}}
-\handbookfigure[0.96\textwidth]{assets/thermal_source/fig06_validation_instruments.jpg}{Example converter thermal test bench with electrical metrology, contact probes, IR imaging and data logging (source Fig.\ 6, p.\ 55, lower detail). \label{fig:thermal-validation-bench}}
+The bench of Figure~\ref{fig:thermal-validation-bench} combines a thermal camera, contact measurements, electrical power analyzers and a data logger. It is particularly useful because thermal characterization needs both \emph{heat-source power} and \emph{temperature response}; a hot spot image alone cannot determine why a component heated.
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\draw[HBgray,fill=HBblue!12] (0,0) rectangle (46,34);
+\fill[HBpurple!25] (20,18) ellipse (17 and 13);\fill[HBred!35] (20,18) ellipse (11 and 8);\fill[HBred!80] (20,18) ellipse (5 and 4);
+\draw[thick] (17,18)--(23,18);\draw[thick] (20,15)--(20,21);\node[anchor=west] at (30,30) {hot spot};\draw[->] (30,29)--(24,21);
+\node at (23,38) {camera image};
+\begin{scope}[shift={(66,0)}]
+\draw[->] (0,0)--(56,0) node[below left] {time};\draw[->] (0,0)--(0,36) node[above,xshift=4mm] {temperature};
+\draw[dashed,HBgray] (0,6)--(54,6);\node[HBgray,anchor=west] at (34,3) {ambient};
+\draw[very thick,HBred,domain=0:52,samples=60] plot (\x,{6+22*(1-exp(-\x/10))});
+\draw[<->,HBnavy] (47,6.6)--(47,27) node[midway,left] {rise};
+\draw[HBgreen,thick] (38,30.5)--(52,30.5);\node[HBgreen] at (42,33.5) {steady: read here};
+\end{scope}
+\end{tikzpicture}
+\captionof{figure}{Two views of the same test, both drawn and \emph{not measured}. Left: a thermal camera shows \emph{where} it is hot. Right: a logged temperature shows \emph{when} it stops rising. The value is read on the flat part, with its ambient temperature.}\label{fig:thermal-validation-thermal-image}
+\end{minipage}
+\end{center}
+\begin{center}
+\begin{minipage}{\textwidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,>=Latex,font=\footnotesize]
+\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=20mm,minimum height=11mm,align=center] (src) at (0,0) {supply};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=24mm,minimum height=11mm,align=center] (pin) at (28,0) {power meter\\in};\node[draw=HBred,fill=HBlightred,rounded corners=1mm,minimum width=26mm,minimum height=11mm,align=center] (dut) at (61,0) {board\\under test};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=24mm,minimum height=11mm,align=center] (pout) at (94,0) {power meter\\out};\node[draw=HBblue,fill=HBlightblue,rounded corners=1mm,minimum width=18mm,minimum height=11mm,align=center] (load) at (122,0) {load};\node[draw=HBpurple,fill=white,rounded corners=1mm,minimum width=24mm,minimum height=11mm,align=center] (cam) at (48,24) {thermal\\camera};\node[draw=HBpurple,fill=white,rounded corners=1mm,minimum width=28mm,minimum height=11mm,align=center] (tc) at (78,24) {thermocouple};\node[draw=HBgreen,fill=HBlightgreen,rounded corners=1mm,minimum width=70mm,minimum height=11mm,align=center] (log) at (61,-24) {logger: one clock for power, temperature and ambient};\draw[->,thick] (src)--(pin);\draw[->,thick] (pin)--(dut);\draw[->,thick] (dut)--(pout);\draw[->,thick] (pout)--(load);\draw[->,thick,dashed,HBpurple] (cam)--(dut);\draw[->,thick,dashed,HBpurple] (tc)--(dut);\draw[->,thick,HBgreen] (pin.south)--(28,-18);\draw[->,thick,HBgreen] (pout.south)--(94,-18);\draw[->,thick,HBgreen] (dut)--(log);
+\end{tikzpicture}
+\captionof{figure}{A bench that measures the cause and the effect together. The two power meters give the loss, $P_{in}-P_{out}$. The camera and the thermocouple give the temperature. One logger puts all of it on the same clock.}\label{fig:thermal-validation-bench}
+\end{minipage}
+\end{center}
 
 \subsection{Thermocouple attachment and camera emissivity}\label{sec:thermal-instrument-precision}
 Select thermocouple junction size and installation so it actually measures the intended device or copper surface. Excessive bead size, adhesive thickness, lead routing or direct airflow on the junction can bias the result. Electrically conductive probes must not short unrelated nets or exceed instrument common-mode and isolation ratings. For IR measurements, a reflective copper region can report reflected room radiation rather than the true copper temperature. Where safe, introduce a small high-emissivity reference surface and compare it with a calibrated contact sensor. Record emissivity, reflected-temperature assumptions, focus and camera angle when relevant.
