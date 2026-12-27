@@ -11,19 +11,22 @@ BOARD = "esp32-s3-devkitc1"
 FIRMWARE = Path(__file__).resolve().parents[3] / "packs/firmware"
 CELL_A = 1.625  # NCR18650B: 0.5C at most
 FAST = {"SDA": "8", "SCL": "9", "CHG_ON": "4"}
+# The page's Reset starts the plant again too; a restart of the ESP32 alone leaves the charger as it was.
+RESTART = ("void loop() {", "void loop() {\n  if (Serial.peek() == 'R') ESP.restart();")
 PROGRAMS = {
     "POT-05": (FIRMWARE / "esp32-arduino/labs/POT-05/src/main.cpp", "fast-node", FAST, {"charger": 3, "soc": 30}),
     "POT-10": (FIRMWARE / "esp32-arduino/labs/POT-10/src/main.cpp", "fast-node", {**FAST, "LOAD_ON": "10"}, {"charger": 3, "soc": 30, "gauge": 1, "load": 600}),
     "fast": (FIRMWARE / "power/fast/esp32-arduino/main.cpp", "fast-node", FAST, {"charger": 3, "soc": 30}),
+    "charge": (FIRMWARE / "power/charge/esp32-arduino/main.cpp", "charge-node", {"PGOOD": "4", "CHG": "5", "CHG_OFF": "6"}, {"chip": 2, "fast": 1, "soc": 30}),
 }
 
 
-def _start(ws, name, options=None, patch=None):
+def _start(ws, name, options=None, *patches):
     path, model, pins, base = PROGRAMS[name]
     source = path.read_text(encoding="utf-8")
-    if patch:
-        assert source.count(patch[0]) == 1, patch[0]
-        source = source.replace(*patch)
+    for old, new in patches:
+        assert source.count(old) == 1, old
+        source = source.replace(old, new)
     build = client.post("/api/build", json={"board": BOARD, "lab": "PROYECTO", "files": {"main.cpp": source}}).json()
     assert build["ok"], build["log"][-2000:]
     ws.send_text(json.dumps({"v": 1, "type": "device", "id": "system", "model": model, "pins": pins, "options": {**base, **(options or {})}}))
@@ -73,3 +76,18 @@ def test_hung_while_it_charges_the_charge_stops_and_the_board_restarts():
         _collect(ws, lambda s: any(a > 1.5 for a in _amps(s)), limit=900)
         seen = _collect(ws, lambda s: "rst:" in _serial(s), limit=1200)
         assert _amps(seen)[-1] == 0
+
+
+@docker
+def test_stopped_by_time_it_says_so_until_the_usb_is_unplugged():
+    with _emulate() as ws:
+        _start(ws, "charge", None, ("7UL * 3600 * 1000", "5000"), RESTART)
+        _collect(ws, lambda s: "detenido, demasiado tiempo" in _serial(s), limit=900)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "R"}))  # a restart of the ESP32 does not forget it
+        seen = _collect(ws, lambda s: "rst:" in _serial(s) and "detenido, demasiado tiempo" in _serial(s) and len(s) > 60, limit=900)
+        assert "carga completa" not in _serial(seen) and "cargando" not in _serial(seen) and max(_amps(seen), default=0) == 0
+        _knob(ws, supply=0)
+        _collect(ws, lambda s: "sin USB" in _serial(s), limit=900)
+        _knob(ws, supply=1)
+        seen = _collect(ws, lambda s: "cargador: cargando" in _serial(s) and _amps(s)[-1:] > [0], limit=900)
+        assert "carga completa" not in _serial(seen)

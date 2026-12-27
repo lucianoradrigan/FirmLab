@@ -492,7 +492,7 @@
       "card": "Precarga, corriente constante, tensión constante y corte, y qué pasa cuando algo anda mal.",
       "lead": "Una celda de litio no se carga conectándole una fuente. El cargador sigue una receta, y se detiene si la celda no la cumple.",
       "model": "Límites de las hojas del BQ24074 y de la NCR18650B. La curva de tensión, la resistencia y el calentamiento de la celda son ilustrativos.",
-      "program": "El BQ24074 carga solo. El programa lee sus dos pines de estado, reconoce el parpadeo a 2 Hz de una falla y pone un segundo límite de tiempo.",
+      "program": "El BQ24074 carga solo. El programa lee sus dos pines de estado, reconoce el parpadeo a 2 Hz de una falla y pone un segundo límite de tiempo: si lo pasa, detiene la carga y lo dice hasta que desconectes el USB.",
       "idea1": "Bajo 3,0 V entra suave, con la décima parte de la corriente. Luego corriente constante hasta 4,2 V, y luego tensión constante mientras la corriente baja sola.",
       "idea2": "Con una décima parte de la corriente termina: una celda de litio no se deja en flotación. Vuelve a cargar cuando cae 0,1 V.",
       "idea3": "En frío, el litio se deposita como metal en el electrodo y no vuelve; en calor, envejece y puede incendiarse. El termistor no es opcional.",

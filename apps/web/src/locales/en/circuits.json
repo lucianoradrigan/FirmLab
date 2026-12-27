@@ -490,7 +490,7 @@
       "card": "Precharge, constant current, constant voltage and cut-off, and what happens when something is wrong.",
       "lead": "A lithium cell is not charged by connecting a source to it. The charger follows a recipe, and stops when the cell does not match it.",
       "model": "Limits from the BQ24074 and NCR18650B sheets. The cell's voltage curve, resistance and heating are illustrative.",
-      "program": "The BQ24074 charges by itself. The program reads its two status pins, recognizes the 2 Hz blinking of a fault and puts a second time limit.",
+      "program": "The BQ24074 charges by itself. The program reads its two status pins, recognizes the 2 Hz blinking of a fault and puts a second time limit: past it, it stops the charge and says so until you unplug the USB.",
       "idea1": "Under 3.0 V it goes in gently, at a tenth of the current. Then constant current up to 4.2 V, and then constant voltage while the current falls by itself.",
       "idea2": "At a tenth of the current it ends: a lithium cell is not kept floating. It charges again when it falls 0.1 V.",
       "idea3": "Cold, the lithium settles on the electrode as metal and does not go back; hot, it ages and can catch fire. The thermistor is not optional.",
