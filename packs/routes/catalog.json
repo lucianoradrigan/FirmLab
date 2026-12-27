@@ -8101,8 +8101,8 @@
    "route": "/pcb/tutorials/guided-kicad-mini-tutorial-i-2c-pull-ups-connector-esd-and",
    "kind": "tutorial",
    "title": {
-    "en": "I^2C pull-ups, connector ESD and placement",
-    "es": "I^2C pull-ups, connector ESD and placement"
+    "en": "I²C pull-ups, connector ESD and placement",
+    "es": "I²C pull-ups, connector ESD and placement"
    },
    "text": {
     "en": "Guided KiCad mini-tutorial 8.8 of the PCB handbook.",
@@ -8209,8 +8209,8 @@
    "route": "/pcb/tutorials/guided-kicad-mini-tutorial-50-omega-rf-microstrip-and-connector",
    "kind": "tutorial",
    "title": {
-    "en": "50-\\Omega RF microstrip and connector launch",
-    "es": "50-\\Omega RF microstrip and connector launch"
+    "en": "50-Ω RF microstrip and connector launch",
+    "es": "50-Ω RF microstrip and connector launch"
    },
    "text": {
     "en": "Guided KiCad mini-tutorial 14.18 of the PCB handbook.",

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310" width="600" height="310">
+<rect width="600" height="310" fill="#fbfbf9"/>
+<rect x="20.0" y="20.0" width="560.0" height="56.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<circle cx="56.0" cy="48.0" r="19" fill="#1d2433" stroke="none" stroke-width="2"/>
+<text x="56.0" y="56.0" font-family="sans-serif" font-size="24" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+<text x="96.0" y="56.0" font-family="sans-serif" font-size="24" fill="#1d2433" text-anchor="start" font-weight="bold">Ω</text>
+<text x="560.0" y="56.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="end">J1  J2</text>
+<rect x="20.0" y="90.0" width="560.0" height="56.0" rx="8" fill="#fff" stroke="#1b4f9c" stroke-width="3"/>
+<circle cx="56.0" cy="118.0" r="19" fill="#1b4f9c" stroke="none" stroke-width="2"/>
+<text x="56.0" y="126.0" font-family="sans-serif" font-size="24" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+<text x="96.0" y="126.0" font-family="sans-serif" font-size="24" fill="#1d2433" text-anchor="start" font-weight="bold">24 V · 100 mA</text>
+<text x="560.0" y="126.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="end">J1</text>
+<rect x="20.0" y="160.0" width="560.0" height="56.0" rx="8" fill="#fff" stroke="#2b7a4b" stroke-width="3"/>
+<circle cx="56.0" cy="188.0" r="19" fill="#2b7a4b" stroke="none" stroke-width="2"/>
+<text x="56.0" y="196.0" font-family="sans-serif" font-size="24" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+<text x="96.0" y="196.0" font-family="sans-serif" font-size="24" fill="#1d2433" text-anchor="start" font-weight="bold">12 V, 0 → 3 A</text>
+<text x="560.0" y="196.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="end">J2</text>
+<rect x="20.0" y="230.0" width="560.0" height="56.0" rx="8" fill="#fff" stroke="#b35c00" stroke-width="3"/>
+<circle cx="56.0" cy="258.0" r="19" fill="#b35c00" stroke="none" stroke-width="2"/>
+<text x="56.0" y="266.0" font-family="sans-serif" font-size="24" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+<text x="96.0" y="266.0" font-family="sans-serif" font-size="24" fill="#1d2433" text-anchor="start" font-weight="bold">mV  ·  °C</text>
+<text x="560.0" y="266.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="end">C8  ·  U1</text>
+</svg>

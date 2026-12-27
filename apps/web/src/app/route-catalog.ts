@@ -11,7 +11,7 @@ import { HELP_IDS, helpPage } from "@/features/help/help-pages";
 import { CALCULATORS } from "@/features/pcb/calculators";
 import { protocolPath } from "@/features/protocols/paths";
 import { protocolList } from "@/platform/protocol-registry";
-import { texTitle } from "@/features/theory/tex-title";
+import { texTitle } from "@/domain/tex-title";
 
 // The route catalog (packs/routes/catalog.json): every page of the platform that PhD Radrigan may link
 // to, with its title and a line about it in English and Spanish, and the boards it is for. The

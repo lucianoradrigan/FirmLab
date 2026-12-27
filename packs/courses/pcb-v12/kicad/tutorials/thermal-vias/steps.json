@@ -1,0 +1,722 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-design-a-thermal-via-array-without",
+ "label": "7.12",
+ "states": {
+  "t0-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 24,
+   "text": {
+    "en": "The parts in place, with nothing routed",
+    "es": "Los componentes en su lugar, sin trazar"
+   }
+  },
+  "t1-routed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 6,
+   "text": {
+    "en": "The signals routed, the heat with no way out",
+    "es": "Las señales trazadas, el calor sin salida"
+   }
+  },
+  "t2-array": {
+   "erc": [],
+   "drc": [
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling"
+   ],
+   "unrouted": 6,
+   "text": {
+    "en": "16 vias under the solder mask, still without planes",
+    "es": "16 vías bajo la máscara, todavía sin planos"
+   }
+  },
+  "t3-open-in-pad": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "The same heat, with open vias inside the solder",
+    "es": "El mismo calor, con vías abiertas dentro de la soldadura"
+   }
+  },
+  "t4-release": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Vias and planes, checked",
+    "es": "Vías y planos, revisados"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "In the schematic, find the number and net of the exposed pad: 17, GND. Press F8, select the pad on the board, press E and read its net.",
+    "es": "En el esquemático, busca el número y la red del pad expuesto: 17, GND. Pulsa F8, selecciona el pad en la placa, pulsa E y lee su red."
+   },
+   "keys": [
+    "F8",
+    "E"
+   ],
+   "picture": {
+    "after": {
+     "shot": "pad"
+    },
+    "alt": {
+     "en": "Pad Properties of pad 17: net GND, 3.4 × 5 mm",
+     "es": "Pad Properties del pad 17: red GND, 3,4 × 5 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       96,
+       430,
+       34
+      ],
+      "text": {
+       "en": "Number 17.",
+       "es": "El número 17."
+      }
+     },
+     {
+      "at": [
+       12,
+       136,
+       430,
+       34
+      ],
+      "text": {
+       "en": "The net that the data sheet asks for. In a MOSFET it is usually the drain.",
+       "es": "La red que pide la hoja de datos. En un MOSFET suele ser el drenador."
+      }
+     },
+     {
+      "at": [
+       12,
+       314,
+       430,
+       36
+      ],
+      "text": {
+       "en": "3.4 × 5 mm of copper.",
+       "es": "3,4 × 5 mm de cobre."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     60,
+     446,
+     330
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "rise"
+    },
+    "alt": {
+     "en": "Estimated temperature rise with exposed pad, 49 °C, and without it, 124 °C",
+     "es": "Aumento de temperatura estimado con pad expuesto, 49 °C, y sin él, 124 °C"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       40,
+       500,
+       80
+      ],
+      "text": {
+       "en": "DRV8833 with exposed pad (PWP).",
+       "es": "DRV8833 con pad expuesto (PWP)."
+      }
+     },
+     {
+      "at": [
+       14,
+       150,
+       570,
+       84
+      ],
+      "text": {
+       "en": "The same chip without it (PW). Data sheet values, on TI's test board.",
+       "es": "El mismo chip sin él (PW). Valores de la hoja, en la placa de prueba de TI."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "The same net in three places: data sheet, schematic and pad.",
+    "es": "La misma red en tres lugares: hoja de datos, esquemático y pad."
+   },
+   "mistake": {
+    "en": "Joining to GND the pad of a MOSFET because GND cools better. That is a short circuit.",
+    "es": "Unir a GND el pad de un MOSFET porque GND enfría mejor. Eso es un cortocircuito."
+   },
+   "state": "t0-placed",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "In Board Setup, open Constraints. Compare minimum hole, via diameter and annular ring with your fabricator's table, and choose one via: 0.6 mm with a 0.3 mm hole.",
+    "es": "En Board Setup, abre Constraints. Compara agujero mínimo, diámetro de vía y anillo con la tabla de tu fabricante, y elige una vía: 0,6 mm con agujero de 0,3 mm."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Design Rules",
+    "Constraints"
+   ],
+   "picture": {
+    "after": {
+     "shot": "constraints"
+    },
+    "alt": {
+     "en": "Constraints page with minimum via 0.5 mm, hole 0.3 mm and ring 0.1 mm",
+     "es": "Página Constraints con vía mínima de 0,5 mm, agujero de 0,3 mm y anillo de 0,1 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       225,
+       170,
+       410,
+       84
+      ],
+      "text": {
+       "en": "Ring and diameter.",
+       "es": "Anillo y diámetro."
+      }
+     },
+     {
+      "at": [
+       225,
+       380,
+       410,
+       40
+      ],
+      "text": {
+       "en": "Smallest hole.",
+       "es": "Agujero más chico."
+      }
+     }
+    ],
+    "phone": [
+     210,
+     0,
+     430,
+     440
+    ]
+   },
+   "see": {
+    "en": "0.6 mm via, 0.3 mm hole: a ring of 0.15 mm.",
+    "es": "Vía de 0,6 mm y agujero de 0,3 mm: un anillo de 0,15 mm."
+   },
+   "mistake": {
+    "en": "Copying the 0.2 mm of the data sheet without asking. It may cost more, or not be made at all.",
+    "es": "Copiar los 0,2 mm de la hoja de datos sin preguntar. Puede costar más o no fabricarse."
+   },
+   "state": "t1-routed"
+  },
+  "s0-2": {
+   "do": {
+    "en": "Estimate one via: length ÷ (conductivity × π × diameter × plating). With 1.6 mm, 0.3 mm and 25 µm it gives 174 K/W. Divide by the number of vias.",
+    "es": "Estima una vía: largo ÷ (conductividad × π × diámetro × metalizado). Con 1,6 mm, 0,3 mm y 25 µm da 174 K/W. Divide por la cantidad de vías."
+   },
+   "picture": {
+    "after": {
+     "drawing": "count"
+    },
+    "alt": {
+     "en": "Thermal resistance of the array against the number of vias: 174, 44, 19 and 11 K/W",
+     "es": "Resistencia térmica del arreglo según la cantidad de vías: 174, 44, 19 y 11 K/W"
+    },
+    "marks": [
+     {
+      "at": [
+       72,
+       40,
+       150,
+       250
+      ],
+      "text": {
+       "en": "The first vias help the most.",
+       "es": "Las primeras vías son las que más ayudan."
+      }
+     },
+     {
+      "at": [
+       240,
+       232,
+       330,
+       78
+      ],
+      "text": {
+       "en": "From 9 to 16 you gain only 8 K/W.",
+       "es": "De 9 a 16 se ganan solo 8 K/W."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "16 vias: about 11 K/W, counting only their copper.",
+    "es": "16 vías: unos 11 K/W, contando solo su cobre."
+   },
+   "mistake": {
+    "en": "Taking it for the resistance of the whole path. Solder, planes and air are missing, and they are usually more.",
+    "es": "Tomarlo por la resistencia de todo el camino. Faltan soldadura, planos y aire, que suelen ser más."
+   },
+   "state": "t1-routed"
+  },
+  "s0-3": {
+   "do": {
+    "en": "Place the vias on the copper of pad 17: four rows of four, every 0.8 mm. Select each one, press E and check that its net is GND.",
+    "es": "Coloca las vías sobre el cobre del pad 17: cuatro filas de cuatro, cada 0,8 mm. Selecciona cada una, pulsa E y revisa que su red sea GND."
+   },
+   "keys": [
+    "V",
+    "E"
+   ],
+   "picture": {
+    "before": {
+     "state": "t1-routed",
+     "view": "front",
+     "crop": [
+      110.5,
+      108.4,
+      13,
+      9.2
+     ]
+    },
+    "after": {
+     "state": "t2-array",
+     "view": "front",
+     "crop": [
+      110.5,
+      108.4,
+      13,
+      9.2
+     ]
+    },
+    "alt": {
+     "en": "The driver before and after placing 16 vias on its pad",
+     "es": "El driver antes y después de colocar 16 vías en su pad"
+    },
+    "marks": [
+     {
+      "at": [
+       115.2,
+       110.2,
+       3.6,
+       1.95
+      ],
+      "text": {
+       "en": "Eight vias above…",
+       "es": "Ocho vías arriba…"
+      }
+     },
+     {
+      "at": [
+       115.2,
+       113.9,
+       3.6,
+       1.95
+      ],
+      "text": {
+       "en": "…and eight below, all in GND.",
+       "es": "…y ocho abajo, todas en GND."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "via"
+    },
+    "alt": {
+     "en": "Properties of a via: net GND, 0.6 mm with a 0.3 mm hole",
+     "es": "Propiedades de una vía: red GND, 0,6 mm con agujero de 0,3 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       8,
+       24,
+       440,
+       34
+      ],
+      "text": {
+       "en": "Net: GND.",
+       "es": "Red: GND."
+      }
+     },
+     {
+      "at": [
+       8,
+       286,
+       250,
+       72
+      ],
+      "text": {
+       "en": "Diameter and hole.",
+       "es": "Diámetro y agujero."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     460,
+     380
+    ]
+   },
+   "see": {
+    "en": "16 vias. DRC still calls them loose: on the other side there is no copper yet.",
+    "es": "16 vías. El DRC todavía las llama sueltas: al otro lado aún no hay cobre."
+   },
+   "mistake": {
+    "en": "Vias too close together. The holes cut the copper and the DRC warns: hole to hole, 0.25 mm at least.",
+    "es": "Vías demasiado juntas. Los agujeros cortan el cobre y el DRC avisa: entre agujeros, 0,25 mm como mínimo."
+   },
+   "state": "t2-array",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-4": {
+   "do": {
+    "en": "Decide where each via goes. Under the solder mask, an ordinary via is enough. Inside the solder window, it must be filled and capped: ask for it and pay for it.",
+    "es": "Decide dónde va cada vía. Bajo la máscara basta una vía común. Dentro de la ventana de soldadura debe ir rellena y tapada: pídelo y págalo."
+   },
+   "picture": {
+    "before": {
+     "state": "t3-open-in-pad",
+     "view": "front",
+     "crop": [
+      110.5,
+      108.4,
+      13,
+      9.2
+     ]
+    },
+    "after": {
+     "state": "t4-release",
+     "view": "front",
+     "crop": [
+      110.5,
+      108.4,
+      13,
+      9.2
+     ]
+    },
+    "alt": {
+     "en": "Vias inside the solder window, before, and under the mask, after",
+     "es": "Vías dentro de la ventana de soldadura, antes, y bajo la máscara, después"
+    },
+    "marks": [
+     {
+      "at": [
+       115.7,
+       111.75,
+       2.6,
+       2.5
+      ],
+      "text": {
+       "en": "The solder window: 2.46 × 2.31 mm, without holes.",
+       "es": "La ventana de soldadura: 2,46 × 2,31 mm, sin agujeros."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Both boards pass the DRC. Only the second one is assembled well with ordinary vias.",
+    "es": "Las dos placas pasan el DRC. Solo la segunda se monta bien con vías comunes."
+   },
+   "mistake": {
+    "en": "Trusting the DRC for this. It does not know that the solder runs through an open hole.",
+    "es": "Confiar en el DRC para esto. No sabe que la soldadura se va por un agujero abierto."
+   },
+   "state": "t3-open-in-pad",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-5": {
+   "do": {
+    "en": "Draw GND zones on both sides. In the Connections tab of pad 17 choose Solid. Press B to fill: the bottom plane is the radiator.",
+    "es": "Dibuja zonas de GND en las dos caras. En la pestaña Connections del pad 17 elige Solid. Pulsa B para rellenar: el plano de abajo es el radiador."
+   },
+   "keys": [
+    "B"
+   ],
+   "picture": {
+    "after": {
+     "state": "t4-release",
+     "view": "back",
+     "crop": [
+      99.4,
+      99.4,
+      42.2,
+      27.2
+     ]
+    },
+    "alt": {
+     "en": "The bottom side, a whole GND plane with the vias of the driver",
+     "es": "La cara de abajo, un plano de GND entero con las vías del driver"
+    },
+    "marks": [
+     {
+      "at": [
+       115,
+       110.3,
+       4,
+       5.5
+      ],
+      "text": {
+       "en": "Here the heat arrives.",
+       "es": "Aquí llega el calor."
+      }
+     },
+     {
+      "at": [
+       102.6,
+       117.6,
+       20,
+       6.8
+      ],
+      "text": {
+       "en": "And it spreads: no track cuts the plane.",
+       "es": "Y se reparte: ninguna pista corta el plano."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "pad-zones"
+    },
+    "alt": {
+     "en": "Connections tab of pad 17 with Solid pad connection",
+     "es": "Pestaña Connections del pad 17 con conexión Solid"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       408,
+       302,
+       38
+      ],
+      "text": {
+       "en": "Solid: without spokes.",
+       "es": "Solid: sin brazos."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     380,
+     460,
+     170
+    ]
+   },
+   "see": {
+    "en": "16 vias inside solid copper, and 0 loose vias.",
+    "es": "16 vías dentro de cobre macizo y 0 vías sueltas."
+   },
+   "mistake": {
+    "en": "Leaving thermal relief on this pad. Its four spokes are good for soldering by hand, not for taking heat away.",
+    "es": "Dejar alivio térmico en este pad. Sus cuatro brazos sirven para soldar a mano, no para sacar calor."
+   },
+   "state": "t4-release",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "Show only F.Mask and F.Paste. Check that the vias are outside the paste, that pin 1 is marked, and that nobody has enlarged the openings.",
+    "es": "Muestra solo F.Mask y F.Paste. Revisa que las vías queden fuera de la pasta, que el pin 1 esté marcado y que nadie haya agrandado las aberturas."
+   },
+   "picture": {
+    "after": {
+     "shot": "paste"
+    },
+    "alt": {
+     "en": "The driver with only mask, paste and silkscreen visible",
+     "es": "El driver con solo máscara, pasta y serigrafía visibles"
+    },
+    "marks": [
+     {
+      "at": [
+       436,
+       360,
+       130,
+       142
+      ],
+      "text": {
+       "en": "Two windows of paste, not one: less solder, and it can breathe.",
+       "es": "Dos ventanas de pasta y no una: menos soldadura, y puede respirar."
+      }
+     },
+     {
+      "at": [
+       426,
+       302,
+       148,
+       46
+      ],
+      "text": {
+       "en": "The vias, outside.",
+       "es": "Las vías, afuera."
+      }
+     },
+     {
+      "at": [
+       272,
+       286,
+       40,
+       38
+      ],
+      "text": {
+       "en": "Pin 1.",
+       "es": "El pin 1."
+      }
+     }
+    ],
+    "phone": [
+     250,
+     180,
+     440,
+     420
+    ]
+   },
+   "see": {
+    "en": "Paste and vias do not touch each other.",
+    "es": "La pasta y las vías no se tocan."
+   },
+   "mistake": {
+    "en": "Enlarging the paste «so that it cools more». The chip floats on the solder and its pins lift.",
+    "es": "Agrandar la pasta «para que enfríe más». El chip flota sobre la soldadura y sus pines se levantan."
+   },
+   "state": "t4-release",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-7": {
+   "do": {
+    "en": "Run the Design Rules Checker with parity. Look at the section and write down what only a prototype can answer: temperature of the case, of the air and of the closed box.",
+    "es": "Ejecuta el Design Rules Checker con paridad. Mira el corte y anota lo que solo responde un prototipo: temperatura del encapsulado, del aire y de la caja cerrada."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker"
+   ],
+   "picture": {
+    "after": {
+     "drawing": "path"
+    },
+    "alt": {
+     "en": "Section of the board: the heat goes from the chip through the solder and the vias to the bottom plane",
+     "es": "Corte de la placa: el calor va del chip por la soldadura y las vías al plano de abajo"
+    },
+    "marks": [
+     {
+      "at": [
+       248,
+       162,
+       104,
+       24
+      ],
+      "text": {
+       "en": "Solder, only in the window.",
+       "es": "Soldadura, solo en la ventana."
+      }
+     },
+     {
+      "at": [
+       200,
+       180,
+       54,
+       146
+      ],
+      "text": {
+       "en": "Vias under the mask, with air inside.",
+       "es": "Vías bajo la máscara, con aire adentro."
+      }
+     },
+     {
+      "at": [
+       40,
+       304,
+       520,
+       50
+      ],
+      "text": {
+       "en": "The plane spreads the heat.",
+       "es": "El plano reparte el calor."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "drc"
+    },
+    "alt": {
+     "en": "DRC of the finished board: zero in the three tabs",
+     "es": "DRC de la placa terminada: cero en las tres pestañas"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       48,
+       456,
+       32
+      ],
+      "text": {
+       "en": "0, 0 and 0.",
+       "es": "0, 0 y 0."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     480,
+     200
+    ]
+   },
+   "see": {
+    "en": "DRC 0, and a list of what is not verified yet.",
+    "es": "DRC 0 y una lista de lo que aún no está verificado."
+   },
+   "mistake": {
+    "en": "Writing «it does not overheat» because the sum came out well. No temperature has been measured here.",
+    "es": "Escribir «no se calienta» porque la cuenta dio bien. Aquí no se ha medido ninguna temperatura."
+   },
+   "state": "t4-release"
+  }
+ }
+}

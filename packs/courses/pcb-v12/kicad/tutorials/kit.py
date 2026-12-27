@@ -41,12 +41,13 @@ def symbol(lib_id: str, project_libs: dict[str, str] | None = None) -> tuple[str
             raise KeyError(f"{lib}:{n}")
         return g.raw_block(text, m.start() + 2)
 
-    own = block(name)
-    parent = re.search(r'\(extends "([^"]+)"\)', own)
-    if parent:
-        base = block(parent[1])
-        assert "(extends" not in base[:400], lib_id
-        base = base.replace(f'(symbol "{parent[1]}"', f'(symbol "{name}"', 1).replace(f'(symbol "{parent[1]}_', f'(symbol "{name}_')
+    def whole(n: str) -> str:
+        own = block(n)
+        parent = re.search(r'\(extends "([^"]+)"\)', own[:400])
+        if not parent:
+            return own
+        base = whole(parent[1])
+        base = base.replace(f'(symbol "{parent[1]}"', f'(symbol "{n}"', 1).replace(f'(symbol "{parent[1]}_', f'(symbol "{n}_')
         for m in re.finditer(r'\n\t\t\(property "([^"]+)"', own):
             mine = g.raw_block(own, m.start() + 3)
             at = re.search(r'\n\t\t\(property "' + re.escape(m[1]) + '"', base)
@@ -57,7 +58,9 @@ def symbol(lib_id: str, project_libs: dict[str, str] | None = None) -> tuple[str
                 first = re.search(r'\n\t\t\(symbol "', base)
                 assert first
                 base = base[: first.start()] + "\n\t\t" + mine + base[first.start():]
-        own = base
+        return base
+
+    own = whole(name)
     return own.replace(f'(symbol "{name}"', f'(symbol "{lib_id}"', 1), g.parse(own)
 
 
@@ -80,6 +83,8 @@ class Part:
     #: where the reference and value go, from the symbol's place
     text: Point = (3.81, 0)
     dnp: bool = False
+    #: False for what is copper and nothing else, such as a test point
+    bom: bool = True
     fields: dict[str, str] = dataclasses.field(default_factory=dict)
     stub: float = 2.54
     stubs: dict[str, float] = dataclasses.field(default_factory=dict)
@@ -154,7 +159,7 @@ def _sheet(project: str, s: Sheet, sheet_id: str, path: str, counter: dict[str, 
         hidden = " (hide yes)" if hide else ""
         return f"\t\t(property {q(name)} {q(value)} (at {fmt(at[0])} {fmt(at[1])} {fmt(angle)}){hidden} {_eff(1.27, justify)})"
 
-    def sym(lib_id, ref, value, footprint, at, angle, power=False, value_at=None, text=(3.81, 0.0), dnp=False, fields=None):
+    def sym(lib_id, ref, value, footprint, at, angle, power=False, value_at=None, text=(3.81, 0.0), dnp=False, bom=True, fields=None):
         if lib_id not in caches:
             caches[lib_id], trees[lib_id] = symbol(lib_id, libs)
         tree = trees[lib_id]
@@ -162,7 +167,7 @@ def _sheet(project: str, s: Sheet, sheet_id: str, path: str, counter: dict[str, 
         # Fields turn with the symbol: ask for the angle that leaves them horizontal.
         level = 0 if angle % 180 == 0 else 90
         lines = [f"\t(symbol (lib_id {q(lib_id)}) (at {fmt(at[0])} {fmt(at[1])} {fmt(angle)}) (unit 1)",
-                 f"\t\t(exclude_from_sim no) (in_bom {yes}) (on_board {yes}) (dnp {'yes' if dnp else 'no'})",
+                 f"\t\t(exclude_from_sim no) (in_bom {yes if bom else 'no'}) (on_board {yes}) (dnp {'yes' if dnp else 'no'})",
                  f"\t\t(uuid {q(uid(project, 'sym', ref))})",
                  prop("Reference", ref, (at[0] + text[0], at[1] + text[1] - 1.27), power, level, "left"),
                  prop("Value", value, value_at or (at[0] + text[0], at[1] + text[1] + 1.27), power and value_at is None, level, "" if value_at else "left"),
@@ -222,7 +227,7 @@ def _sheet(project: str, s: Sheet, sheet_id: str, path: str, counter: dict[str, 
         sym("power:PWR_FLAG", f"#FLG{counter['n']:03d}", "PWR_FLAG", "", at, 0 if net == "GND" else 180, power=True)
 
     for ref, p in s.parts.items():
-        sym(p.sym, ref, p.value, p.fp, p.at, p.rot, text=p.text, dnp=p.dnp, fields=p.fields)
+        sym(p.sym, ref, p.value, p.fp, p.at, p.rot, text=p.text, dnp=p.dnp, bom=p.bom, fields=p.fields)
         done: set[Point] = set()
         for n in g.pins_of(trees[p.sym]):
             key = f"{ref}.{n}"
@@ -622,8 +627,9 @@ class Design:
             if t.GetNetname() in names:
                 self.b.Delete(t)
 
-    def done(self) -> pcbnew.BOARD:
-        pcbnew.ZONE_FILLER(self.b).Fill(self.b.Zones())
+    def done(self, fill: bool = True) -> pcbnew.BOARD:
+        if fill:
+            pcbnew.ZONE_FILLER(self.b).Fill(self.b.Zones())
         g.stable_uuids(self.b, self.project)
         return self.b
 

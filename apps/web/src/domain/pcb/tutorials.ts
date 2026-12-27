@@ -1,3 +1,4 @@
+import { texTitle } from "@/domain/tex-title";
 import type { Block, CourseIndex, Inline, UnitEntry } from "@firmlab/pack-schema/theory";
 
 // The PCB handbook's guided KiCad tutorials (chapters/tutorials/*.tex) as labs: the reader ticks
@@ -11,7 +12,7 @@ export interface TutorialEntry {
   readonly unit: UnitEntry;
   /** "8.8": the section number in the handbook. */
   readonly n: string | undefined;
-  /** The title without the "Guided KiCad mini-tutorial:" lead. */
+  /** The title without the "Guided KiCad mini-tutorial:" lead, and its TeX as text. */
   readonly short: string;
   readonly kind: "tutorial" | "laboratory" | "challenge";
 }
@@ -25,7 +26,7 @@ export function tutorialsOf(index: CourseIndex): TutorialEntry[] {
       const m = TUTORIAL.exec(unit.title);
       if (!m) return [];
       const kind = m[2] === "laboratory" ? "laboratory" : m[2] ? "tutorial" : "challenge";
-      return [{ unit, n: unit.n, short: capitalise(unit.title.replace(/^[^:]*:\s*/, "")), kind } as const];
+      return [{ unit, n: unit.n, short: texTitle(capitalise(unit.title.replace(/^[^:]*:\s*/, ""))), kind } as const];
     }),
   );
 }

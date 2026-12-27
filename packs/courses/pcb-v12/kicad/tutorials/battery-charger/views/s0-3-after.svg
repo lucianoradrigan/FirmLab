@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" width="600" height="330">
+<rect width="600" height="330" fill="#fbfbf9"/>
+<rect x="20.0" y="40.0" width="170.0" height="84.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<text x="105.0" y="78.0" font-family="sans-serif" font-size="23" fill="#1d2433" text-anchor="middle" font-weight="bold">USB-C</text>
+<text x="105.0" y="106.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">5 V</text>
+<rect x="230.0" y="40.0" width="170.0" height="84.0" rx="8" fill="#fff" stroke="#1b4f9c" stroke-width="3"/>
+<text x="315.0" y="78.0" font-family="sans-serif" font-size="23" fill="#1b4f9c" text-anchor="middle" font-weight="bold">MCP73831</text>
+<text x="315.0" y="106.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">500 mA</text>
+<rect x="230.0" y="220.0" width="170.0" height="84.0" rx="8" fill="#fff" stroke="#2b7a4b" stroke-width="3"/>
+<text x="315.0" y="258.0" font-family="sans-serif" font-size="23" fill="#2b7a4b" text-anchor="middle" font-weight="bold">TLV755P</text>
+<text x="315.0" y="286.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">3.3 V</text>
+<rect x="20.0" y="220.0" width="170.0" height="84.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<text x="105.0" y="258.0" font-family="sans-serif" font-size="23" fill="#1d2433" text-anchor="middle" font-weight="bold">Load</text>
+<text x="105.0" y="286.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">≤ 500 mA</text>
+<path d="M190.0 82.0L226.0 82.0" stroke="#1d2433" stroke-width="3" fill="none"/>
+<path d="M226.0 82.0L216.1 86.8L216.1 77.2Z" fill="#1d2433" stroke="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M400.0 82.0L470.0 82.0" stroke="#1b4f9c" stroke-width="4" fill="none"/>
+<path d="M400.0 262.0L470.0 262.0" stroke="#2b7a4b" stroke-width="4" fill="none"/>
+<path d="M230.0 262.0L194.0 262.0" stroke="#2b7a4b" stroke-width="3" fill="none"/>
+<path d="M194.0 262.0L203.9 257.2L203.9 266.8Z" fill="#2b7a4b" stroke="none" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="470.0" cy="82.0" r="8" fill="#1b4f9c" stroke="none" stroke-width="2"/>
+<circle cx="470.0" cy="262.0" r="8" fill="#2b7a4b" stroke="none" stroke-width="2"/>
+<circle cx="510.0" cy="172.0" r="9" fill="#1d2433" stroke="none" stroke-width="2"/>
+<path d="M510.0 172.0L472.0 92.0" stroke="#1b4f9c" stroke-width="7" fill="none"/>
+<text x="478.0" y="62.0" font-family="sans-serif" font-size="21" fill="#1b4f9c" text-anchor="middle" font-weight="bold">CHARGE</text>
+<text x="478.0" y="300.0" font-family="sans-serif" font-size="21" fill="#2b7a4b" text-anchor="middle" font-weight="bold">RUN</text>
+<path d="M510.0 172.0L540.0 172.0" stroke="#1d2433" stroke-width="3" fill="none"/>
+<rect x="540.0" y="132.0" width="40.0" height="80.0" rx="4" fill="#f2e2b6" stroke="#1d2433" stroke-width="2"/>
+<rect x="551.0" y="124.0" width="18.0" height="8.0" rx="0" fill="#1d2433" stroke="none" stroke-width="2"/>
+<text x="560.0" y="180.0" font-family="sans-serif" font-size="26" fill="#1d2433" text-anchor="middle" font-weight="bold">+</text>
+</svg>

@@ -13,12 +13,7 @@ def _state(name, scratch, *, gnd=True, supply=True, bus=True, stitch=True, cut=F
     d = node.board(name, scratch, parts)
     node.route(d)
     if stitch:
-        # Beside each via of the bus, around J3 and along the edges.
-        beside = [(t.GetPosition().x / 1e6, t.GetPosition().y / 1e6) for t in d.b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname().endswith(BUS)]
-        x0, y0, x1, y1 = node.BOX
-        edges = [(x, y1 - 1.2) for x in range(120, 162, 8)] + [(x, y) for x in (x0 + 1.2, x1 - 1.2) for y in range(110, 144, 8)]
-        assert d.stitch("GND", beside) == len(beside)
-        d.stitch("GND", [(107.2, 136.6), (117.2, 142.6), (107.2, 142.6), *edges], 1.5)
+        node.stitch(d)
     if not rest:
         d.without(*(n for n in d.nets if not n.startswith("unconnected") and not n.endswith(("GND", "3V3", *BUS))))
     d.without(*([] if gnd else ["GND"]), *([] if supply else ["3V3"]), *([] if bus else BUS))

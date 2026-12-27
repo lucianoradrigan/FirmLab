@@ -123,9 +123,18 @@ REFS = {"J1": (108.6, 113.0), "D1": (111.5, 112.2), "C1": (106.9, 117.5), "U1": 
 MINIMUM = {"min_clearance": 0.127, "min_track_width": 0.127, "min_via_diameter": 0.45, "min_through_hole_diameter": 0.2, "min_copper_edge_clearance": 0.3}
 
 
-def comps(project: str) -> tuple[str, dict[str, str], dict]:
+#: What to buy: only a release needs it.
+MPN = {"U1": "AP2112K-3.3TRG1", "U2": "ESP32-S3-WROOM-1-N8", "U3": "SHT31-DIS-B2.5KS", "D1": "SS14", "J1": "B2B-PH-K-S", "J3": "SM04B-SRSS-TB"}
+
+
+def comps(project: str, *, rev: str = "1", mpn: bool = False) -> tuple[str, dict[str, str], dict]:
     """The finished schematic, and what KiCad reads in it."""
-    main, others = sheets(project, root(), {"Power": power(True), "MCU": mcu(), "Sensors_IO": sensors()})
+    children = {"Power": power(True), "MCU": mcu(), "Sensors_IO": sensors()}
+    if mpn:
+        for s in children.values():
+            for ref, p in s.parts.items():
+                p.fields["MPN"] = MPN.get(ref, "")
+    main, others = sheets(project, root(), children, rev=rev)
     return main, others, netlist(project, main, others)
 
 
@@ -145,6 +154,15 @@ def route(d: Design, *, bus: bool = True) -> None:
     assert not [p for p in d.drop("GND") + d.drop("3V3") if p != "U3.2"]
     left = d.route(skip=["GND", "3V3", *([] if bus else ["I2C_SDA", "I2C_SCL"])])
     assert not left, left
+
+
+def stitch(d: Design) -> None:
+    """GND vias beside each via of the bus, around J3 and along the edges."""
+    beside = [(t.GetPosition().x / 1e6, t.GetPosition().y / 1e6) for t in d.b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname().endswith(("I2C_SDA", "I2C_SCL"))]
+    x0, y0, x1, y1 = BOX
+    edges = [(x, y1 - 1.2) for x in range(120, 162, 8)] + [(x, y) for x in (x0 + 1.2, x1 - 1.2) for y in range(110, 144, 8)]
+    assert d.stitch("GND", beside) == len(beside)
+    d.stitch("GND", [(107.2, 136.6), (117.2, 142.6), (107.2, 142.6), *edges], 1.5)
 
 
 def planes(d: Design) -> None:

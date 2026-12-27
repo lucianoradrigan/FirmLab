@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 470" width="600" height="470">
+<rect width="600" height="470" fill="#fbfbf9"/>
+<rect x="24.0" y="21.0" width="24.0" height="17.0" rx="3" fill="#e0b04a" stroke="none" stroke-width="2"/>
+<rect x="24.0" y="17.0" width="11.0" height="6.0" rx="2" fill="#e0b04a" stroke="none" stroke-width="2"/>
+<text x="58.0" y="36.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start" font-weight="bold">release/RevA/</text>
+<rect x="57.0" y="52.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="88.0" y="70.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">NOTES.txt</text>
+<rect x="57.0" y="86.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="88.0" y="104.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">MANIFEST.txt</text>
+<rect x="57.0" y="120.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="88.0" y="138.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">…-bom.csv</text>
+<rect x="54.0" y="157.0" width="24.0" height="17.0" rx="3" fill="#e0b04a" stroke="none" stroke-width="2"/>
+<rect x="54.0" y="153.0" width="11.0" height="6.0" rx="2" fill="#e0b04a" stroke="none" stroke-width="2"/>
+<text x="88.0" y="172.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">assembly/</text>
+<rect x="87.0" y="188.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="118.0" y="206.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">…-pos.csv</text>
+<rect x="54.0" y="225.0" width="24.0" height="17.0" rx="3" fill="#e0b04a" stroke="none" stroke-width="2"/>
+<rect x="54.0" y="221.0" width="11.0" height="6.0" rx="2" fill="#e0b04a" stroke="none" stroke-width="2"/>
+<text x="88.0" y="240.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">gerber/</text>
+<rect x="87.0" y="256.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="118.0" y="274.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">F_Cu, In1_Cu, In2_Cu, B_Cu .gbr</text>
+<rect x="87.0" y="290.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="118.0" y="308.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">F_Mask, B_Mask, F_Paste .gbr</text>
+<rect x="87.0" y="324.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="118.0" y="342.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">F_Silkscreen, B_Silkscreen .gbr</text>
+<rect x="87.0" y="358.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="118.0" y="376.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">Edge_Cuts .gbr, job .gbrjob</text>
+<rect x="87.0" y="392.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="118.0" y="410.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">PTH.drl, NPTH.drl</text>
+<rect x="57.0" y="426.0" width="17.0" height="21.0" rx="2" fill="#fff" stroke="#1d2433" stroke-width="1.6"/>
+<text x="88.0" y="444.0" font-family="sans-serif" font-size="22" fill="#1d2433" text-anchor="start">reports/checks.txt</text>
+</svg>

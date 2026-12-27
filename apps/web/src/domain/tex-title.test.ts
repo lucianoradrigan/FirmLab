@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { texTitle } from "./tex-title";
+import { texTitle } from "@/domain/tex-title";
 
 describe("texTitle", () => {
   it("shows the handbooks' TeX titles as text", () => {

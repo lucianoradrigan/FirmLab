@@ -1,0 +1,285 @@
+{
+ "kicad": "10.0.8",
+ "states": {
+  "f0-schematic": {
+   "zip": "f0-schematic.zip",
+   "bytes": 8725,
+   "erc": 0,
+   "board": false,
+   "schematic": true
+  },
+  "f1-placed": {
+   "zip": "f1-placed.zip",
+   "bytes": 17974,
+   "erc": 0,
+   "drc": 0,
+   "unrouted": 20,
+   "board": true,
+   "schematic": true
+  },
+  "f2-reference": {
+   "zip": "f2-reference.zip",
+   "bytes": 32171,
+   "erc": 0,
+   "drc": 0,
+   "unrouted": 9,
+   "board": true,
+   "schematic": true
+  },
+  "f3-routed": {
+   "zip": "f3-routed.zip",
+   "bytes": 32817,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "picture": {
+    "phoneMarks": [
+     [
+      0.0294,
+      0.1333,
+      0.5294,
+      0.8333
+     ],
+     null
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-0-after.webp",
+      "w": 1240,
+      "h": 721,
+      "bytes": 49800
+     },
+     "phone": {
+      "src": "s0-0-after-s.webp",
+      "w": 720,
+      "h": 318,
+      "bytes": 14558
+     }
+    },
+    "marks": [
+     [
+      0.2568,
+      0.3721,
+      0.2432,
+      0.2907
+     ],
+     [
+      0.25,
+      0.6744,
+      0.473,
+      0.2326
+     ]
+    ]
+   }
+  },
+  "s0-1": {
+   "picture": {
+    "after": {
+     "wide": {
+      "src": "s0-1-after.svg",
+      "w": 600,
+      "h": 380,
+      "bytes": 4566
+     }
+    },
+    "marks": [
+     [
+      0.14,
+      0.1316,
+      0.2667,
+      0.1579
+     ],
+     [
+      0.5833,
+      0.2895,
+      0.3567,
+      0.5158
+     ]
+    ]
+   }
+  },
+  "s0-2": {
+   "picture": {
+    "after": {
+     "wide": {
+      "src": "s0-2-after.svg",
+      "w": 600,
+      "h": 380,
+      "bytes": 4527
+     }
+    },
+    "marks": [
+     [
+      0.1267,
+      0.1211,
+      0.1,
+      0.7
+     ],
+     [
+      0.4933,
+      0.1158,
+      0.2,
+      0.1579
+     ]
+    ]
+   }
+  },
+  "s0-3": {
+   "picture": {
+    "after": {
+     "wide": {
+      "src": "s0-3-after.webp",
+      "w": 1030,
+      "h": 510,
+      "bytes": 23866
+     }
+    },
+    "marks": [
+     [
+      0.2755,
+      0.4669,
+      0.2018,
+      0.2131
+     ],
+     [
+      0.858,
+      0.1103,
+      0.0871,
+      0.7503
+     ]
+    ]
+   }
+  },
+  "s0-4": {
+   "picture": {
+    "after": {
+     "wide": {
+      "src": "s0-4-after.webp",
+      "w": 851,
+      "h": 517,
+      "bytes": 24946
+     }
+    },
+    "marks": [
+     [
+      0.2044,
+      0.2871,
+      0.3581,
+      0.329
+     ],
+     [
+      0.6791,
+      0.3419,
+      0.1999,
+      0.2604
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-4-before.webp",
+      "w": 851,
+      "h": 517,
+      "bytes": 15554
+     }
+    }
+   }
+  },
+  "s0-5": {
+   "picture": {
+    "after": {
+     "wide": {
+      "src": "s0-5-after.webp",
+      "w": 1030,
+      "h": 510,
+      "bytes": 38216
+     }
+    },
+    "marks": [
+     [
+      0.1196,
+      0.4716,
+      0.3624,
+      0.0926
+     ],
+     [
+      0.5691,
+      0.2678,
+      0.2981,
+      0.3983
+     ]
+    ],
+    "before": {
+     "wide": {
+      "src": "s0-5-before.webp",
+      "w": 1030,
+      "h": 510,
+      "bytes": 32528
+     }
+    }
+   }
+  },
+  "s0-6": {
+   "picture": {
+    "phoneMarks": [
+     [
+      0.0778,
+      0.381,
+      0.3333,
+      0.2381
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "s0-6-after.webp",
+      "w": 1240,
+      "h": 800,
+      "bytes": 94360
+     },
+     "phone": {
+      "src": "s0-6-after-s.webp",
+      "w": 720,
+      "h": 336,
+      "bytes": 22546
+     }
+    },
+    "marks": [
+     [
+      0.1048,
+      0.475,
+      0.2419,
+      0.125
+     ]
+    ]
+   },
+   "also": {
+    "after": {
+     "wide": {
+      "src": "s0-6-also-after.svg",
+      "w": 600,
+      "h": 330,
+      "bytes": 1735
+     }
+    },
+    "marks": [
+     [
+      0.4,
+      0.497,
+      0.2,
+      0.2
+     ],
+     [
+      0.1667,
+      0.7212,
+      0.6667,
+      0.103
+     ]
+    ]
+   }
+  }
+ }
+}

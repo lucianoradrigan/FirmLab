@@ -19,6 +19,8 @@ describe("PCB tutorials", () => {
     expect(tutorials).toHaveLength(16);
     expect(tutorials.map((t) => t.kind).filter((k) => k !== "tutorial")).toEqual(["laboratory", "laboratory", "laboratory", "challenge"]);
     expect(tutorials[0]?.short).toBe("A hierarchical sensor-node schematic");
+    // Titles show their TeX as text.
+    expect(tutorials.find((t) => t.n === "8.8")?.short).toBe("I²C pull-ups, connector ESD and placement");
   });
 
   it("gives every tutorial steps to tick and a design check", () => {

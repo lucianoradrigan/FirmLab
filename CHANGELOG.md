@@ -5,7 +5,9 @@
 
 ## Unreleased — Line P: PCB labs, power and visual KiCad
 
-- **KiCad tutorials you can see:** the hierarchical schematic, the stackup, GND and return paths, and DRC show each
+- **KiCad tutorials you can see:** the hierarchical schematic, a project library with its own QFN, the stackup, GND and return paths,
+  thermal vias, a battery charger, two layouts of a buck converter, pull-ups and ESD of an I²C connector, serial links, the filter
+  and the noise of an ADC, a USB pair, a 50 Ω line, DRC, the release to the factory and the final challenge that joins them show each
   of their steps with KiCad 10's own window before and after, what you must see, the usual mistake, the menus in English and
   Spanish, a short clip where something moves, and the project of that step to open in KiCad. The handbook's
   whole text stays one click away. Each one has a film of 60 to 90 s made from its own steps. At the end, KiCad checks your board (with the API) or a list does.

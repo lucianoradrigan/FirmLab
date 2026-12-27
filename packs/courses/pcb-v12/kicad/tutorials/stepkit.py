@@ -19,6 +19,7 @@ import json
 import subprocess
 import sys
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -34,6 +35,10 @@ class NetClass:
     clearance: float = 0.2
     via: float = 0.6
     drill: float = 0.3
+    #: The colour of its wires in the schematic, "rgb(200, 0, 0)".
+    color: str = ""
+    #: More of its entry in the project file: {"tuning_profile": …}.
+    more: dict = dataclasses.field(default_factory=dict)
 
 
 @dataclasses.dataclass
@@ -57,6 +62,8 @@ class State:
     stackup: str = ""
     #: More of the project file, merged into it: {"net_settings": {…}}.
     project: dict = dataclasses.field(default_factory=dict)
+    #: Writes more files once the project is on disk, given its folder and name: what KiCad exports from it.
+    finish: Callable[[Path, str], None] | None = None
 
 
 def project_json(name: str, s: State) -> str:
@@ -68,7 +75,7 @@ def project_json(name: str, s: State) -> str:
     for c in s.classes:
         # The default class carries the lowest priority; the first named one wins over the next.
         settings["classes"].append({"name": c.name, "clearance": c.clearance, "track_width": c.track, "via_diameter": c.via,
-                                    "via_drill": c.drill, "priority": len(settings["classes"]) - 1})
+                                    "via_drill": c.drill, "priority": len(settings["classes"]) - 1} | ({"schematic_color": c.color} if c.color else {}) | c.more)
     settings["netclass_patterns"] = [{"netclass": cls, "pattern": net} for net, cls in s.assign.items()]
     _merge(base, s.project)
     return json.dumps(base, indent=2) + "\n"
@@ -106,6 +113,8 @@ def write(folder: Path, name: str, s: State) -> list[Path]:
             pcb.write_text(text.replace("\n\t(setup\n", f"\n\t(setup\n{s.stackup}", 1), encoding="utf-8")
         (folder / f"{name}.kicad_pro").write_text(project_json(name, s), encoding="utf-8")
         out.append(pcb)
+    if s.finish:
+        s.finish(folder, name)
     return sorted(out)
 
 

@@ -5,7 +5,9 @@
 
 ## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
 
-- **Tutoriales de KiCad que se ven:** el esquemático jerárquico, el apilado, GND y retorno, y DRC muestran cada uno
+- **Tutoriales de KiCad que se ven:** el esquemático jerárquico, una librería del proyecto con su QFN, el apilado, GND y
+  retorno, vías térmicas, un cargador de batería, dos trazados de un convertidor buck, pull-ups y ESD de un conector I²C, enlaces
+  serie, el filtro y el ruido de un ADC, un par USB, una línea de 50 Ω, DRC, la entrega a fábrica y el desafío final que los une muestran cada uno
   de sus pasos con la ventana real de KiCad 10 antes y después, lo que debes ver, el error típico, los menús en inglés y
   en español, un clip corto donde algo se mueve y el proyecto de ese paso para abrirlo en KiCad. El texto completo
   del handbook queda a un clic. Cada uno trae un video de 60 a 90 s armado con sus propios pasos. Al final, KiCad revisa tu placa (con el API) o lo hace una lista de control.

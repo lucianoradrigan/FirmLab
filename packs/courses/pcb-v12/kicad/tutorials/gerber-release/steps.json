@@ -1,0 +1,858 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-verified-gerber-drill-and-assembly",
+ "label": "10.18",
+ "states": {
+  "g0-unfilled": {
+   "erc": [],
+   "drc": [
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling",
+    "via_dangling"
+   ],
+   "unrouted": 53,
+   "text": {
+    "en": "Rev A before filling the zones",
+    "es": "Rev A antes de rellenar las zonas"
+   }
+  },
+  "g1-checked": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Rev A, checked",
+    "es": "Rev A, revisada"
+   }
+  },
+  "g2-release": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Rev A with its release folder",
+    "es": "Rev A con su carpeta de entrega"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Mark the version before you export: in Page Settings write Rev A. In the fabrication notes write layers and their order, thickness and copper.",
+    "es": "Marca la versión antes de exportar: en Page Settings escribe Rev A. En las notas de fabricación escribe capas y su orden, grosor y cobre."
+   },
+   "path": [
+    "File",
+    "Page Settings..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "page"
+    },
+    "alt": {
+     "en": "Page Settings with revision A and the title Telemetry_Node",
+     "es": "Page Settings con la revisión A y el título Telemetry_Node"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       184,
+       460,
+       42
+      ],
+      "text": {
+       "en": "The revision. KiCad copies it into each Gerber file.",
+       "es": "La revisión. KiCad la copia en cada archivo Gerber."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "state": "g1-checked",
+     "view": "notes",
+     "crop": [
+      99,
+      99,
+      64,
+      64
+     ]
+    },
+    "alt": {
+     "en": "The board with its fabrication notes below",
+     "es": "La placa con sus notas de fabricación debajo"
+    },
+    "marks": [
+     {
+      "at": [
+       99.6,
+       147.4,
+       62,
+       13.4
+      ],
+      "text": {
+       "en": "Six lines that the factory can read without opening KiCad.",
+       "es": "Seis líneas que la fábrica puede leer sin abrir KiCad."
+      }
+     }
+    ],
+    "phone": [
+     99,
+     140,
+     64,
+     23
+    ]
+   },
+   "see": {
+    "en": "The same Rev A in Page Settings, in the silkscreen and in the notes.",
+    "es": "La misma Rev A en Page Settings, en la serigrafía y en las notas."
+   },
+   "mistake": {
+    "en": "Exporting «the latest one» without a mark. In a month nobody will know which files made the board.",
+    "es": "Exportar «la última» sin marcarla. En un mes nadie sabrá qué archivos hicieron la placa."
+   },
+   "state": "g1-checked"
+  },
+  "s0-1": {
+   "do": {
+    "en": "Press B to fill the zones. Open the Design Rules Checker, tick refill and schematic parity, run it and keep the report with Save.",
+    "es": "Pulsa B para rellenar las zonas. Abre el Design Rules Checker, marca el rellenado y la paridad con el esquemático, ejecútalo y guarda el informe con Save."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker"
+   ],
+   "keys": [
+    "B"
+   ],
+   "picture": {
+    "after": {
+     "shot": "drc"
+    },
+    "alt": {
+     "en": "DRC with refill and parity ticked: zero in the three tabs",
+     "es": "DRC con rellenado y paridad marcados: cero en las tres pestañas"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       10,
+       722,
+       30
+      ],
+      "text": {
+       "en": "Both ticked. Parity only appears if you open the board from the project.",
+       "es": "Las dos marcadas. La paridad solo aparece si abres la placa desde el proyecto."
+      }
+     },
+     {
+      "at": [
+       14,
+       48,
+       456,
+       32
+      ],
+      "text": {
+       "en": "Zero in the three tabs.",
+       "es": "Cero en las tres pestañas."
+      }
+     },
+     {
+      "at": [
+       788,
+       408,
+       90,
+       38
+      ],
+      "text": {
+       "en": "Save…: the report travels with the release.",
+       "es": "Save…: el informe viaja con la entrega."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     480,
+     200
+    ]
+   },
+   "also": {
+    "before": {
+     "state": "g0-unfilled",
+     "view": "front",
+     "crop": [
+      99.4,
+      99.4,
+      63.2,
+      46.2
+     ]
+    },
+    "after": {
+     "state": "g1-checked",
+     "view": "front",
+     "crop": [
+      99.4,
+      99.4,
+      63.2,
+      46.2
+     ]
+    },
+    "alt": {
+     "en": "The front side before and after filling the zones",
+     "es": "La cara frontal antes y después de rellenar las zonas"
+    },
+    "marks": [
+     {
+      "at": [
+       99.6,
+       99.6,
+       62.8,
+       45.8
+      ],
+      "text": {
+       "en": "With B, the copper of the zones appears and joins its vias.",
+       "es": "Con B aparece el cobre de las zonas y se une a sus vías."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "0 violations, 0 unconnected and 0 of parity.",
+    "es": "0 infracciones, 0 sin conectar y 0 de paridad."
+   },
+   "mistake": {
+    "en": "Running DRC with the zones empty: here it gives 53 unconnected items and 52 loose vias that are not real.",
+    "es": "Ejecutar el DRC con las zonas vacías: aquí da 53 elementos sin conectar y 52 vías sueltas que no son reales."
+   },
+   "state": "g1-checked",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-2": {
+   "do": {
+    "en": "Open the 3D Viewer. Check connectors, polarity and collisions. Then, in the PCB Editor, check that Edge.Cuts closes and measures 62 × 45 mm.",
+    "es": "Abre el 3D Viewer. Revisa conectores, polaridad y choques. Después, en el PCB Editor, comprueba que Edge.Cuts cierra y mide 62 × 45 mm."
+   },
+   "path": [
+    "View",
+    "3D Viewer"
+   ],
+   "picture": {
+    "after": {
+     "shot": "viewer"
+    },
+    "alt": {
+     "en": "KiCad's 3D Viewer with the finished board",
+     "es": "El 3D Viewer de KiCad con la placa terminada"
+    },
+    "marks": [
+     {
+      "at": [
+       143,
+       240,
+       76,
+       72
+      ],
+      "text": {
+       "en": "J1 at the edge, with its mouth free.",
+       "es": "J1 en el borde, con la boca libre."
+      }
+     },
+     {
+      "at": [
+       224,
+       226,
+       72,
+       42
+      ],
+      "text": {
+       "en": "D1: the line on its body is the cathode, pin 1.",
+       "es": "D1: la raya de su cuerpo es el cátodo, el pin 1."
+      }
+     },
+     {
+      "at": [
+       220,
+       532,
+       84,
+       64
+      ],
+      "text": {
+       "en": "J3 looks outside.",
+       "es": "J3 mira hacia afuera."
+      }
+     }
+    ],
+    "phone": [
+     130,
+     140,
+     440,
+     480
+    ]
+   },
+   "see": {
+    "en": "No part sits on top of another, and each connector can be plugged in.",
+    "es": "Ningún componente queda sobre otro y cada conector se puede enchufar."
+   },
+   "mistake": {
+    "en": "Trusting that a part without a 3D model fits. The viewer cannot collide with what it does not have.",
+    "es": "Confiar en que cabe un componente sin modelo 3D. El visor no puede chocar con lo que no tiene."
+   },
+   "state": "g1-checked",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-3": {
+   "do": {
+    "en": "Open Plot. In Plot format choose Gerber, and in Output directory write release/RevA/gerber: a relative path, with the revision.",
+    "es": "Abre Plot. En Plot format elige Gerber y en Output directory escribe release/RevA/gerber: una ruta relativa, con la revisión."
+   },
+   "path": [
+    "File",
+    "Plot..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "plot"
+    },
+    "alt": {
+     "en": "Plot dialog with the Gerber format and the folder release/RevA/gerber",
+     "es": "Diálogo Plot con el formato Gerber y la carpeta release/RevA/gerber"
+    },
+    "marks": [
+     {
+      "at": [
+       6,
+       4,
+       228,
+       38
+      ],
+      "text": {
+       "en": "The format.",
+       "es": "El formato."
+      }
+     },
+     {
+      "at": [
+       6,
+       48,
+       996,
+       36
+      ],
+      "text": {
+       "en": "The folder: inside the project, one per revision.",
+       "es": "La carpeta: dentro del proyecto, una por revisión."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     480,
+     200
+    ]
+   },
+   "see": {
+    "en": "The path does not begin with / nor with C:. The project can be moved to another computer.",
+    "es": "La ruta no empieza con / ni con C:. El proyecto se puede llevar a otro computador."
+   },
+   "mistake": {
+    "en": "Always exporting to the same folder. The old files stay mixed with the new ones.",
+    "es": "Exportar siempre a la misma carpeta. Los archivos viejos quedan mezclados con los nuevos."
+   },
+   "state": "g1-checked"
+  },
+  "s0-4": {
+   "do": {
+    "en": "Tick the four copper layers, both masks, both silkscreens and Edge.Cuts. Add F.Paste if a stencil will be made. Leave Plot drawing sheet unticked.",
+    "es": "Marca las cuatro capas de cobre, las dos máscaras, las dos serigrafías y Edge.Cuts. Suma F.Paste si habrá esténcil. Deja sin marcar Plot drawing sheet."
+   },
+   "path": [
+    "File",
+    "Plot..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "plot"
+    },
+    "alt": {
+     "en": "Plot dialog with the layers of a four-layer board ticked",
+     "es": "Diálogo Plot con las capas de una placa de cuatro capas marcadas"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       124,
+       176,
+       94
+      ],
+      "text": {
+       "en": "The four copper layers.",
+       "es": "Las cuatro capas de cobre."
+      }
+     },
+     {
+      "at": [
+       14,
+       262,
+       176,
+       138
+      ],
+      "text": {
+       "en": "Paste, silkscreens and masks.",
+       "es": "Pasta, serigrafías y máscaras."
+      }
+     },
+     {
+      "at": [
+       14,
+       492,
+       176,
+       24
+      ],
+      "text": {
+       "en": "The edge of the board.",
+       "es": "El borde de la placa."
+      }
+     },
+     {
+      "at": [
+       416,
+       124,
+       264,
+       64
+      ],
+      "text": {
+       "en": "No drawing sheet, and no silkscreen on the pads.",
+       "es": "Sin marco de dibujo y sin serigrafía sobre los pads."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     100,
+     420,
+     440
+    ]
+   },
+   "see": {
+    "en": "Ten layers ticked. B.Paste is not: nothing is soldered on that side.",
+    "es": "Diez capas marcadas. B.Paste no: en esa cara no se suelda nada."
+   },
+   "mistake": {
+    "en": "Forgetting In1.Cu and In2.Cu. The board would come out without GND or 3V3 planes.",
+    "es": "Olvidar In1.Cu e In2.Cu. La placa saldría sin planos de GND ni de 3V3."
+   },
+   "state": "g1-checked"
+  },
+  "s0-5": {
+   "do": {
+    "en": "Press Plot. Then press Generate Drill Files…, choose Excellon in millimetres, with the same origin, and leave plated and non-plated holes in separate files.",
+    "es": "Pulsa Plot. Después pulsa Generate Drill Files…, elige Excellon en milímetros, con el mismo origen, y deja los agujeros metalizados y no metalizados en archivos separados."
+   },
+   "path": [
+    "File",
+    "Plot...",
+    "Generate Drill Files..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "drill"
+    },
+    "alt": {
+     "en": "Generate Drill Files with Excellon, absolute origin and millimetres",
+     "es": "Generate Drill Files con Excellon, origen absoluto y milímetros"
+    },
+    "marks": [
+     {
+      "at": [
+       10,
+       84,
+       100,
+       24
+      ],
+      "text": {
+       "en": "Excellon: ask your fabricator if they accept it.",
+       "es": "Excellon: pregunta a tu fabricante si lo acepta."
+      }
+     },
+     {
+      "at": [
+       352,
+       84,
+       330,
+       76
+      ],
+      "text": {
+       "en": "The same origin and unit as the Gerbers.",
+       "es": "El mismo origen y unidad que los Gerber."
+      }
+     },
+     {
+      "at": [
+       34,
+       158,
+       204,
+       26
+      ],
+      "text": {
+       "en": "Unticked: one file for PTH and another for NPTH.",
+       "es": "Sin marcar: un archivo para PTH y otro para NPTH."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     440,
+     330
+    ]
+   },
+   "see": {
+    "en": "Two .drl files beside the .gbr ones.",
+    "es": "Dos archivos .drl junto a los .gbr."
+   },
+   "mistake": {
+    "en": "Moving a via and exporting only the Gerbers again. The holes stay where they were before.",
+    "es": "Mover una vía y volver a exportar solo los Gerber. Los agujeros quedan donde estaban antes."
+   },
+   "state": "g2-release"
+  },
+  "s0-6": {
+   "do": {
+    "en": "If they will assemble the board, open Component Placement and generate the positions in millimetres. Compare origin, sides and rotations with what your assembler asks.",
+    "es": "Si van a montar la placa, abre Component Placement y genera las posiciones en milímetros. Compara origen, caras y giros con lo que pide tu montador."
+   },
+   "path": [
+    "File",
+    "Fabrication Outputs",
+    "Component Placement (.pos, .gbr)..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "position"
+    },
+    "alt": {
+     "en": "Component Placement dialog: millimetres and only SMD parts",
+     "es": "Diálogo Component Placement: milímetros y solo componentes SMD"
+    },
+    "marks": [
+     {
+      "at": [
+       8,
+       44,
+       492,
+       34
+      ],
+      "text": {
+       "en": "Its own folder.",
+       "es": "Su propia carpeta."
+      }
+     },
+     {
+      "at": [
+       8,
+       126,
+       354,
+       34
+      ],
+      "text": {
+       "en": "Millimetres.",
+       "es": "Milímetros."
+      }
+     },
+     {
+      "at": [
+       12,
+       170,
+       208,
+       24
+      ],
+      "text": {
+       "en": "Only what the machine places: SMD.",
+       "es": "Solo lo que coloca la máquina: SMD."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     440,
+     390
+    ]
+   },
+   "see": {
+    "en": "One row per part: reference, X, Y, rotation and side.",
+    "es": "Una fila por componente: referencia, X, Y, giro y cara."
+   },
+   "mistake": {
+    "en": "Assuming that 0° means the same for everybody. Check the rotation of a diode and of an IC before accepting.",
+    "es": "Suponer que 0° significa lo mismo para todos. Revisa el giro de un diodo y de un integrado antes de aceptar."
+   },
+   "state": "g2-release"
+  },
+  "s0-7": {
+   "do": {
+    "en": "In the Schematic Editor, open Generate Bill of Materials. Include quantity, manufacturer's part number (MPN) and DNP, and export.",
+    "es": "En el Schematic Editor, abre Generate Bill of Materials. Incluye cantidad, número de parte del fabricante (MPN) y DNP, y exporta."
+   },
+   "path": [
+    "Tools",
+    "Generate Bill of Materials..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "bom"
+    },
+    "alt": {
+     "en": "Bill of materials with quantity, value, footprint and MPN",
+     "es": "Lista de materiales con cantidad, valor, huella y MPN"
+    },
+    "marks": [
+     {
+      "at": [
+       862,
+       120,
+       82,
+       440
+      ],
+      "text": {
+       "en": "MPN. Empty for resistors and capacitors: say which ones may be used.",
+       "es": "MPN. Vacío en resistencias y condensadores: di cuáles se pueden usar."
+      }
+     },
+     {
+      "at": [
+       10,
+       208,
+       190,
+       28
+      ],
+      "text": {
+       "en": "Equal parts in one row, with their quantity.",
+       "es": "Los iguales en una fila, con su cantidad."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     85,
+     440,
+     310
+    ]
+   },
+   "see": {
+    "en": "15 rows, and each IC and connector to buy with its MPN.",
+    "es": "15 filas, y cada integrado y conector por comprar con su MPN."
+   },
+   "mistake": {
+    "en": "Writing only «10k» or «1u». Tolerance, voltage and size are missing, and the buyer will guess.",
+    "es": "Escribir solo «10k» o «1u». Faltan tolerancia, tensión y tamaño, y quien compra va a adivinar."
+   },
+   "state": "g2-release",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-8": {
+   "do": {
+    "en": "Open the exported files in GerbView, not the board. Overlay copper, edge and holes, then the mask. Measure the outline.",
+    "es": "Abre en GerbView los archivos exportados, no la placa. Superpón cobre, borde y agujeros, y después la máscara. Mide el contorno."
+   },
+   "picture": {
+    "after": {
+     "shot": "gerbview"
+    },
+    "alt": {
+     "en": "GerbView with F.Cu, Edge.Cuts and the drill file, one over another",
+     "es": "GerbView con F.Cu, Edge.Cuts y el archivo de taladros superpuestos"
+    },
+    "marks": [
+     {
+      "at": [
+       884,
+       155,
+       330,
+       72
+      ],
+      "text": {
+       "en": "Three files: copper, edge and holes.",
+       "es": "Tres archivos: cobre, borde y agujeros."
+      }
+     },
+     {
+      "at": [
+       742,
+       252,
+       44,
+       184
+      ],
+      "text": {
+       "en": "Each hole in the centre of its pad.",
+       "es": "Cada agujero en el centro de su pad."
+      }
+     },
+     {
+      "at": [
+       112,
+       164,
+       712,
+       518
+      ],
+      "text": {
+       "en": "The edge, closed around the copper.",
+       "es": "El borde, cerrado alrededor del cobre."
+      }
+     }
+    ],
+    "phone": [
+     560,
+     140,
+     680,
+     440
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "gerbview-mask"
+    },
+    "alt": {
+     "en": "GerbView with the front mask over the copper",
+     "es": "GerbView con la máscara frontal sobre el cobre"
+    },
+    "marks": [
+     {
+      "at": [
+       336,
+       250,
+       240,
+       220
+      ],
+      "text": {
+       "en": "The mask file draws its openings: what stays without green.",
+       "es": "El archivo de máscara dibuja sus aberturas: lo que queda sin verde."
+      }
+     }
+    ],
+    "phone": [
+     100,
+     150,
+     700,
+     540
+    ]
+   },
+   "see": {
+    "en": "Holes centred, and the four copper layers present.",
+    "es": "Agujeros centrados y las cuatro capas de cobre presentes."
+   },
+   "mistake": {
+    "en": "Looking at the board again instead of the files. The factory only sees the files.",
+    "es": "Mirar otra vez la placa en vez de los archivos. La fábrica solo ve los archivos."
+   },
+   "state": "g2-release"
+  },
+  "s0-9": {
+   "do": {
+    "en": "Put Gerbers, drills, BOM, positions, reports and notes in release/RevA. Add a list with the size and hash of each file, and compress it.",
+    "es": "Reúne Gerber, taladros, BOM, posiciones, informes y notas en release/RevA. Agrega una lista con el tamaño y el hash de cada archivo, y comprímela."
+   },
+   "picture": {
+    "after": {
+     "drawing": "folder"
+    },
+    "alt": {
+     "en": "Tree of the folder release/RevA with its 18 files",
+     "es": "Árbol de la carpeta release/RevA con sus 18 archivos"
+    },
+    "marks": [
+     {
+      "at": [
+       50,
+       80,
+       206,
+       36
+      ],
+      "text": {
+       "en": "The list with sizes and hashes.",
+       "es": "La lista con tamaños y hashes."
+      }
+     },
+     {
+      "at": [
+       82,
+       386,
+       246,
+       36
+      ],
+      "text": {
+       "en": "The most forgotten ones: the drills.",
+       "es": "Los más olvidados: los taladros."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "This step's ZIP brings the whole folder, made by KiCad from this board.",
+    "es": "El ZIP de este paso trae la carpeta completa, hecha por KiCad con esta placa."
+   },
+   "mistake": {
+    "en": "Sending the whole project folder, with backups and lock files. Send only release/RevA.",
+    "es": "Enviar toda la carpeta del proyecto, con copias y archivos de bloqueo. Envía solo release/RevA."
+   },
+   "state": "g2-release"
+  }
+ }
+}

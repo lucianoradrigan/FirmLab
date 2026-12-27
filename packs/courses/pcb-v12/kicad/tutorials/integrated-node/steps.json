@@ -1,0 +1,853 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "integrated-laboratory-challenge-battery-powered-sensor-node-with",
+ "label": "13.13",
+ "states": {
+  "c0-sheets": {
+   "erc": [],
+   "text": {
+    "en": "Four empty sheets: POWER, MCU, ANALOG and COMMS",
+    "es": "Cuatro hojas vacías: POWER, MCU, ANALOG y COMMS"
+   }
+  },
+  "c1-power": {
+   "erc": [],
+   "text": {
+    "en": "POWER: USB-C, charger, cell, jumper and regulator",
+    "es": "POWER: USB-C, cargador, celda, puente y regulador"
+   }
+  },
+  "c2-schematic": {
+   "erc": [],
+   "text": {
+    "en": "The complete schematic, with its limits written",
+    "es": "El esquemático completo, con sus límites escritos"
+   }
+  },
+  "c3-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 119,
+   "text": {
+    "en": "The parts in place, with nothing routed",
+    "es": "Los componentes en su lugar, sin trazar"
+   }
+  },
+  "c4-routed": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Routed and checked",
+    "es": "Trazada y revisada"
+   }
+  },
+  "c5-release": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Revision A, with its fabrication folder",
+    "es": "Revisión A, con su carpeta de fabricación"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Create SensorNode_Integrated_V9 with four hierarchical sheets: POWER, MCU, ANALOG and COMMS. Each net that crosses a sheet has a pin with its name.",
+    "es": "Crea SensorNode_Integrated_V9 con cuatro hojas jerárquicas: POWER, MCU, ANALOG y COMMS. Cada red que cruza una hoja tiene un pin con su nombre."
+   },
+   "path": [
+    "Place",
+    "Draw Hierarchical Sheets"
+   ],
+   "keys": [
+    "S"
+   ],
+   "picture": {
+    "before": {
+     "state": "c0-sheets",
+     "view": "schematic",
+     "crop": [
+      20.32,
+      48.26,
+      231.14000000000001,
+      93.98
+     ]
+    },
+    "after": {
+     "state": "c2-schematic",
+     "view": "schematic",
+     "crop": [
+      20.32,
+      48.26,
+      231.14000000000001,
+      93.98
+     ]
+    },
+    "alt": {
+     "en": "Four sheets, before without pins and after joined by named pins",
+     "es": "Cuatro hojas, antes sin pines y después unidas por pines con nombre"
+    },
+    "marks": [
+     {
+      "at": [
+       67.31,
+       53.34,
+       41.910000000000004,
+       21.59
+      ],
+      "text": {
+       "en": "The supply enters the MCU through the parent sheet, in view.",
+       "es": "La alimentación llega a la MCU por la hoja raíz, a la vista."
+      }
+     },
+     {
+      "at": [
+       149.86,
+       57.15,
+       50.8,
+       68.58
+      ],
+      "text": {
+       "en": "SPI to the converter and three signals to the bus.",
+       "es": "SPI al conversor y tres señales al bus."
+      }
+     }
+    ],
+    "phone": [
+     60.96,
+     50.8,
+     96.52,
+     43.18
+    ]
+   },
+   "see": {
+    "en": "Four boxes. Their pins appear when you synchronize the sheets, at the end of step 3.",
+    "es": "Cuatro cajas. Sus pines aparecen al sincronizar las hojas, al final del paso 3."
+   },
+   "mistake": {
+    "en": "Trusting that 3V3 joins by itself in every sheet. It does, and nobody sees who feeds whom.",
+    "es": "Confiar en que 3V3 se une sola en todas las hojas. Se une, y nadie ve quién alimenta a quién."
+   },
+   "state": "c0-sheets",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "In POWER bring the charger of tutorial 7.13: the load rests while the cell charges. Write where the regulator stops holding 3.3 V, and the limits of the cell.",
+    "es": "En POWER trae el cargador del tutorial 7.13: la carga descansa mientras la celda carga. Escribe dónde el regulador deja de sostener 3,3 V, y los límites de la celda."
+   },
+   "picture": {
+    "after": {
+     "state": "c1-power",
+     "view": "schematic",
+     "crop": [
+      10.16,
+      93.98,
+      190.5,
+      111.76
+     ],
+     "sheet": "POWER.kicad_sch"
+    },
+    "alt": {
+     "en": "POWER sheet: charger, jumper, cell, regulator and the written limits",
+     "es": "Hoja POWER: cargador, puente, celda, regulador y los límites escritos"
+    },
+    "marks": [
+     {
+      "at": [
+       109.22,
+       106.68,
+       35.56,
+       33.02
+      ],
+      "text": {
+       "en": "The jumper: to charge or to run, never both.",
+       "es": "El puente: cargar o funcionar, nunca los dos."
+      }
+     },
+     {
+      "at": [
+       12.7,
+       155.448,
+       135.89000000000001,
+       5.588000000000001
+      ],
+      "text": {
+       "en": "3.54 V: below it, 3.3 V is lost.",
+       "es": "3,54 V: debajo se pierden los 3,3 V."
+      }
+     },
+     {
+      "at": [
+       12.7,
+       192.27800000000002,
+       147.32,
+       10.16
+      ],
+      "text": {
+       "en": "One cell, protected, that accepts 500 mA.",
+       "es": "Una celda, protegida, que acepte 500 mA."
+      }
+     }
+    ],
+    "phone": [
+     104.14,
+     104.14,
+     96.52,
+     33.02
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "dropout"
+    },
+    "alt": {
+     "en": "Output against input at 500 mA: 3.3 V down to 3.54 V, then it falls with the cell",
+     "es": "Salida según la entrada a 500 mA: 3,3 V hasta 3,54 V, y luego baja con la celda"
+    },
+    "marks": [
+     {
+      "at": [
+       300,
+       40,
+       276,
+       120
+      ],
+      "text": {
+       "en": "Regulates: 3.3 V + 0.238 V of worst-case dropout.",
+       "es": "Regula: 3,3 V + 0,238 V de caída máxima."
+      }
+     },
+     {
+      "at": [
+       68,
+       130,
+       222,
+       182
+      ],
+      "text": {
+       "en": "Below, it falls with the cell (approximate).",
+       "es": "Debajo, baja con la celda (aproximado)."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Voltage, current and chemistry, written beside the circuit.",
+    "es": "Tensión, corriente y química, escritas junto al circuito."
+   },
+   "mistake": {
+    "en": "Needing it always on and leaving this charger. For that, a circuit with a power path: another chip, another design.",
+    "es": "Necesitarlo siempre encendido y dejar este cargador. Para eso hace falta un circuito con power path: otro chip, otro diseño."
+   },
+   "state": "c1-power",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-2": {
+   "do": {
+    "en": "In ANALOG put sensor, filter, amplifier, converter and reference, with the sampling time in a text. In COMMS put RS-485, with 120 Ω only at the ends.",
+    "es": "En ANALOG pon sensor, filtro, amplificador, conversor y referencia, con el tiempo de muestreo en un texto. En COMMS pon RS-485, con 120 Ω solo en los extremos."
+   },
+   "picture": {
+    "after": {
+     "state": "c2-schematic",
+     "view": "schematic",
+     "crop": [
+      0.0,
+      27.94,
+      238.76,
+      116.84
+     ],
+     "sheet": "ANALOG.kicad_sch"
+    },
+    "alt": {
+     "en": "ANALOG sheet with the acquisition note, the filter, the converter and the reference",
+     "es": "Hoja ANALOG con la nota de adquisición, el filtro, el conversor y la referencia"
+    },
+    "marks": [
+     {
+      "at": [
+       17.78,
+       32.004,
+       137.16,
+       5.08
+      ],
+      "text": {
+       "en": "The converter fills in 1.9 µs: written, not remembered.",
+       "es": "El conversor se llena en 1,9 µs: escrito, no recordado."
+      }
+     },
+     {
+      "at": [
+       66.04,
+       60.96,
+       66.04,
+       35.56
+      ],
+      "text": {
+       "en": "15.9 Hz, for a sensor of 10 Hz.",
+       "es": "15,9 Hz, para un sensor de 10 Hz."
+      }
+     },
+     {
+      "at": [
+       25.4,
+       106.68,
+       68.58,
+       25.4
+      ],
+      "text": {
+       "en": "The reference: 2.5 V, not the 3.3 V of the supply.",
+       "es": "La referencia: 2,5 V, no los 3,3 V de la alimentación."
+      }
+     }
+    ],
+    "phone": [
+     60.96,
+     55.88,
+     76.2,
+     45.72
+    ]
+   },
+   "also": {
+    "after": {
+     "state": "c2-schematic",
+     "view": "schematic",
+     "crop": [
+      7.62,
+      48.26,
+      210.82,
+      68.58
+     ],
+     "sheet": "COMMS.kicad_sch"
+    },
+    "alt": {
+     "en": "COMMS sheet: transceiver, termination, protector and connector",
+     "es": "Hoja COMMS: transceptor, terminación, protector y conector"
+    },
+    "marks": [
+     {
+      "at": [
+       113.53800000000001,
+       57.15,
+       19.05,
+       35.56
+      ],
+      "text": {
+       "en": "120 Ω: this node is an end.",
+       "es": "120 Ω: este nodo es un extremo."
+      }
+     },
+     {
+      "at": [
+       154.94,
+       86.36,
+       45.72,
+       26.67
+      ],
+      "text": {
+       "en": "The protector, to GND.",
+       "es": "El protector, a GND."
+      }
+     }
+    ],
+    "phone": [
+     109.22,
+     50.8,
+     111.76,
+     66.04
+    ]
+   },
+   "see": {
+    "en": "Each number with its source: data sheet or calculation.",
+    "es": "Cada número con su fuente: hoja de datos o cálculo."
+   },
+   "mistake": {
+    "en": "Taking I²C out on the cable because «it is the same distance». At 6 m no pull-up works.",
+    "es": "Sacar el I²C por el cable porque «es la misma distancia». A 6 m ninguna resistencia pull-up sirve."
+   },
+   "state": "c2-schematic",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-3": {
+   "do": {
+    "en": "Run the ERC and correct each finding at its cause: a pin without use, a supply without source. Assign footprints and press F8 to create the board.",
+    "es": "Ejecuta el ERC y corrige cada hallazgo en su causa: un pin sin uso, una alimentación sin fuente. Asigna las huellas y pulsa F8 para crear la placa."
+   },
+   "path": [
+    "Inspect",
+    "Electrical Rules Checker"
+   ],
+   "keys": [
+    "F8"
+   ],
+   "picture": {
+    "after": {
+     "shot": "erc"
+    },
+    "alt": {
+     "en": "ERC with zero errors and zero warnings in the four sheets",
+     "es": "ERC con cero errores y cero advertencias en las cuatro hojas"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       38,
+       120,
+       32
+      ],
+      "text": {
+       "en": "0 in the four sheets.",
+       "es": "0 en las cuatro hojas."
+      }
+     },
+     {
+      "at": [
+       420,
+       350,
+       140,
+       32
+      ],
+      "text": {
+       "en": "And nothing excluded.",
+       "es": "Y nada excluido."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "C305 or C402: the hundred says the sheet.",
+    "es": "C305 o C402: la centena dice la hoja."
+   },
+   "mistake": {
+    "en": "Silencing a finding with an exclusion. It comes back on the board, already made of copper.",
+    "es": "Callar un hallazgo con una exclusión. Vuelve en la placa, ya hecho de cobre."
+   },
+   "state": "c2-schematic"
+  },
+  "s0-4": {
+   "do": {
+    "en": "In Board Setup write the four layers of your fabricator and its minimums. Create the classes POWER, ANALOG, I2C and RS485, each with its width.",
+    "es": "En Board Setup escribe las cuatro capas de tu fabricante y sus mínimos. Crea las clases POWER, ANALOG, I2C y RS485, cada una con su ancho."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Design Rules",
+    "Net Classes"
+   ],
+   "picture": {
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "Net Classes with POWER, RS485, ANALOG and I2C",
+     "es": "Net Classes con POWER, RS485, ANALOG e I2C"
+    },
+    "marks": [
+     {
+      "at": [
+       228,
+       54,
+       500,
+       112
+      ],
+      "text": {
+       "en": "0.6 mm for power, 0.4 for the bus, 0.25 for signals.",
+       "es": "0,6 mm para la potencia, 0,4 para el bus, 0,25 para señales."
+      }
+     },
+     {
+      "at": [
+       692,
+       462,
+       304,
+       80
+      ],
+      "text": {
+       "en": "The pattern *VBUS finds its net inside a sheet.",
+       "es": "El patrón *VBUS encuentra su red dentro de una hoja."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     440,
+     205
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "stackup"
+    },
+    "alt": {
+     "en": "Physical Stackup with four copper layers and 1.6 mm",
+     "es": "Physical Stackup con cuatro capas de cobre y 1,6 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       236,
+       196,
+       554,
+       102
+      ],
+      "text": {
+       "en": "GND in In1, 0.18 mm under the signals.",
+       "es": "GND en In1, a 0,18 mm bajo las señales."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     5,
+     570,
+     300
+    ]
+   },
+   "see": {
+    "en": "Four classes, and each pattern with its net on the right.",
+    "es": "Cuatro clases, y cada patrón con su red a la derecha."
+   },
+   "mistake": {
+    "en": "Reading a class as a guarantee. It keeps widths and gaps: not noise, not heat, not impedance.",
+    "es": "Leer una clase como garantía. Guarda anchos y separaciones: ni ruido, ni calor, ni impedancia."
+   },
+   "state": "c3-placed"
+  },
+  "s0-5": {
+   "do": {
+    "en": "Place first the connectors and their protection; then charger and regulator; then the MCU with its antenna outside; last, converter and bus, each in its corner.",
+    "es": "Ubica primero los conectores y su protección; después cargador y regulador; luego la MCU con su antena afuera; al final, conversor y bus, cada uno en su esquina."
+   },
+   "keys": [
+    "M",
+    "R"
+   ],
+   "picture": {
+    "after": {
+     "state": "c3-placed",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      87.6,
+      53.6
+     ]
+    },
+    "alt": {
+     "en": "Placement by zones: power, MCU, measurement and bus",
+     "es": "Ubicación por zonas: potencia, MCU, medición y bus"
+    },
+    "marks": [
+     {
+      "at": [
+       100.6,
+       100.6,
+       46.4,
+       16.2
+      ],
+      "text": {
+       "en": "Power: its current closes here, above.",
+       "es": "Potencia: su corriente se cierra aquí, arriba."
+      }
+     },
+     {
+      "at": [
+       148,
+       100.2,
+       37.6,
+       8
+      ],
+      "text": {
+       "en": "Antenna: free of copper and of parts.",
+       "es": "Antena: sin cobre ni componentes."
+      }
+     },
+     {
+      "at": [
+       100.6,
+       132.6,
+       42.4,
+       15
+      ],
+      "text": {
+       "en": "Measurement: far from the charger.",
+       "es": "Medición: lejos del cargador."
+      }
+     },
+     {
+      "at": [
+       143.4,
+       136.6,
+       42.2,
+       14.4
+      ],
+      "text": {
+       "en": "Bus: out at the edge.",
+       "es": "Bus: sale por el borde."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "No current of the cell crosses the zone of the sensor.",
+    "es": "Ninguna corriente de la celda cruza la zona del sensor."
+   },
+   "mistake": {
+    "en": "The cell's connector under the antenna. It happened in the first draft of this board: DRC gave the notice.",
+    "es": "El conector de la celda bajo la antena. Pasó en el primer borrador de esta placa: lo avisó el DRC."
+   },
+   "state": "c3-placed",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "Route with X, sensor and bus first. Fill with B and run the DRC with the parity test. Then follow GND under each test point: colour proves nothing.",
+    "es": "Traza con X, primero sensor y bus. Rellena con B y ejecuta el DRC con la prueba de paridad. Después sigue GND bajo cada punto de medida: el color no prueba nada."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker"
+   ],
+   "keys": [
+    "X",
+    "B"
+   ],
+   "picture": {
+    "before": {
+     "state": "c3-placed",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      87.6,
+      53.6
+     ]
+    },
+    "after": {
+     "state": "c4-routed",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      87.6,
+      53.6
+     ]
+    },
+    "alt": {
+     "en": "The board without tracks, before, and routed, after",
+     "es": "La placa sin pistas, antes, y trazada, después"
+    },
+    "marks": [
+     {
+      "at": [
+       102,
+       140.4,
+       32.6,
+       4
+      ],
+      "text": {
+       "en": "The sensor's path, straight and without vias.",
+       "es": "El camino del sensor, recto y sin vías."
+      }
+     },
+     {
+      "at": [
+       159,
+       142.6,
+       22.6,
+       4.2
+      ],
+      "text": {
+       "en": "A and B, side by side up to the connector.",
+       "es": "A y B, lado a lado hasta el conector."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "drc"
+    },
+    "alt": {
+     "en": "DRC with zero violations, zero unconnected items and zero parity findings",
+     "es": "DRC con cero violaciones, cero elementos sin conectar y cero hallazgos de paridad"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       46,
+       460,
+       38
+      ],
+      "text": {
+       "en": "The three counts at 0.",
+       "es": "Las tres cuentas en 0."
+      }
+     },
+     {
+      "at": [
+       420,
+       8,
+       310,
+       34
+      ],
+      "text": {
+       "en": "This box compares it with the schematic.",
+       "es": "Esta casilla la compara con el esquemático."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "0 violations, 0 unconnected, 0 parity.",
+    "es": "0 violaciones, 0 sin conectar, 0 de paridad."
+   },
+   "mistake": {
+    "en": "Stopping at «DRC 0». KiCad does not know that the sensor needs silence.",
+    "es": "Quedarse en «DRC 0». KiCad no sabe que el sensor necesita silencio."
+   },
+   "state": "c4-routed",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-7": {
+   "do": {
+    "en": "Generate the release as in tutorial 10.18: Gerbers, drills, BOM and positions, with its revision. Then review the board again, asking what happens if each thing fails.",
+    "es": "Genera la entrega como en el tutorial 10.18: Gerbers, taladros, BOM y posiciones, con su revisión. Después repasa la placa y pregunta qué pasa si falla cada cosa."
+   },
+   "path": [
+    "File",
+    "Fabrication Outputs",
+    "Gerbers (.gbr)..."
+   ],
+   "picture": {
+    "after": {
+     "state": "c4-routed",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      87.6,
+      53.6
+     ]
+    },
+    "alt": {
+     "en": "Four places of the board where a real fault begins",
+     "es": "Cuatro lugares de la placa donde empieza una falla real"
+    },
+    "marks": [
+     {
+      "at": [
+       137.4,
+       101.4,
+       8.8,
+       6.4
+      ],
+      "text": {
+       "en": "Cell reversed: only the shape of the connector prevents it. Measure the cable first.",
+       "es": "Celda al revés: solo la forma del conector lo impide. Mide antes el cable."
+      }
+     },
+     {
+      "at": [
+       133.2,
+       108.4,
+       11.6,
+       6.4
+      ],
+      "text": {
+       "en": "Brownout: at 3.54 V, 3V3 starts to fall. The firmware must stop earlier.",
+       "es": "Caída de tensión: a 3,54 V empieza a bajar 3V3. El firmware debe parar antes."
+      }
+     },
+     {
+      "at": [
+       111,
+       136,
+       31,
+       10.6
+      ],
+      "text": {
+       "en": "Noisy ADC: compare the readings with the radio on and off.",
+       "es": "ADC con ruido: compara lecturas con la radio encendida y apagada."
+      }
+     },
+     {
+      "at": [
+       165,
+       137,
+       20.6,
+       14
+      ],
+      "text": {
+       "en": "A and B swapped: it reads everything inverted. Without the 120 Ω, there are echoes.",
+       "es": "A y B cruzados: lee todo invertido. Sin los 120 Ω, hay ecos."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "folder"
+    },
+    "alt": {
+     "en": "Tree of the folder release/RevA with its 18 files",
+     "es": "Árbol de la carpeta release/RevA con sus 18 archivos"
+    },
+    "marks": [
+     {
+      "at": [
+       44,
+       218,
+       536,
+       204
+      ],
+      "text": {
+       "en": "What the factory makes.",
+       "es": "Lo que fabrica la fábrica."
+      }
+     },
+     {
+      "at": [
+       44,
+       426,
+       300,
+       32
+      ],
+      "text": {
+       "en": "The proof: ERC and DRC of these same files.",
+       "es": "La prueba: ERC y DRC de estos mismos archivos."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "A folder that another person can make, and five faults with their answer.",
+    "es": "Una carpeta que otra persona puede fabricar, y cinco fallas con su respuesta."
+   },
+   "mistake": {
+    "en": "Writing «tested». This design is checked in KiCad; nobody has built it.",
+    "es": "Escribir «probado». Este diseño está revisado en KiCad; nadie lo ha montado."
+   },
+   "state": "c5-release",
+   "look": {
+    "file": "board"
+   }
+  }
+ }
+}

@@ -1,0 +1,1267 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-laboratory-rechargeable-battery-mcp73831-charger",
+ "label": "7.13",
+ "states": {
+  "b0-sheet": {
+   "erc": [],
+   "text": {
+    "en": "A project with one hierarchical sheet",
+    "es": "Un proyecto con una hoja jerárquica"
+   }
+  },
+  "b1-usb": {
+   "erc": [],
+   "text": {
+    "en": "The USB-C input",
+    "es": "La entrada USB-C"
+   }
+  },
+  "b2-charger": {
+   "erc": [],
+   "text": {
+    "en": "The charger for one cell",
+    "es": "El cargador para una celda"
+   }
+  },
+  "b3-cell": {
+   "erc": [],
+   "text": {
+    "en": "The protected cell and the CHARGE / RUN jumper",
+    "es": "La celda protegida y el puente CHARGE / RUN"
+   }
+  },
+  "b4-regulator": {
+   "erc": [],
+   "text": {
+    "en": "The 3.3 V regulator and the test points",
+    "es": "El regulador de 3,3 V y los puntos de prueba"
+   }
+  },
+  "b5-notes": {
+   "erc": [],
+   "text": {
+    "en": "The schematic with its limits written",
+    "es": "El esquemático con sus límites escritos"
+   }
+  },
+  "b6-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 41,
+   "text": {
+    "en": "The parts in place, with nothing routed",
+    "es": "Los componentes en su lugar, sin trazar"
+   }
+  },
+  "b7-rev-a": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Rev A: the output capacitor 25 mm away",
+    "es": "Rev A: el condensador de salida a 25 mm"
+   }
+  },
+  "b8-rev-b": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Rev B: the capacitor beside its pin",
+    "es": "Rev B: el condensador junto a su pin"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Create the project SensorNode_Power_V9 and draw one hierarchical sheet, POWER_CHARGE. Write down the exact part numbers now: MCP73831T-2ACI/OT and TLV75533PDBV.",
+    "es": "Crea el proyecto SensorNode_Power_V9 y dibuja una hoja jerárquica, POWER_CHARGE. Anota ya los números de parte exactos: MCP73831T-2ACI/OT y TLV75533PDBV."
+   },
+   "path": [
+    "Place",
+    "Draw Hierarchical Sheets"
+   ],
+   "picture": {
+    "after": {
+     "shot": "sheet"
+    },
+    "alt": {
+     "en": "Schematic Editor with the sheet POWER_CHARGE in the root and in the tree",
+     "es": "Schematic Editor con la hoja POWER_CHARGE en la raíz y en el árbol"
+    },
+    "marks": [
+     {
+      "at": [
+       490,
+       254,
+       128,
+       72
+      ],
+      "text": {
+       "en": "The sheet, with its own file.",
+       "es": "La hoja, con su propio archivo."
+      }
+     },
+     {
+      "at": [
+       10,
+       354,
+       290,
+       50
+      ],
+      "text": {
+       "en": "The tree: root and page 2.",
+       "es": "El árbol: raíz y página 2."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     230,
+     640,
+     190
+    ]
+   },
+   "see": {
+    "en": "One sheet, still empty, and ERC 0.",
+    "es": "Una hoja, todavía vacía, y ERC 0."
+   },
+   "mistake": {
+    "en": "Writing only «MCP73831». The letters after it choose the voltage: with the wrong ones, the cell is overcharged.",
+    "es": "Escribir solo «MCP73831». Las letras que siguen eligen la tensión: con otras, la celda se sobrecarga."
+   },
+   "state": "b0-sheet",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "Draw the input: USB-C connector, fuse, surge protector and capacitor. Give CC1 and CC2 their own 5.1 kΩ resistor to GND: that is how the board asks for 5 V.",
+    "es": "Dibuja la entrada: conector USB-C, fusible, protector y condensador. Dale a CC1 y a CC2 su propia resistencia de 5,1 kΩ a GND: así la placa pide 5 V."
+   },
+   "keys": [
+    "A",
+    "L"
+   ],
+   "picture": {
+    "after": {
+     "state": "b1-usb",
+     "view": "schematic",
+     "crop": [
+      10.16,
+      30.48,
+      162.56,
+      71.12
+     ],
+     "sheet": "POWER_CHARGE.kicad_sch"
+    },
+    "alt": {
+     "en": "USB-C input with two CC resistors, fuse, TVS and capacitor",
+     "es": "Entrada USB-C con dos resistencias CC, fusible, TVS y condensador"
+    },
+    "marks": [
+     {
+      "at": [
+       73.66,
+       59.69,
+       30.48,
+       25.4
+      ],
+      "text": {
+       "en": "One resistor per CC pin, never shared.",
+       "es": "Una resistencia por pin CC, nunca compartida."
+      }
+     },
+     {
+      "at": [
+       104.14,
+       59.69,
+       55.88,
+       25.4
+      ],
+      "text": {
+       "en": "F2, D2 and C1, in the order of the current.",
+       "es": "F2, D2 y C1, en el orden de la corriente."
+      }
+     }
+    ],
+    "phone": [
+     63.5,
+     50.8,
+     101.6,
+     38.1
+    ]
+   },
+   "see": {
+    "en": "VBUS before the fuse and USB5V after it.",
+    "es": "VBUS antes del fusible y USB5V después."
+   },
+   "mistake": {
+    "en": "One resistor for both CC pins. With some cables the source does not turn on.",
+    "es": "Una sola resistencia para los dos CC. Con algunos cables la fuente no enciende."
+   },
+   "state": "b1-usb",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-2": {
+   "do": {
+    "en": "Add the charger. The current is 1000 V ÷ R3: with 2 kΩ, 500 mA. Raise R3 if your cell allows less; with 10 kΩ it is 100 mA.",
+    "es": "Agrega el cargador. La corriente es 1000 V ÷ R3: con 2 kΩ, 500 mA. Sube R3 si tu celda permite menos; con 10 kΩ son 100 mA."
+   },
+   "picture": {
+    "after": {
+     "state": "b2-charger",
+     "view": "schematic",
+     "crop": [
+      10.16,
+      96.52,
+      101.6,
+      55.88
+     ],
+     "sheet": "POWER_CHARGE.kicad_sch"
+    },
+    "alt": {
+     "en": "MCP73831 charger with its PROG resistor, two capacitors and the STAT LED",
+     "es": "Cargador MCP73831 con su resistencia PROG, dos condensadores y el LED de STAT"
+    },
+    "marks": [
+     {
+      "at": [
+       11.43,
+       124.46000000000001,
+       15.24,
+       22.86
+      ],
+      "text": {
+       "en": "R3 decides the current.",
+       "es": "R3 decide la corriente."
+      }
+     },
+     {
+      "at": [
+       85.09,
+       105.41,
+       17.78,
+       43.18
+      ],
+      "text": {
+       "en": "STAT goes low while charging: the LED lights up.",
+       "es": "STAT baja mientras carga: el LED enciende."
+      }
+     }
+    ],
+    "phone": [
+     10.16,
+     106.68,
+     96.52,
+     43.18
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "heat"
+    },
+    "alt": {
+     "en": "Heat in the charger: 0.14 W at 100 mA and 0.70 W at 500 mA; in the regulator, 0.18 W",
+     "es": "Calor en el cargador: 0,14 W a 100 mA y 0,70 W a 500 mA; en el regulador, 0,18 W"
+    },
+    "marks": [
+     {
+      "at": [
+       16,
+       34,
+       300,
+       82
+      ],
+      "text": {
+       "en": "With 10 kΩ, as in the worksheet.",
+       "es": "Con 10 kΩ, como en la hoja de trabajo."
+      }
+     },
+     {
+      "at": [
+       16,
+       130,
+       500,
+       82
+      ],
+      "text": {
+       "en": "With 2 kΩ: five times more current and heat.",
+       "es": "Con 2 kΩ: cinco veces más corriente y calor."
+      }
+     },
+     {
+      "at": [
+       16,
+       226,
+       300,
+       82
+      ],
+      "text": {
+       "en": "The regulator: 4.2 V in, 200 mA.",
+       "es": "El regulador: 4,2 V de entrada, 200 mA."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "500 mA is written in the sheet, next to R3.",
+    "es": "500 mA queda escrito en la hoja, junto a R3."
+   },
+   "mistake": {
+    "en": "Copying 2 kΩ for a small cell. The limit is in the cell's own data sheet, not in the charger's.",
+    "es": "Copiar los 2 kΩ para una celda chica. El límite está en la hoja de la celda, no en la del cargador."
+   },
+   "state": "b2-charger",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-3": {
+   "do": {
+    "en": "Add the cell's connector, a 2 A fuse beside it and JP1. The jumper joins the cell to CHARGE or to RUN, never to both.",
+    "es": "Agrega el conector de la celda, un fusible de 2 A a su lado y JP1. El puente une la celda a CHARGE o a RUN, nunca a los dos."
+   },
+   "picture": {
+    "after": {
+     "drawing": "system"
+    },
+    "alt": {
+     "en": "Blocks: USB-C, charger, jumper, cell, regulator and load",
+     "es": "Bloques: USB-C, cargador, puente, celda, regulador y carga"
+    },
+    "marks": [
+     {
+      "at": [
+       422,
+       38,
+       108,
+       62
+      ],
+      "text": {
+       "en": "Position CHARGE: only the charger touches the cell.",
+       "es": "Posición CHARGE: solo el cargador toca la celda."
+      }
+     },
+     {
+      "at": [
+       446,
+       240,
+       72,
+       66
+      ],
+      "text": {
+       "en": "Position RUN: only the regulator.",
+       "es": "Posición RUN: solo el regulador."
+      }
+     },
+     {
+      "at": [
+       532,
+       118,
+       58,
+       122
+      ],
+      "text": {
+       "en": "One cell, with its own protection.",
+       "es": "Una celda, con su propia protección."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "state": "b3-cell",
+     "view": "schematic",
+     "crop": [
+      104.14,
+      96.52,
+      106.68,
+      48.26
+     ],
+     "sheet": "POWER_CHARGE.kicad_sch"
+    },
+    "alt": {
+     "en": "JP1, fuse F1 and connector J2 in the schematic",
+     "es": "JP1, el fusible F1 y el conector J2 en el esquemático"
+    },
+    "marks": [
+     {
+      "at": [
+       110.49,
+       109.22,
+       25.4,
+       25.4
+      ],
+      "text": {
+       "en": "Three pins and one jumper.",
+       "es": "Tres pines y un solo puente."
+      }
+     },
+     {
+      "at": [
+       142.24,
+       109.22,
+       68.58,
+       25.4
+      ],
+      "text": {
+       "en": "The fuse, next to the cell.",
+       "es": "El fusible, junto a la celda."
+      }
+     }
+    ],
+    "phone": [
+     104.14,
+     104.14,
+     106.68,
+     38.1
+    ]
+   },
+   "see": {
+    "en": "The common pin of JP1 is BATT_PROT, and the cell passes through F1.",
+    "es": "El pin común de JP1 es BATT_PROT, y la celda pasa por F1."
+   },
+   "mistake": {
+    "en": "Hanging the load from the charger's output. The charger sees that current and never ends the charge.",
+    "es": "Colgar la carga de la salida del cargador. El cargador ve esa corriente y nunca termina la carga."
+   },
+   "state": "b3-cell",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-4": {
+   "do": {
+    "en": "Add the TLV75533PDBV with 1 µF at the input and at the output, and join EN to the input. Name the rails and add a test point to each.",
+    "es": "Agrega el TLV75533PDBV con 1 µF a la entrada y a la salida, y une EN con la entrada. Nombra las tensiones y agrega un punto de prueba a cada una."
+   },
+   "picture": {
+    "after": {
+     "state": "b4-regulator",
+     "view": "schematic",
+     "crop": [
+      10.16,
+      152.4,
+      182.88,
+      45.72
+     ],
+     "sheet": "POWER_CHARGE.kicad_sch"
+    },
+    "alt": {
+     "en": "Regulator with its two capacitors, four test points and the outputs of the sheet",
+     "es": "Regulador con sus dos condensadores, cuatro puntos de prueba y las salidas de la hoja"
+    },
+    "marks": [
+     {
+      "at": [
+       30.48,
+       166.37,
+       35.56,
+       24.13
+      ],
+      "text": {
+       "en": "IN and EN, joined.",
+       "es": "IN y EN, unidos."
+      }
+     },
+     {
+      "at": [
+       101.6,
+       162.56,
+       63.5,
+       25.4
+      ],
+      "text": {
+       "en": "USB5V, BATT_PROT, 3V3 and GND.",
+       "es": "USB5V, BATT_PROT, 3V3 y GND."
+      }
+     }
+    ],
+    "phone": [
+     10.16,
+     154.94,
+     76.2,
+     38.1
+    ]
+   },
+   "see": {
+    "en": "Pin 4 carries an X: the data sheet says that it is not connected.",
+    "es": "El pin 4 lleva una X: la hoja dice que no está conectado."
+   },
+   "mistake": {
+    "en": "Leaving EN in the air. The regulator turns on some days and not others.",
+    "es": "Dejar EN al aire. El regulador enciende unos días y otros no."
+   },
+   "state": "b4-regulator",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-5": {
+   "do": {
+    "en": "Write the limits in the schematic: chemistry, 4.2 V, allowed current, maximum load and where 3.3 V is lost. Run the Electrical Rules Checker.",
+    "es": "Escribe los límites en el esquemático: química, 4,2 V, corriente permitida, carga máxima y dónde se pierden los 3,3 V. Ejecuta el Electrical Rules Checker."
+   },
+   "path": [
+    "Inspect",
+    "Electrical Rules Checker"
+   ],
+   "picture": {
+    "after": {
+     "drawing": "dropout"
+    },
+    "alt": {
+     "en": "Output against input at 500 mA: 3.3 V down to 3.54 V, then it falls with the cell",
+     "es": "Salida según la entrada a 500 mA: 3,3 V hasta 3,54 V, y luego baja con la celda"
+    },
+    "marks": [
+     {
+      "at": [
+       300,
+       40,
+       276,
+       120
+      ],
+      "text": {
+       "en": "Regulates: 3.3 V + 0.238 V of worst-case dropout.",
+       "es": "Regula: 3,3 V + 0,238 V de caída máxima."
+      }
+     },
+     {
+      "at": [
+       68,
+       130,
+       222,
+       182
+      ],
+      "text": {
+       "en": "Below, the output falls with the cell (approximate).",
+       "es": "Debajo, la salida baja con la celda (aproximado)."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "erc"
+    },
+    "alt": {
+     "en": "ERC with zero errors and zero warnings",
+     "es": "ERC con cero errores y cero advertencias"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       38,
+       116,
+       32
+      ],
+      "text": {
+       "en": "0, without excluding anything.",
+       "es": "0, sin excluir nada."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     420,
+     200
+    ]
+   },
+   "see": {
+    "en": "ERC 0, and the limits readable without opening another file.",
+    "es": "ERC 0 y los límites a la vista, sin abrir otro archivo."
+   },
+   "mistake": {
+    "en": "Promising 3.3 V until the cell is empty. An LDO can only lower the voltage.",
+    "es": "Prometer 3,3 V hasta vaciar la celda. Un LDO solo puede bajar la tensión."
+   },
+   "state": "b5-notes",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "Open Assign Footprints and compare each package with its mechanical drawing: pin 1, connector contacts and polarity of the cell. Only then press F8.",
+    "es": "Abre Assign Footprints y compara cada encapsulado con su plano mecánico: pin 1, contactos del conector y polaridad de la celda. Solo después pulsa F8."
+   },
+   "path": [
+    "Tools",
+    "Assign Footprints..."
+   ],
+   "keys": [
+    "F8"
+   ],
+   "picture": {
+    "after": {
+     "shot": "assign"
+    },
+    "alt": {
+     "en": "Assign Footprints with the 22 components and their footprints",
+     "es": "Assign Footprints con los 22 componentes y sus huellas"
+    },
+    "marks": [
+     {
+      "at": [
+       264,
+       540,
+       626,
+       48
+      ],
+      "text": {
+       "en": "U1 and U2: SOT-23-5, with different pins.",
+       "es": "U1 y U2: SOT-23-5, con pines distintos."
+      }
+     },
+     {
+      "at": [
+       264,
+       284,
+       626,
+       28
+      ],
+      "text": {
+       "en": "J2: check which pin is +.",
+       "es": "J2: revisa cuál pin es +."
+      }
+     }
+    ],
+    "phone": [
+     262,
+     270,
+     480,
+     330
+    ]
+   },
+   "see": {
+    "en": "22 components, all with a footprint.",
+    "es": "22 componentes, todos con huella."
+   },
+   "mistake": {
+    "en": "Trusting the colour of the wires of a bought cell. There is no standard polarity: measure it.",
+    "es": "Confiar en el color de los cables de una celda comprada. No hay polaridad estándar: mídela."
+   },
+   "state": "b5-notes"
+  },
+  "s1-0": {
+   "do": {
+    "en": "In Board Setup, open Net Classes. Create Power, 0.6 mm, for the nets that carry current, and keep the fabricator's minimums in Constraints.",
+    "es": "En Board Setup, abre Net Classes. Crea Power, 0,6 mm, para las redes que llevan corriente, y deja los mínimos del fabricante en Constraints."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Design Rules",
+    "Net Classes"
+   ],
+   "picture": {
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "Net Classes with the class Power at 0.6 mm and its patterns",
+     "es": "Net Classes con la clase Power de 0,6 mm y sus patrones"
+    },
+    "marks": [
+     {
+      "at": [
+       228,
+       54,
+       430,
+       30
+      ],
+      "text": {
+       "en": "0.6 mm for up to 0.5 A.",
+       "es": "0,6 mm para hasta 0,5 A."
+      }
+     },
+     {
+      "at": [
+       690,
+       462,
+       304,
+       60
+      ],
+      "text": {
+       "en": "The net that the pattern finds.",
+       "es": "La red que encuentra el patrón."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     440,
+     130
+    ]
+   },
+   "see": {
+    "en": "Each pattern finds its net on the right.",
+    "es": "Cada patrón encuentra su red a la derecha."
+   },
+   "mistake": {
+    "en": "Choosing the width from the regulator's 500 mA alone. The return and the vias carry the same current.",
+    "es": "Elegir el ancho solo por los 500 mA del regulador. El retorno y las vías llevan la misma corriente."
+   },
+   "state": "b6-placed"
+  },
+  "s1-1": {
+   "do": {
+    "en": "Place the USB connector first, at the edge. Then follow the current: F2, D2, C1, charger, C2 and jumper. Keep them together.",
+    "es": "Ubica primero el conector USB, en el borde. Después sigue la corriente: F2, D2, C1, cargador, C2 y puente. Mantenlos juntos."
+   },
+   "keys": [
+    "M",
+    "R"
+   ],
+   "picture": {
+    "after": {
+     "state": "b6-placed",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      36,
+      18
+     ]
+    },
+    "alt": {
+     "en": "The input and the charger, placed in the order of the current",
+     "es": "La entrada y el cargador, ubicados en el orden de la corriente"
+    },
+    "marks": [
+     {
+      "at": [
+       100.2,
+       104,
+       7,
+       13
+      ],
+      "text": {
+       "en": "J1, with its mouth outwards.",
+       "es": "J1, con la boca hacia afuera."
+      }
+     },
+     {
+      "at": [
+       108,
+       101.6,
+       20.6,
+       7.9
+      ],
+      "text": {
+       "en": "The path of the current, from left to right.",
+       "es": "El camino de la corriente, de izquierda a derecha."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Everything in one row, without going back.",
+    "es": "Todo en una fila, sin volver atrás."
+   },
+   "mistake": {
+    "en": "Placing by reference number. R1 and C1 end up together, and the current crosses the board.",
+    "es": "Ubicar por número de referencia. R1 y C1 quedan juntos y la corriente cruza la placa."
+   },
+   "state": "b6-placed",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s1-2": {
+   "do": {
+    "en": "Bring C3 and C4 to the pins of the regulator, with GND towards the same side. Draw GND zones on both sides and press B.",
+    "es": "Acerca C3 y C4 a los pines del regulador, con GND hacia el mismo lado. Dibuja zonas de GND en las dos caras y pulsa B."
+   },
+   "keys": [
+    "B"
+   ],
+   "picture": {
+    "after": {
+     "state": "b8-rev-b",
+     "view": "front",
+     "crop": [
+      131,
+      106.5,
+      16,
+      9
+     ]
+    },
+    "alt": {
+     "en": "The regulator with a capacitor at each side",
+     "es": "El regulador con un condensador a cada lado"
+    },
+    "marks": [
+     {
+      "at": [
+       134.8,
+       109.2,
+       1.8,
+       3.2
+      ],
+      "text": {
+       "en": "C3, by IN.",
+       "es": "C3, junto a IN."
+      }
+     },
+     {
+      "at": [
+       142.1,
+       109.2,
+       1.7,
+       3.2
+      ],
+      "text": {
+       "en": "C4, by OUT.",
+       "es": "C4, junto a OUT."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Pin, capacitor and GND within 3 mm.",
+    "es": "Pin, condensador y GND en 3 mm."
+   },
+   "mistake": {
+    "en": "Putting the test point between the pin and its capacitor. Branches leave after the capacitor.",
+    "es": "Poner el punto de prueba entre el pin y su condensador. Las ramas salen después del condensador."
+   },
+   "state": "b8-rev-b",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s1-3": {
+   "do": {
+    "en": "Place J2 away from the charger, which gets hot. Write the + on the silkscreen and leave room for the cell, its plug and its insulation.",
+    "es": "Ubica J2 lejos del cargador, que se calienta. Escribe el + en la serigrafía y deja espacio para la celda, su enchufe y su aislante."
+   },
+   "picture": {
+    "after": {
+     "state": "b8-rev-b",
+     "view": "front",
+     "crop": [
+      119,
+      99.2,
+      33.5,
+      24
+     ]
+    },
+    "alt": {
+     "en": "The charger and the cell connector, 20 mm apart",
+     "es": "El cargador y el conector de la celda, a 20 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       120.6,
+       104.8,
+       4.4,
+       3.7
+      ],
+      "text": {
+       "en": "U1: up to 0.7 W.",
+       "es": "U1: hasta 0,7 W."
+      }
+     },
+     {
+      "at": [
+       139.3,
+       101.8,
+       8.9,
+       6.5
+      ],
+      "text": {
+       "en": "J2, with its +.",
+       "es": "J2, con su +."
+      }
+     },
+     {
+      "at": [
+       126.4,
+       117.2,
+       3.4,
+       5.6
+      ],
+      "text": {
+       "en": "BATT has its own test point.",
+       "es": "BATT tiene su propio punto de prueba."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "21 mm between the chip and the connector.",
+    "es": "21 mm entre el chip y el conector."
+   },
+   "mistake": {
+    "en": "Clipping a probe to a live cell without its cover. One slip is a short circuit: use the test point.",
+    "es": "Pinzar una celda viva y sin funda. Un resbalón es un cortocircuito: usa el punto de prueba."
+   },
+   "state": "b8-rev-b",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s1-4": {
+   "do": {
+    "en": "Route with X. Run the Design Rules Checker with parity and follow with your eyes the path of the cell: it must pass through F1 and JP1.",
+    "es": "Traza con X. Ejecuta el Design Rules Checker con paridad y sigue con la vista el camino de la celda: debe pasar por F1 y JP1."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker"
+   ],
+   "keys": [
+    "X"
+   ],
+   "picture": {
+    "before": {
+     "state": "b6-placed",
+     "view": "front",
+     "crop": [
+      126,
+      99.2,
+      24,
+      16
+     ]
+    },
+    "after": {
+     "state": "b8-rev-b",
+     "view": "front",
+     "crop": [
+      126,
+      99.2,
+      24,
+      16
+     ]
+    },
+    "alt": {
+     "en": "The path of the cell: J2, F1 and JP1",
+     "es": "El camino de la celda: J2, F1 y JP1"
+    },
+    "marks": [
+     {
+      "at": [
+       133.8,
+       102.6,
+       12,
+       4
+      ],
+      "text": {
+       "en": "From the cell to the fuse.",
+       "es": "De la celda al fusible."
+      }
+     },
+     {
+      "at": [
+       129.3,
+       102.5,
+       3.9,
+       8.9
+      ],
+      "text": {
+       "en": "And to the jumper. No other track leaves J2.",
+       "es": "Y al puente. De J2 no sale ninguna otra pista."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "drc"
+    },
+    "alt": {
+     "en": "DRC of Rev B: zero in the three tabs",
+     "es": "DRC de Rev B: cero en las tres pestañas"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       48,
+       456,
+       32
+      ],
+      "text": {
+       "en": "0, 0 and 0.",
+       "es": "0, 0 y 0."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     480,
+     200
+    ]
+   },
+   "see": {
+    "en": "DRC 0, and only one way out of the cell.",
+    "es": "DRC 0 y una sola salida de la celda."
+   },
+   "mistake": {
+    "en": "Trusting the 0. DRC does not know that a track skips the fuse if the schematic skips it too.",
+    "es": "Confiar en el 0. El DRC no sabe que una pista se salta el fusible si el esquemático también se lo salta."
+   },
+   "state": "b8-rev-b",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s1-5": {
+   "do": {
+    "en": "Save a Rev A with C4 25 mm from the regulator and compare it with Rev B. Write what would change when the load jumps, without inventing a figure.",
+    "es": "Guarda una Rev A con C4 a 25 mm del regulador y compárala con Rev B. Escribe qué cambiaría cuando la carga salta, sin inventar una cifra."
+   },
+   "picture": {
+    "before": {
+     "state": "b7-rev-a",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      53.6,
+      25.6
+     ]
+    },
+    "after": {
+     "state": "b8-rev-b",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      53.6,
+      25.6
+     ]
+    },
+    "alt": {
+     "en": "The output capacitor far away, before, and beside the regulator, after",
+     "es": "El condensador de salida lejos, antes, y junto al regulador, después"
+    },
+    "marks": [
+     {
+      "at": [
+       142,
+       109,
+       3.5,
+       3.4
+      ],
+      "text": {
+       "en": "C4 in Rev B: 3.5 mm from the chip.",
+       "es": "C4 en Rev B: a 3,5 mm del chip."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Both boards give DRC 0. Rev A may oscillate and its rail drops more: that is seen in a test, not in KiCad.",
+    "es": "Las dos placas dan DRC 0. Rev A puede oscilar y su tensión cae más: eso se ve en una prueba, no en KiCad."
+   },
+   "mistake": {
+    "en": "Writing «it drops 80 mV» without a model or a measurement.",
+    "es": "Escribir «cae 80 mV» sin modelo ni medición."
+   },
+   "state": "b7-rev-a",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s2-0": {
+   "do": {
+    "en": "Without a cell: measure continuity, the polarity of J2 and that there are no shorts. Then feed 5 V from a laboratory supply limited to 50 mA.",
+    "es": "Sin celda: mide continuidad, la polaridad de J2 y que no haya cortos. Después alimenta 5 V con una fuente de laboratorio limitada a 50 mA."
+   },
+   "picture": {
+    "after": {
+     "drawing": "order"
+    },
+    "alt": {
+     "en": "Order of the first power-up: resistance, 5 V limited, regulator, three separate results",
+     "es": "Orden del primer encendido: resistencia, 5 V limitados, regulador, tres resultados separados"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       14,
+       572,
+       68
+      ],
+      "text": {
+       "en": "No power: continuity, polarity, shorts.",
+       "es": "Sin energía: continuidad, polaridad, cortos."
+      }
+     },
+     {
+      "at": [
+       14,
+       84,
+       572,
+       68
+      ],
+      "text": {
+       "en": "5 V with a current limit, still without a cell.",
+       "es": "5 V con límite de corriente, aún sin celda."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "The supply stays below its limit, and USB5V reads 5 V.",
+    "es": "La fuente queda bajo su límite y USB5V marca 5 V."
+   },
+   "mistake": {
+    "en": "Connecting the cell first. A cell has no current limit: a short burns. This board is a design, nobody has built it.",
+    "es": "Conectar primero la celda. Una celda no tiene límite de corriente: un corto quema. Esta placa es un diseño, nadie la ha montado."
+   },
+   "state": "b8-rev-b"
+  },
+  "s2-1": {
+   "do": {
+    "en": "Put the jumper on RUN and feed TP2 from the limited supply, never from a cell: 4.2, 3.9, 3.6 and 3.3 V. Write down input, output and load.",
+    "es": "Pon el puente en RUN y alimenta TP2 con la fuente limitada, nunca con una celda: 4,2, 3,9, 3,6 y 3,3 V. Anota entrada, salida y carga."
+   },
+   "picture": {
+    "after": {
+     "drawing": "dropout"
+    },
+    "alt": {
+     "en": "Output expected against input at 500 mA",
+     "es": "Salida esperada según la entrada a 500 mA"
+    },
+    "marks": [
+     {
+      "at": [
+       282,
+       40,
+       44,
+       110
+      ],
+      "text": {
+       "en": "Here you should see the output begin to fall.",
+       "es": "Aquí deberías ver que la salida empieza a caer."
+      }
+     },
+     {
+      "at": [
+       68,
+       130,
+       212,
+       182
+      ],
+      "text": {
+       "en": "Not a fault: the input no longer suffices.",
+       "es": "No es una falla: la entrada ya no alcanza."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "3.3 V with 4.2, 3.9 and 3.6 V; less with 3.3 V.",
+    "es": "3,3 V con 4,2, 3,9 y 3,6 V; menos con 3,3 V."
+   },
+   "mistake": {
+    "en": "Testing without a load. Without current there is almost no dropout, and everything seems fine.",
+    "es": "Probar sin carga. Sin corriente casi no hay caída, y todo parece bien."
+   },
+   "state": "b8-rev-b"
+  },
+  "s2-2": {
+   "do": {
+    "en": "Leave the charge for someone with experience: compatible charger with NTC, protected cell, fireproof surface and never alone. Record STAT, current and temperature of the case.",
+    "es": "Deja la carga para alguien con experiencia: cargador compatible con NTC, celda protegida, superficie no inflamable y nunca sin supervisión. Registra STAT, corriente y temperatura del encapsulado."
+   },
+   "picture": {
+    "after": {
+     "drawing": "system"
+    },
+    "alt": {
+     "en": "The charger is the only one that touches the cell in position CHARGE",
+     "es": "El cargador es el único que toca la celda en posición CHARGE"
+    },
+    "marks": [
+     {
+      "at": [
+       224,
+       34,
+       182,
+       96
+      ],
+      "text": {
+       "en": "This chip does not measure the temperature of the cell.",
+       "es": "Este chip no mide la temperatura de la celda."
+      }
+     },
+     {
+      "at": [
+       532,
+       118,
+       58,
+       122
+      ],
+      "text": {
+       "en": "Never a swollen or dented cell, nor LiFePO4.",
+       "es": "Nunca una celda hinchada o golpeada, ni LiFePO4."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "The LED on while charging, and off at the end.",
+    "es": "El LED encendido mientras carga y apagado al final."
+   },
+   "mistake": {
+    "en": "Taking a thermal picture as the temperature of the chip. It shows the case; inside it is hotter.",
+    "es": "Tomar una foto térmica como la temperatura del chip. Muestra el encapsulado; adentro está más caliente."
+   },
+   "state": "b8-rev-b"
+  },
+  "s2-3": {
+   "do": {
+    "en": "Write three separate results: charge, regulation and jumper. For each one: what was tested, with what limits, and what was not tested.",
+    "es": "Escribe tres resultados separados: carga, regulación y puente. En cada uno: qué se probó, con qué límites y qué no se probó."
+   },
+   "picture": {
+    "after": {
+     "drawing": "order"
+    },
+    "alt": {
+     "en": "Three separate results: charge, regulation and jumper",
+     "es": "Tres resultados separados: carga, regulación y puente"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       224,
+       572,
+       68
+      ],
+      "text": {
+       "en": "CHARGE, RUN and JP1: three lines, three signatures.",
+       "es": "CHARGE, RUN y JP1: tres líneas, tres firmas."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Three lines, and none of them says only «it works».",
+    "es": "Tres líneas, y ninguna dice solo «funciona»."
+   },
+   "mistake": {
+    "en": "Joining them into «the power supply works». What failed is then hidden.",
+    "es": "Juntarlos en «la alimentación funciona». Lo que falló queda escondido."
+   },
+   "state": "b8-rev-b"
+  }
+ }
+}

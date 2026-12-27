@@ -1,0 +1,745 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-50-omega-rf-microstrip-and-connector",
+ "label": "14.18",
+ "states": {
+  "r0-schematic": {
+   "erc": [],
+   "text": {
+    "en": "The schematic: connector, DC block and load",
+    "es": "El esquemático: conector, bloqueo de continua y carga"
+   }
+  },
+  "r1-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 6,
+   "text": {
+    "en": "The parts in place, with the connector at the edge",
+    "es": "Los componentes en su lugar, con el conector en el borde"
+   }
+  },
+  "r2-profile": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 6,
+   "text": {
+    "en": "Stackup, 50 Ω profile and net class",
+    "es": "Apilado, perfil de 50 Ω y clase de red"
+   }
+  },
+  "r3-line": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 4,
+   "text": {
+    "en": "The line routed, still without GND",
+    "es": "La línea trazada, todavía sin GND"
+   }
+  },
+  "r4-plain": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "GND on the four layers and vias beside the line",
+    "es": "GND en las cuatro capas y vías junto a la línea"
+   }
+  },
+  "r5-release": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the window under the connector's pad and its notes",
+    "es": "Con la ventana bajo el pad del conector y sus notas"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Choose a real edge SMA, with its drawing: here Amphenol 132289. Compare the board thickness, the pads and the edge with your footprint before drawing anything else.",
+    "es": "Elige un SMA de borde real, con su plano: aquí el Amphenol 132289. Compara espesor de placa, pads y borde con tu huella antes de dibujar nada más."
+   },
+   "picture": {
+    "after": {
+     "state": "r1-placed",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      27.6,
+      17.6
+     ]
+    },
+    "alt": {
+     "en": "The connector at the edge, with GND on both sides of its pin",
+     "es": "El conector en el borde, con GND a los dos lados de su pin"
+    },
+    "marks": [
+     {
+      "at": [
+       100,
+       107.1,
+       5.5,
+       1.8
+      ],
+      "text": {
+       "en": "The centre pin: 1.5 mm wide.",
+       "es": "El pin central: 1,5 mm de ancho."
+      }
+     },
+     {
+      "at": [
+       100,
+       102.9,
+       5.5,
+       1.8
+      ],
+      "text": {
+       "en": "GND, also underneath.",
+       "es": "GND, también por abajo."
+      }
+     },
+     {
+      "at": [
+       99.7,
+       110.2,
+       0.7,
+       5
+      ],
+      "text": {
+       "en": "The edge: the body goes outside.",
+       "es": "El borde: el cuerpo queda afuera."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "state": "r0-schematic",
+     "view": "schematic",
+     "crop": [
+      12.7,
+      27.94,
+      121.92,
+      55.88
+     ]
+    },
+    "alt": {
+     "en": "The circuit: R1 takes the place of the chip",
+     "es": "El circuito: R1 ocupa el lugar del chip"
+    },
+    "marks": [
+     {
+      "at": [
+       95.25,
+       58.42,
+       20.32,
+       21.59
+      ],
+      "text": {
+       "en": "A known load: you measure the line, not a chip.",
+       "es": "Una carga conocida: mides la línea, no un chip."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Three pads above and two below, up to the edge.",
+    "es": "Tres pads arriba y dos abajo, hasta el borde."
+   },
+   "mistake": {
+    "en": "Taking a footprint for 1.0 mm. On a 1.6 mm board the connector does not fit.",
+    "es": "Tomar una huella para 1,0 mm. En una placa de 1,6 mm el conector no entra."
+   },
+   "state": "r1-placed",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "In Physical Stackup write the layers that the manufacturer gives you. The line looks at In1.Cu, 0.18 mm away: that distance goes in the calculation.",
+    "es": "En Physical Stackup escribe las capas que te da el fabricante. La línea mira a In1.Cu, a 0,18 mm: esa distancia va en el cálculo."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Board Stackup",
+    "Physical Stackup"
+   ],
+   "picture": {
+    "after": {
+     "shot": "stackup"
+    },
+    "alt": {
+     "en": "Physical Stackup; teaching values, not a manufacturer's",
+     "es": "Physical Stackup; valores de enseñanza, no de un fabricante"
+    },
+    "marks": [
+     {
+      "at": [
+       228,
+       230,
+       560,
+       33
+      ],
+      "text": {
+       "en": "0.18 mm, and not the total 1.6 mm.",
+       "es": "0,18 mm, y no los 1,6 mm totales."
+      }
+     },
+     {
+      "at": [
+       228,
+       265,
+       560,
+       33
+      ],
+      "text": {
+       "en": "In1.Cu: whole GND.",
+       "es": "In1.Cu: GND entera."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     195,
+     570,
+     170
+    ]
+   },
+   "see": {
+    "en": "1.6 mm in total and Impedance controlled ticked.",
+    "es": "1,6 mm en total y la casilla de impedancia controlada marcada."
+   },
+   "mistake": {
+    "en": "Using common FR-4 at high frequency without looking at its losses. Ask for the material's sheet.",
+    "es": "Usar FR-4 común en alta frecuencia sin mirar sus pérdidas. Pide la hoja del material."
+   },
+   "state": "r2-profile"
+  },
+  "s0-2": {
+   "do": {
+    "en": "Calculate the width in two ways and compare. The formula of section 14.15 gives 0.37 mm; KiCad, which counts the thickness of the copper, 0.35 mm.",
+    "es": "Calcula el ancho de dos maneras y compara. La fórmula de la sección 14.15 da 0,37 mm; KiCad, que cuenta el grosor del cobre, 0,35 mm."
+   },
+   "picture": {
+    "after": {
+     "drawing": "width"
+    },
+    "alt": {
+     "en": "Impedance against width, calculated for this stackup",
+     "es": "Impedancia según el ancho, calculada para este apilado"
+    },
+    "marks": [
+     {
+      "at": [
+       116,
+       150,
+       150,
+       60
+      ],
+      "text": {
+       "en": "The line: about 50 Ω.",
+       "es": "La línea: cerca de 50 Ω."
+      }
+     },
+     {
+      "at": [
+       480,
+       216,
+       94,
+       70
+      ],
+      "text": {
+       "en": "The connector's pad: 18 Ω.",
+       "es": "El pad del conector: 18 Ω."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Two results less than 10 % apart. If they differ more, a figure is wrong.",
+    "es": "Dos resultados a menos de 10 %. Si difieren más, hay un dato malo."
+   },
+   "mistake": {
+    "en": "Writing 0.348287 mm. The factory etches with tolerances of hundredths.",
+    "es": "Escribir 0,348287 mm. La fábrica graba con tolerancias de centésimas."
+   },
+   "state": "r2-profile"
+  },
+  "s0-3": {
+   "do": {
+    "en": "In Tuning Profiles add RF50_L1: Single, 50 Ω, F.Cu over In1.Cu. Press the arrow in the width cell and then the one in the delay cell.",
+    "es": "En Tuning Profiles agrega RF50_L1: Single, 50 Ω, F.Cu sobre In1.Cu. Pulsa la flecha en la celda del ancho y luego en la del retardo."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Design Rules",
+    "Tuning Profiles"
+   ],
+   "picture": {
+    "after": {
+     "shot": "profile"
+    },
+    "alt": {
+     "en": "KiCad calculates width and delay",
+     "es": "KiCad calcula ancho y retardo"
+    },
+    "marks": [
+     {
+      "at": [
+       232,
+       40,
+       760,
+       50
+      ],
+      "text": {
+       "en": "Single and 50 Ω.",
+       "es": "Single y 50 Ω."
+      }
+     },
+     {
+      "at": [
+       612,
+       150,
+       112,
+       58
+      ],
+      "text": {
+       "en": "0.35 mm.",
+       "es": "0,35 mm."
+      }
+     },
+     {
+      "at": [
+       726,
+       150,
+       108,
+       58
+      ],
+      "text": {
+       "en": "57 ps per cm: this 11 mm line takes about 65.",
+       "es": "57 ps por cm: esta línea de 11 mm tarda unos 65."
+      }
+     }
+    ],
+    "phone": [
+     540,
+     30,
+     455,
+     190
+    ]
+   },
+   "see": {
+    "en": "Width and delay in one row, with its layers.",
+    "es": "Ancho y retardo en una fila, con sus capas."
+   },
+   "mistake": {
+    "en": "Leaving Differential as in the USB tutorial. For one single track it gives another width.",
+    "es": "Dejar Differential como en el tutorial de USB. Para una sola pista da otro ancho."
+   },
+   "state": "r2-profile"
+  },
+  "s0-4": {
+   "do": {
+    "en": "In Net Classes create RF50 with the profile RF50_L1 and give it /RF_*. Set 0.4 mm of clearance: with GND closer, the impedance would drop.",
+    "es": "En Net Classes crea RF50 con el perfil RF50_L1 y dale /RF_*. Pon 0,4 mm de separación: con GND más cerca, la impedancia bajaría."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Design Rules",
+    "Net Classes"
+   ],
+   "picture": {
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "The class RF50 and its two nets",
+     "es": "La clase RF50 y sus dos redes"
+    },
+    "marks": [
+     {
+      "at": [
+       228,
+       54,
+       560,
+       30
+      ],
+      "text": {
+       "en": "0.35 mm wide, 0.4 mm from everything.",
+       "es": "0,35 mm de ancho, a 0,4 mm de todo."
+      }
+     },
+     {
+      "at": [
+       692,
+       462,
+       304,
+       80
+      ],
+      "text": {
+       "en": "Before and after C1: both are line.",
+       "es": "Antes y después de C1: las dos son línea."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     440,
+     145
+    ]
+   },
+   "see": {
+    "en": "/RF_IN and /RF_LOAD on the right.",
+    "es": "/RF_IN y /RF_LOAD a la derecha."
+   },
+   "mistake": {
+    "en": "Setting a hard rule of 0.350 mm exactly. Ask first what width the factory guarantees.",
+    "es": "Poner una regla dura de 0,350 mm exactos. Pregunta antes qué ancho garantiza la fábrica."
+   },
+   "state": "r2-profile"
+  },
+  "s0-5": {
+   "do": {
+    "en": "Put C1 and R1 in line with the pin and route with X: a straight line, without vias, branches or corners.",
+    "es": "Pon C1 y R1 en línea con el pin y traza con X: una recta, sin vías, ramas ni esquinas."
+   },
+   "keys": [
+    "X"
+   ],
+   "picture": {
+    "before": {
+     "state": "r2-profile",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      27.6,
+      17.6
+     ]
+    },
+    "after": {
+     "state": "r3-line",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      27.6,
+      17.6
+     ]
+    },
+    "alt": {
+     "en": "A straight line from the connector to the load",
+     "es": "Una recta del conector a la carga"
+    },
+    "marks": [
+     {
+      "at": [
+       105.4,
+       107.4,
+       11.4,
+       1.2
+      ],
+      "text": {
+       "en": "11 mm, all at the same width.",
+       "es": "11 mm, todos con el mismo ancho."
+      }
+     },
+     {
+      "at": [
+       116.6,
+       107.2,
+       5,
+       1.6
+      ],
+      "text": {
+       "en": "C1 and R1: parts as wide as the line.",
+       "es": "C1 y R1: componentes casi tan anchos como la línea."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Only one jump in width: that of the connector.",
+    "es": "Un solo salto de ancho: el del conector."
+   },
+   "mistake": {
+    "en": "Adding a test point with a branch. At high frequency a loose piece is an antenna.",
+    "es": "Agregar un punto de prueba con una rama. En alta frecuencia un trozo suelto es una antena."
+   },
+   "state": "r3-line",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "Draw GND on the four layers and press B. Put vias on both sides of the line every 1.4 mm, and beside the connector's GND pads.",
+    "es": "Dibuja GND en las cuatro capas y pulsa B. Pon vías a los dos lados de la línea cada 1,4 mm, y junto a los pads de GND del conector."
+   },
+   "keys": [
+    "V",
+    "B"
+   ],
+   "picture": {
+    "before": {
+     "state": "r3-line",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      27.6,
+      17.6
+     ]
+    },
+    "after": {
+     "state": "r4-plain",
+     "view": "front",
+     "crop": [
+      99.2,
+      99.2,
+      27.6,
+      17.6
+     ]
+    },
+    "alt": {
+     "en": "GND stitched along the line",
+     "es": "GND cosida a lo largo de la línea"
+    },
+    "marks": [
+     {
+      "at": [
+       105.9,
+       106.2,
+       11.4,
+       3.6
+      ],
+      "text": {
+       "en": "Two rows, 1.2 mm from the line.",
+       "es": "Dos filas, a 1,2 mm de la línea."
+      }
+     },
+     {
+      "at": [
+       105.4,
+       102.4,
+       1.4,
+       2.8
+      ],
+      "text": {
+       "en": "And next to the connector.",
+       "es": "Y junto al conector."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "fence"
+    },
+    "alt": {
+     "en": "Where the 1.4 mm come from",
+     "es": "De dónde salen los 1,4 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       92,
+       8,
+       96,
+       92
+      ],
+      "text": {
+       "en": "Less than λ/20 up to 6 GHz.",
+       "es": "Menos de λ/20 hasta 6 GHz."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "The four planes joined where the current of the return passes.",
+    "es": "Los cuatro planos unidos donde pasa la corriente de retorno."
+   },
+   "mistake": {
+    "en": "Thinking that more vias give 50 Ω. They only join planes: width and height set it.",
+    "es": "Creer que más vías dan 50 Ω. Solo unen planos: la fijan ancho y altura."
+   },
+   "state": "r4-plain",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-7": {
+   "do": {
+    "en": "Look at the jump from the pad to the line. Open a window in In1.Cu under the pad, with a rule area that keeps out fills. Run the DRC.",
+    "es": "Mira el salto del pad a la línea. Abre una ventana en In1.Cu bajo el pad, con un área de reglas que impida el relleno. Ejecuta el DRC."
+   },
+   "path": [
+    "Place",
+    "Draw Rule Areas"
+   ],
+   "keys": [
+    "B"
+   ],
+   "picture": {
+    "before": {
+     "state": "r4-plain",
+     "view": "in1",
+     "crop": [
+      99.2,
+      99.2,
+      27.6,
+      17.6
+     ]
+    },
+    "after": {
+     "state": "r5-release",
+     "view": "in1",
+     "crop": [
+      99.2,
+      99.2,
+      27.6,
+      17.6
+     ]
+    },
+    "alt": {
+     "en": "The window in In1.Cu, under the centre pin",
+     "es": "La ventana en In1.Cu, bajo el pin central"
+    },
+    "marks": [
+     {
+      "at": [
+       100,
+       106.7,
+       5.9,
+       2.6
+      ],
+      "text": {
+       "en": "Here the pad looks at In2.Cu.",
+       "es": "Aquí el pad mira a In2.Cu."
+      }
+     },
+     {
+      "at": [
+       106,
+       107.4,
+       11.4,
+       1.2
+      ],
+      "text": {
+       "en": "Under the line, whole GND.",
+       "es": "Bajo la línea, GND entera."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "launch"
+    },
+    "alt": {
+     "en": "The same pad with and without the window, calculated",
+     "es": "El mismo pad sin la ventana y con ella, calculado"
+    },
+    "marks": [
+     {
+      "at": [
+       16,
+       20,
+       268,
+       264
+      ],
+      "text": {
+       "en": "0.18 mm to GND: 18 Ω.",
+       "es": "0,18 mm a GND: 18 Ω."
+      }
+     },
+     {
+      "at": [
+       316,
+       20,
+       268,
+       264
+      ],
+      "text": {
+       "en": "1.31 mm to GND: 67 Ω, much closer to 50.",
+       "es": "1,31 mm a GND: 67 Ω, mucho más cerca de 50."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "DRC 0, as before opening it: the DRC does not see this.",
+    "es": "DRC 0, igual que antes de abrirla: el DRC no ve esto."
+   },
+   "mistake": {
+    "en": "Taking 67 Ω for good. It is an estimate: the connector needs the manufacturer's model or a field simulation.",
+    "es": "Dar por buenos los 67 Ω. Es una estimación: el conector necesita el modelo del fabricante o una simulación de campos."
+   },
+   "state": "r5-release",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-8": {
+   "do": {
+    "en": "Export the Gerbers and write the measurement plan: where you calibrate the VNA, plane A or B, and up to what frequency. Compare only with a simulation at the same plane.",
+    "es": "Exporta los Gerber y escribe el plan de medición: dónde calibras el VNA, plano A o B, y hasta qué frecuencia. Compara solo con una simulación en el mismo plano."
+   },
+   "path": [
+    "File",
+    "Plot..."
+   ],
+   "picture": {
+    "after": {
+     "drawing": "vna"
+    },
+    "alt": {
+     "en": "What each reference plane includes",
+     "es": "Qué incluye cada plano de referencia"
+    },
+    "marks": [
+     {
+      "at": [
+       300,
+       8,
+       46,
+       220
+      ],
+      "text": {
+       "en": "A: calibrating at the cable, the connector is included.",
+       "es": "A: calibrando en el cable, el conector entra en la medida."
+      }
+     },
+     {
+      "at": [
+       440,
+       8,
+       46,
+       220
+      ],
+      "text": {
+       "en": "B: only line and load, but the connector has to be subtracted.",
+       "es": "B: solo línea y carga, pero hay que descontar el conector."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "A sheet with plane, band, power and board revision. Without results: there is no board yet.",
+    "es": "Una hoja con plano, banda, potencia y revisión de placa. Sin resultados: todavía no hay placa."
+   },
+   "mistake": {
+    "en": "Publishing an S11 without saying where it was calibrated. Nobody will be able to compare it.",
+    "es": "Publicar un S11 sin decir dónde se calibró. Nadie podrá compararlo."
+   },
+   "state": "r5-release"
+  }
+ }
+}

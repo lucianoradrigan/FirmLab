@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="600" height="380">
+<rect width="600" height="380" fill="#fbfbf9"/>
+<path d="M66.0 40.0L66.0 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="66.0" y="338.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">0</text>
+<path d="M212.9 40.0L212.9 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="212.9" y="338.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">2</text>
+<path d="M359.7 40.0L359.7 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="359.7" y="338.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">4</text>
+<path d="M506.6 40.0L506.6 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="506.6" y="338.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">6</text>
+<path d="M66.0 312.0L580.0 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="56.0" y="319.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">0</text>
+<path d="M66.0 244.0L580.0 244.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="56.0" y="251.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">1</text>
+<path d="M66.0 176.0L580.0 176.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="56.0" y="183.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">2</text>
+<path d="M66.0 108.0L580.0 108.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="56.0" y="115.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">3</text>
+<path d="M66.0 40.0L580.0 40.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="56.0" y="47.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">4</text>
+<path d="M66.0 312.0L580.0 312.0" stroke="#1d2433" stroke-width="2" fill="none"/>
+<path d="M66.0 40.0L66.0 312.0" stroke="#1d2433" stroke-width="2" fill="none"/>
+<text x="580.0" y="366.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end" font-weight="bold">m</text>
+<text x="56.0" y="26.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="start" font-weight="bold">kΩ</text>
+<path d="M66.0 71.2L70.9 79.0L75.8 86.3L80.7 93.1L85.5 99.5L90.4 105.6L95.3 111.3L100.2 116.7L105.1 121.8L110.0 126.7L114.9 131.3L119.7 135.7L124.6 139.9L129.5 143.9L134.4 147.7L139.3 151.4L144.2 154.9L149.1 158.2L153.9 161.4L158.8 164.5L163.7 167.4L168.6 170.3L173.5 173.0L178.4 175.6L183.3 178.1L188.1 180.6L193.0 182.9L197.9 185.2L202.8 187.3L207.7 189.5L212.6 191.5L217.5 193.5L222.3 195.4L227.2 197.2L232.1 199.0L237.0 200.8L241.9 202.4L246.8 204.1L251.7 205.7L256.5 207.2L261.4 208.7L266.3 210.2L271.2 211.6L276.1 212.9L281.0 214.3L285.9 215.6L290.7 216.8L295.6 218.1L300.5 219.3L305.4 220.5L310.3 221.6L315.2 222.7L320.1 223.8L324.9 224.9L329.8 225.9L334.7 226.9L339.6 227.9L344.5 228.9L349.4 229.8L354.3 230.7L359.1 231.6L364.0 232.5L368.9 233.4L373.8 234.2L378.7 235.1L383.6 235.9L388.5 236.7L393.3 237.4L398.2 238.2L403.1 238.9L408.0 239.7L412.9 240.4L417.8 241.1L422.7 241.8L427.5 242.5L432.4 243.1L437.3 243.8L442.2 244.4L447.1 245.0L452.0 245.6L456.9 246.2L66.0 246.2Z" fill="#bfe3cb" stroke="none" stroke-width="2" stroke-linejoin="round"/>
+<path d="M66.0 71.2L69.2 76.4L72.4 81.3L75.6 86.1L78.8 90.6L82.1 95.0L85.3 99.2L88.5 103.2L91.7 107.1L94.9 110.8L98.1 114.4L101.3 117.9L104.5 121.3L107.8 124.5L111.0 127.7L114.2 130.7L117.4 133.7L120.6 136.5L123.8 139.3L127.0 141.9L130.2 144.5L133.5 147.0L136.7 149.5L139.9 151.8L143.1 154.1L146.3 156.4L149.5 158.5L152.7 160.6L155.9 162.7L159.2 164.7L162.4 166.6L165.6 168.5L168.8 170.4L172.0 172.2L175.2 173.9L178.4 175.6L181.7 177.3L184.9 178.9L188.1 180.5L191.3 182.1L194.5 183.6L197.7 185.1L200.9 186.5L204.1 187.9L207.4 189.3L210.6 190.7L213.8 192.0L217.0 193.3L220.2 194.6L223.4 195.8L226.6 197.0L229.8 198.2L233.1 199.4L236.3 200.5L239.5 201.6L242.7 202.7L245.9 203.8L249.1 204.8L252.3 205.9L255.5 206.9L258.8 207.9L262.0 208.9L265.2 209.8L268.4 210.8L271.6 211.7L274.8 212.6L278.0 213.5L281.2 214.4L284.4 215.2L287.7 216.1L290.9 216.9L294.1 217.7L297.3 218.5L300.5 219.3L303.7 220.1L306.9 220.8L310.1 221.6L313.4 222.3L316.6 223.0L319.8 223.7L323.0 224.4L326.2 225.1L329.4 225.8L332.6 226.5L335.9 227.1L339.1 227.8L342.3 228.4L345.5 229.1L348.7 229.7L351.9 230.3L355.1 230.9L358.3 231.5L361.6 232.1L364.8 232.7L368.0 233.2L371.2 233.8L374.4 234.3L377.6 234.9L380.8 235.4L384.0 235.9L387.2 236.5L390.5 237.0L393.7 237.5L396.9 238.0L400.1 238.5L403.3 239.0L406.5 239.5L409.7 239.9L412.9 240.4L416.2 240.9L419.4 241.3L422.6 241.8L425.8 242.2L429.0 242.7L432.2 243.1L435.4 243.5L438.6 243.9L441.9 244.4L445.1 244.8L448.3 245.2L451.5 245.6L454.7 246.0L457.9 246.4L461.1 246.8L464.4 247.1L467.6 247.5L470.8 247.9L474.0 248.3L477.2 248.6L480.4 249.0L483.6 249.4L486.8 249.7L490.1 250.1L493.3 250.4L496.5 250.8L499.7 251.1L502.9 251.4L506.1 251.8L509.3 252.1L512.5 252.4L515.8 252.7L519.0 253.1L522.2 253.4L525.4 253.7L528.6 254.0L531.8 254.3L535.0 254.6L538.2 254.9L541.5 255.2L544.7 255.5L547.9 255.8L551.1 256.0L554.3 256.3L557.5 256.6L560.7 256.9L563.9 257.2L567.1 257.4L570.4 257.7L573.6 258.0L576.8 258.2L580.0 258.5" fill="none" stroke="#1b4f9c" stroke-width="5" stroke-linejoin="round"/>
+<path d="M66.0 246.2L580.0 246.2" stroke="#a3221f" stroke-width="4" fill="none" stroke-dasharray="10 7"/>
+<circle cx="66.0" cy="162.4" r="9" fill="#2b7a4b" stroke="none" stroke-width="2"/>
+<text x="82.0" y="170.4" font-family="sans-serif" font-size="24" fill="#2b7a4b" text-anchor="start" font-weight="bold">2.2</text>
+<text x="150.4" y="101.2" font-family="sans-serif" font-size="24" fill="#1b4f9c" text-anchor="start" font-weight="bold">300 ns</text>
+<text x="572.7" y="291.6" font-family="sans-serif" font-size="24" fill="#a3221f" text-anchor="end" font-weight="bold">3 mA</text>
+<circle cx="456.9" cy="246.2" r="9" fill="#1d2433" stroke="none" stroke-width="2"/>
+<text x="456.9" y="226.2" font-family="sans-serif" font-size="24" fill="#1d2433" text-anchor="middle" font-weight="bold">5.3 m</text>
+</svg>

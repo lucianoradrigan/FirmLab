@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" width="600" height="330">
+<rect width="600" height="330" fill="#fbfbf9"/>
+<rect x="30.0" y="40.0" width="150.0" height="84.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<text x="105.0" y="90.0" font-family="sans-serif" font-size="24" fill="#1d2433" text-anchor="middle" font-weight="bold">Sensor</text>
+<rect x="420.0" y="40.0" width="150.0" height="84.0" rx="8" fill="#fff" stroke="#1b4f9c" stroke-width="3"/>
+<text x="495.0" y="90.0" font-family="sans-serif" font-size="24" fill="#1b4f9c" text-anchor="middle" font-weight="bold">ADC</text>
+<path d="M180.0 70.0L416.0 70.0" stroke="#2b7a4b" stroke-width="4" fill="none"/>
+<path d="M416.0 70.0L404.3 75.7L404.3 64.3Z" fill="#2b7a4b" stroke="none" stroke-width="2" stroke-linejoin="round"/>
+<text x="298.0" y="58.0" font-family="sans-serif" font-size="22" fill="#2b7a4b" text-anchor="middle" font-weight="bold">ADC_IN</text>
+<path d="M105.0 124.0L105.0 210.0" stroke="#1d2433" stroke-width="4" fill="none"/>
+<path d="M495.0 124.0L495.0 210.0" stroke="#1d2433" stroke-width="4" fill="none"/>
+<path d="M105.0 210.0L495.0 210.0" stroke="#1d2433" stroke-width="5" fill="none"/>
+<rect x="250.0" y="196.0" width="100.0" height="28.0" rx="0" fill="#f2e2b6" stroke="#1d2433" stroke-width="2"/>
+<text x="300.0" y="184.0" font-family="sans-serif" font-size="24" fill="#a3221f" text-anchor="middle" font-weight="bold">8 mV</text>
+<text x="300.0" y="262.0" font-family="sans-serif" font-size="25" fill="#a3221f" text-anchor="middle" font-weight="bold">8 mV ÷ 0.61 mV = 13 LSB</text>
+<text x="300.0" y="304.0" font-family="sans-serif" font-size="23" fill="#1d2433" text-anchor="middle">2.5 V ÷ 4096 = 0.61 mV</text>
+</svg>

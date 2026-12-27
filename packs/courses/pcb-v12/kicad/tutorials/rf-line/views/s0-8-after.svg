@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300">
+<rect width="600" height="300" fill="#fbfbf9"/>
+<rect x="14.0" y="90.0" width="112.0" height="76.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<text x="70.0" y="136.0" font-family="sans-serif" font-size="24" fill="#1d2433" text-anchor="middle" font-weight="bold">VNA</text>
+<rect x="182.0" y="90.0" width="112.0" height="76.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<text x="238.0" y="136.0" font-family="sans-serif" font-size="24" fill="#1d2433" text-anchor="middle" font-weight="bold">Cable</text>
+<rect x="350.0" y="90.0" width="84.0" height="76.0" rx="8" fill="#fff" stroke="#b35c00" stroke-width="3"/>
+<text x="392.0" y="136.0" font-family="sans-serif" font-size="24" fill="#b35c00" text-anchor="middle" font-weight="bold">SMA</text>
+<rect x="490.0" y="90.0" width="96.0" height="76.0" rx="8" fill="#fff" stroke="#2b7a4b" stroke-width="3"/>
+<text x="538.0" y="136.0" font-family="sans-serif" font-size="24" fill="#2b7a4b" text-anchor="middle" font-weight="bold">50 Ω</text>
+<path d="M126.0 128.0L182.0 128.0" stroke="#a3221f" stroke-width="5" fill="none"/>
+<path d="M294.0 128.0L350.0 128.0" stroke="#a3221f" stroke-width="5" fill="none"/>
+<path d="M434.0 128.0L490.0 128.0" stroke="#a3221f" stroke-width="5" fill="none"/>
+<path d="M322.0 40.0L322.0 222.0" stroke="#1b4f9c" stroke-width="4" fill="none" stroke-dasharray="9 7"/>
+<text x="322.0" y="30.0" font-family="sans-serif" font-size="28" fill="#1b4f9c" text-anchor="middle" font-weight="bold">A</text>
+<path d="M462.0 40.0L462.0 222.0" stroke="#b35c00" stroke-width="4" fill="none" stroke-dasharray="9 7"/>
+<text x="462.0" y="30.0" font-family="sans-serif" font-size="28" fill="#b35c00" text-anchor="middle" font-weight="bold">B</text>
+<text x="300.0" y="276.0" font-family="sans-serif" font-size="30" fill="#1d2433" text-anchor="middle" font-weight="bold">S11</text>
+</svg>

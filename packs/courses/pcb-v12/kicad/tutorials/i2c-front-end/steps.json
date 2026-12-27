@@ -1,0 +1,697 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-i-2c-pull-ups-connector-esd-and",
+ "label": "8.8",
+ "states": {
+  "i0-labels": {
+   "erc": [],
+   "text": {
+    "en": "The bus with its labels, no pull-ups",
+    "es": "El bus con sus etiquetas, sin resistencias"
+   }
+  },
+  "i1-pull-ups": {
+   "erc": [],
+   "text": {
+    "en": "With one pull-up per line",
+    "es": "Con una resistencia pull-up por línea"
+   }
+  },
+  "i2-esd": {
+   "erc": [],
+   "text": {
+    "en": "With the ESD protector",
+    "es": "Con el protector contra descargas"
+   }
+  },
+  "i3-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 24,
+   "text": {
+    "en": "Parts placed, nothing routed",
+    "es": "Componentes ubicados, nada trazado"
+   }
+  },
+  "i4-routed": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Routed over the GND plane",
+    "es": "Trazado sobre el plano de GND"
+   }
+  },
+  "i5-release": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Finished, with its test points",
+    "es": "Terminado, con sus puntos de prueba"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Label the two lines I2C_SDA and I2C_SCL. Add one pull-up to 3.3 V on each, only if no other board on the bus already has them.",
+    "es": "Rotula las dos líneas I2C_SDA e I2C_SCL. Agrega una resistencia pull-up a 3,3 V en cada una, solo si ninguna otra placa del bus ya las trae."
+   },
+   "keys": [
+    "A",
+    "L"
+   ],
+   "picture": {
+    "before": {
+     "state": "i0-labels",
+     "view": "schematic",
+     "crop": [
+      19,
+      33,
+      156,
+      112
+     ]
+    },
+    "after": {
+     "state": "i1-pull-ups",
+     "view": "schematic",
+     "crop": [
+      19,
+      33,
+      156,
+      112
+     ]
+    },
+    "alt": {
+     "en": "Schematic of the sensor board with R1 on SDA and R2 on SCL",
+     "es": "Esquemático de la placa del sensor con R1 en SDA y R2 en SCL"
+    },
+    "marks": [
+     {
+      "at": [
+       32,
+       104,
+       18,
+       31
+      ],
+      "text": {
+       "en": "R1, for I2C_SDA.",
+       "es": "R1, para I2C_SDA."
+      }
+     },
+     {
+      "at": [
+       51,
+       104,
+       18,
+       31
+      ],
+      "text": {
+       "en": "R2, for I2C_SCL.",
+       "es": "R2, para I2C_SCL."
+      }
+     }
+    ],
+    "phone": [
+     20,
+     96,
+     58,
+     42
+    ]
+   },
+   "see": {
+    "en": "One resistor per line, both to 3.3 V. ERC stays at 0 with or without them: it does not know that I²C needs them.",
+    "es": "Una resistencia por línea, las dos a 3,3 V. El ERC da 0 con ellas o sin ellas: no sabe que I²C las necesita."
+   },
+   "mistake": {
+    "en": "Two modules that each bring 4.7 kΩ. In parallel they give 2.35 kΩ, and nobody chose that value.",
+    "es": "Dos módulos que traen 4,7 kΩ cada uno. En paralelo dan 2,35 kΩ, y nadie eligió ese valor."
+   },
+   "state": "i1-pull-ups",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "Calculate the largest pull-up: R = tr / (0.8473 × C). With 300 ns and 100 pF it gives 3.54 kΩ. That is a ceiling, not the value to use.",
+    "es": "Calcula la resistencia más grande: R = tr / (0,8473 × C). Con 300 ns y 100 pF da 3,54 kΩ. Es un techo, no el valor que conviene."
+   },
+   "picture": {
+    "after": {
+     "drawing": "rise"
+    },
+    "alt": {
+     "en": "Calculated rise of the line, from 30 to 70 % of the supply: 186 ns with 2.2 kΩ and 300 ns with 3.54 kΩ",
+     "es": "Subida calculada de la línea, del 30 al 70 % de la alimentación: 186 ns con 2,2 kΩ y 300 ns con 3,54 kΩ"
+    },
+    "marks": [
+     {
+      "at": [
+       66,
+       110,
+       516,
+       121
+      ],
+      "text": {
+       "en": "The rise time is measured between 30 % and 70 %.",
+       "es": "El tiempo de subida se mide entre el 30 % y el 70 %."
+      }
+     },
+     {
+      "at": [
+       120,
+       284,
+       330,
+       28
+      ],
+      "text": {
+       "en": "3.54 kΩ uses up all of the 300 ns.",
+       "es": "3,54 kΩ gasta los 300 ns completos."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "With 100 pF, 2.2 kΩ rises in 186 ns. More capacitance or more resistance, slower.",
+    "es": "Con 100 pF, 2,2 kΩ sube en 186 ns. Con más capacitancia o más resistencia, más lento."
+   },
+   "mistake": {
+    "en": "Forgetting the cable. A long one can add as much capacitance as the whole board.",
+    "es": "Olvidar el cable. Uno largo puede sumar tanta capacitancia como toda la placa."
+   },
+   "state": "i1-pull-ups"
+  },
+  "s0-2": {
+   "do": {
+    "en": "Calculate the smallest: (3.3 V − 0.4 V) / 3 mA = 0.97 kΩ. Choose a standard value between both limits, here 2.2 kΩ, and check its current.",
+    "es": "Calcula la más pequeña: (3,3 V − 0,4 V) / 3 mA = 0,97 kΩ. Elige un valor normal entre los dos límites, aquí 2,2 kΩ, y revisa su corriente."
+   },
+   "picture": {
+    "after": {
+     "drawing": "interval"
+    },
+    "alt": {
+     "en": "Line of values in kΩ: from 0.97 to 3.54 it works; 2.2 is inside and 4.7 outside",
+     "es": "Recta de valores en kΩ: de 0,97 a 3,54 funciona; 2,2 queda dentro y 4,7 fuera"
+    },
+    "marks": [
+     {
+      "at": [
+       119,
+       120,
+       252,
+       50
+      ],
+      "text": {
+       "en": "The valid interval, for this bus.",
+       "es": "El intervalo válido, para este bus."
+      }
+     },
+     {
+      "at": [
+       452,
+       58,
+       66,
+       108
+      ],
+      "text": {
+       "en": "4.7 kΩ is outside: it would take 398 ns.",
+       "es": "4,7 kΩ queda fuera: tardaría 398 ns."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "With 2.2 kΩ, while the line is low, 1.5 mA flow and the resistor spends 5 mW.",
+    "es": "Con 2,2 kΩ, mientras la línea está en bajo, pasan 1,5 mA y la resistencia gasta 5 mW."
+   },
+   "mistake": {
+    "en": "Using 4.7 kΩ «because every module has it». Here it is outside the interval.",
+    "es": "Usar 4,7 kΩ «porque todos los módulos lo traen». Aquí queda fuera del intervalo."
+   },
+   "state": "i1-pull-ups"
+  },
+  "s0-3": {
+   "do": {
+    "en": "If the bus leaves the enclosure, add an ESD protector. Read three things in its data sheet: working voltage, capacitance and which pin is which.",
+    "es": "Si el bus sale de la caja, agrega un protector contra descargas. Lee tres cosas en su hoja de datos: tensión de trabajo, capacitancia y qué pin es cada uno."
+   },
+   "picture": {
+    "before": {
+     "state": "i1-pull-ups",
+     "view": "schematic",
+     "crop": [
+      19,
+      33,
+      156,
+      112
+     ]
+    },
+    "after": {
+     "state": "i2-esd",
+     "view": "schematic",
+     "crop": [
+      19,
+      33,
+      156,
+      112
+     ]
+    },
+    "alt": {
+     "en": "Schematic with D1, a USBLC6-2SC6, between the outside connector and the rest",
+     "es": "Esquemático con D1, un USBLC6-2SC6, entre el conector exterior y el resto"
+    },
+    "marks": [
+     {
+      "at": [
+       62,
+       62,
+       37,
+       31
+      ],
+      "text": {
+       "en": "D1: 5.25 V of working voltage and 3.5 pF at most per line (USBLC6-2 data sheet, table 2).",
+       "es": "D1: 5,25 V de tensión de trabajo y 3,5 pF como máximo por línea (hoja del USBLC6-2, tabla 2)."
+      }
+     },
+     {
+      "at": [
+       20,
+       63,
+       40,
+       18
+      ],
+      "text": {
+       "en": "J1, the connector that people touch.",
+       "es": "J1, el conector que la gente toca."
+      }
+     }
+    ],
+    "phone": [
+     42,
+     60,
+     58,
+     34
+    ]
+   },
+   "see": {
+    "en": "Pins 1 and 6 are the same line, and 3 and 4 the other: the track goes in one side and out the other.",
+    "es": "Los pines 1 y 6 son la misma línea, y 3 y 4 la otra: la pista entra por un lado y sale por el otro."
+   },
+   "mistake": {
+    "en": "Copying a protector from another board without checking its pins. Many share the package and change the order.",
+    "es": "Copiar un protector de otra placa sin revisar sus pines. Muchos comparten el encapsulado y cambian el orden."
+   },
+   "state": "i2-esd",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-4": {
+   "do": {
+    "en": "Run ERC, press F8 and place in this order: connector J1 at the edge, protector D1 beside it, then the sensor and the pull-ups. M moves, R rotates.",
+    "es": "Ejecuta el ERC, pulsa F8 y ubica en este orden: conector J1 en el borde, protector D1 a su lado y después el sensor y las resistencias. M mueve y R gira."
+   },
+   "path": [
+    "Tools",
+    "Update PCB from Schematic..."
+   ],
+   "keys": [
+    "F8",
+    "M",
+    "R"
+   ],
+   "picture": {
+    "after": {
+     "state": "i3-placed",
+     "view": "front",
+     "crop": [
+      99.4,
+      99.4,
+      37.2,
+      25.2
+     ]
+    },
+    "alt": {
+     "en": "The board with J1 at the edge, D1 beside it and the sensor further in",
+     "es": "La placa con J1 en el borde, D1 a su lado y el sensor más adentro"
+    },
+    "marks": [
+     {
+      "at": [
+       101,
+       106.3,
+       6.4,
+       11.2
+      ],
+      "text": {
+       "en": "J1, with its mouth outside.",
+       "es": "J1, con la boca hacia afuera."
+      }
+     },
+     {
+      "at": [
+       107.9,
+       111.1,
+       4.6,
+       3.8
+      ],
+      "text": {
+       "en": "D1 right after it: 3 mm from pad to pad.",
+       "es": "D1 enseguida: 3 mm de pad a pad."
+      }
+     },
+     {
+      "at": [
+       115.3,
+       107.8,
+       2.4,
+       10.4
+      ],
+      "text": {
+       "en": "One pull-up on each side of the bus.",
+       "es": "Una resistencia a cada lado del bus."
+      }
+     }
+    ],
+    "phone": [
+     100,
+     104,
+     26,
+     17
+    ]
+   },
+   "see": {
+    "en": "Nothing sits between J1 and D1. There are 24 connections to route.",
+    "es": "No hay nada entre J1 y D1. Quedan 24 conexiones por trazar."
+   },
+   "mistake": {
+    "en": "Placing D1 where there is room left. A discharge would cross the board before reaching it, and DRC would say nothing.",
+    "es": "Poner D1 donde quedó espacio. Una descarga cruzaría la placa antes de llegar a él, y el DRC no diría nada."
+   },
+   "state": "i3-placed",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-5": {
+   "do": {
+    "en": "In Net Classes, create Sensor and assign it to /I2C_*. Then route with X, passing through D1, with the GND plane whole below.",
+    "es": "En Net Classes, crea Sensor y asígnala a /I2C_*. Después traza con X, pasando por D1, con el plano de GND entero debajo."
+   },
+   "path": [
+    "Route",
+    "Route Single Track"
+   ],
+   "keys": [
+    "X"
+   ],
+   "picture": {
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "Net Classes with the class Sensor and the pattern /I2C_*, that matches SCL and SDA",
+     "es": "Net Classes con la clase Sensor y el patrón /I2C_*, que coincide con SCL y SDA"
+    },
+    "marks": [
+     {
+      "at": [
+       230,
+       56,
+       766,
+       26
+      ],
+      "text": {
+       "en": "The class, with 0.25 mm of clearance.",
+       "es": "La clase, con 0,25 mm de separación."
+      }
+     },
+     {
+      "at": [
+       700,
+       466,
+       200,
+       80
+      ],
+      "text": {
+       "en": "Both lines must appear here. Without the first slash, the list is empty.",
+       "es": "Aquí deben aparecer las dos líneas. Sin la barra inicial, la lista queda vacía."
+      }
+     }
+    ],
+    "phone": [
+     560,
+     440,
+     440,
+     140
+    ]
+   },
+   "also": {
+    "before": {
+     "state": "i3-placed",
+     "view": "front",
+     "crop": [
+      99.4,
+      99.4,
+      37.2,
+      25.2
+     ]
+    },
+    "after": {
+     "state": "i4-routed",
+     "view": "front",
+     "crop": [
+      99.4,
+      99.4,
+      37.2,
+      25.2
+     ]
+    },
+    "alt": {
+     "en": "The bus routed on F.Cu from J1 to D1, the sensor and J2",
+     "es": "El bus trazado en F.Cu desde J1 hasta D1, el sensor y J2"
+    },
+    "marks": [
+     {
+      "at": [
+       105.2,
+       111.3,
+       16.8,
+       3.4
+      ],
+      "text": {
+       "en": "SDA and SCL: J1, D1, pull-ups and sensor, in that order.",
+       "es": "SDA y SCL: J1, D1, resistencias y sensor, en ese orden."
+      }
+     },
+     {
+      "at": [
+       112.2,
+       109.7,
+       1.4,
+       4
+      ],
+      "text": {
+       "en": "3.3 V hops under SDA here.",
+       "es": "Aquí los 3,3 V saltan bajo SDA."
+      }
+     }
+    ],
+    "phone": [
+     100,
+     104,
+     26,
+     17
+    ]
+   },
+   "see": {
+    "en": "The two lines go straight through D1 on F.Cu. 3.3 V goes round the edge and crosses under SDA in two short hops.",
+    "es": "Las dos líneas pasan derecho por D1 en F.Cu. Los 3,3 V van por el borde y cruzan bajo SDA en dos saltos cortos."
+   },
+   "mistake": {
+    "en": "Taking the bus under a converter's inductor or beside its switch node: each edge is copied onto the line.",
+    "es": "Llevar el bus bajo la bobina de un convertidor o junto a su nodo de conmutación: cada flanco se copia en la línea."
+   },
+   "state": "i4-routed",
+   "look": {
+    "file": "board",
+    "net": "/I2C_SDA"
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "Add a test point to SDA, SCL and GND. Fill the zones with B and run the Design Rules Checker.",
+    "es": "Agrega un punto de prueba a SDA, SCL y GND. Rellena las zonas con B y ejecuta el Design Rules Checker."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker"
+   ],
+   "keys": [
+    "B"
+   ],
+   "picture": {
+    "before": {
+     "state": "i4-routed",
+     "view": "front",
+     "crop": [
+      99.4,
+      99.4,
+      37.2,
+      25.2
+     ]
+    },
+    "after": {
+     "state": "i5-release",
+     "view": "front",
+     "crop": [
+      99.4,
+      99.4,
+      37.2,
+      25.2
+     ]
+    },
+    "alt": {
+     "en": "The finished board with TP1, TP2 and TP3",
+     "es": "La placa terminada con TP1, TP2 y TP3"
+    },
+    "marks": [
+     {
+      "at": [
+       118.6,
+       105.9,
+       2.8,
+       3.9
+      ],
+      "text": {
+       "en": "TP1: SDA.",
+       "es": "TP1: SDA."
+      }
+     },
+     {
+      "at": [
+       118.6,
+       116.2,
+       2.8,
+       4
+      ],
+      "text": {
+       "en": "TP2: SCL.",
+       "es": "TP2: SCL."
+      }
+     },
+     {
+      "at": [
+       123.4,
+       117.2,
+       3.2,
+       4.2
+      ],
+      "text": {
+       "en": "TP3: GND, for the probe's clip.",
+       "es": "TP3: GND, para la pinza de la punta."
+      }
+     }
+    ],
+    "phone": [
+     112,
+     103,
+     25,
+     18.5
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "drc"
+    },
+    "alt": {
+     "en": "DRC with no violations and no unconnected items",
+     "es": "DRC sin infracciones ni elementos sin conectar"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       48,
+       298,
+       32
+      ],
+      "text": {
+       "en": "Violations 0 and Unconnected Items 0.",
+       "es": "Violations 0 y Unconnected Items 0."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     460,
+     200
+    ]
+   },
+   "see": {
+    "en": "DRC with 0 violations and 0 unconnected items.",
+    "es": "DRC con 0 infracciones y 0 elementos sin conectar."
+   },
+   "mistake": {
+    "en": "Leaving no GND beside the signals. With a long clip the scope shows ringing that is not in the bus.",
+    "es": "No dejar GND cerca de las señales. Con una pinza larga, el osciloscopio muestra oscilaciones que no están en el bus."
+   },
+   "state": "i5-release",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-7": {
+   "do": {
+    "en": "With the real board, measure the rise from 30 % to 70 % at TP1 with a short GND. Compare it with your calculation.",
+    "es": "Con la placa real, mide la subida del 30 % al 70 % en TP1 con un GND corto. Compárala con tu cálculo."
+   },
+   "picture": {
+    "after": {
+     "drawing": "measured"
+    },
+    "alt": {
+     "en": "Illustrative drawing, not a measurement: the line rises in 270 ns instead of the 186 ns calculated",
+     "es": "Dibujo ilustrativo, no una medición: la línea sube en 270 ns en vez de los 186 ns calculados"
+    },
+    "marks": [
+     {
+      "at": [
+       108,
+       246,
+       212,
+       30
+      ],
+      "text": {
+       "en": "Calculated: 186 ns with 100 pF.",
+       "es": "Calculado: 186 ns con 100 pF."
+      }
+     },
+     {
+      "at": [
+       132,
+       284,
+       262,
+       27
+      ],
+      "text": {
+       "en": "Measured (made-up example): 270 ns.",
+       "es": "Medido (ejemplo inventado): 270 ns."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "270 ns with 2.2 kΩ mean 145 pF: there are 45 pF that you did not count, perhaps the cable.",
+    "es": "270 ns con 2,2 kΩ equivalen a 145 pF: hay 45 pF que no contaste, quizá el cable."
+   },
+   "mistake": {
+    "en": "Correcting the resistor without looking for the missing capacitance. Write down the probe's too: it also adds.",
+    "es": "Corregir la resistencia sin buscar la capacitancia que falta. Anota también la de la punta: suma."
+   },
+   "state": "i5-release"
+  }
+ }
+}

@@ -8,7 +8,7 @@ import { PracticeCard } from "../PracticeCard";
 import { useTheoryProgress } from "./theory-progress";
 import { readerHref, type View } from "./reader-href";
 import styles from "./reader.module.css";
-import { texTitle } from "../tex-title";
+import { texTitle } from "@/domain/tex-title";
 
 const fold = (s: string): string =>
   s

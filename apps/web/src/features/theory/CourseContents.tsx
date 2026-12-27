@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { courseIndexQuery, minutesOf, webUnitHref } from "./data";
 import { practiceOf } from "./theory-map";
 import styles from "./theory.module.css";
-import { texTitle } from "./tex-title";
+import { texTitle } from "@/domain/tex-title";
 
 /** #/theory/:course: the handbook's contents, part by part (chapter by chapter). */
 export function CourseContents({ course }: { course: string }) {

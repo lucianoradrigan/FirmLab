@@ -1,0 +1,930 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-laboratory-serial-link-routing-pull-ups-termination",
+ "label": "8.9",
+ "states": {
+  "r0-sheets": {
+   "erc": [],
+   "text": {
+    "en": "Three empty sheets and the MCU's connector",
+    "es": "Tres hojas vacías y el conector de la MCU"
+   }
+  },
+  "r1-i2c": {
+   "erc": [],
+   "text": {
+    "en": "The local I²C bus",
+    "es": "El bus I²C local"
+   }
+  },
+  "r2-uart": {
+   "erc": [],
+   "text": {
+    "en": "The UART with its short header",
+    "es": "La UART con su conector corto"
+   }
+  },
+  "r3-transceiver": {
+   "erc": [],
+   "text": {
+    "en": "The RS-485 transceiver, still without a cable",
+    "es": "El transceptor RS-485, todavía sin cable"
+   }
+  },
+  "r4-cable": {
+   "erc": [],
+   "text": {
+    "en": "The cable side: termination, protection and connector",
+    "es": "El lado del cable: terminación, protección y conector"
+   }
+  },
+  "r5-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 49,
+   "text": {
+    "en": "The parts in place, with nothing routed",
+    "es": "Los componentes en su lugar, sin trazar"
+   }
+  },
+  "r6-end": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "A board for the end of the cable, with its 120 Ω",
+    "es": "Placa para el extremo del cable, con sus 120 Ω"
+   }
+  },
+  "r7-middle": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "The same board for the middle, without the 120 Ω",
+    "es": "La misma placa para el medio, sin los 120 Ω"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Create SensorNode_Comms_V9 with three hierarchical sheets: I2C_LOCAL, UART_TEST and RS485_CABLE. The MCU is on another board: J1 brings its nine signals.",
+    "es": "Crea SensorNode_Comms_V9 con tres hojas jerárquicas: I2C_LOCAL, UART_TEST y RS485_CABLE. La MCU está en otra placa: J1 trae sus nueve señales."
+   },
+   "path": [
+    "Place",
+    "Draw Hierarchical Sheets"
+   ],
+   "picture": {
+    "after": {
+     "drawing": "links"
+    },
+    "alt": {
+     "en": "Reach of each link, on a logarithmic scale: 0.1 m, 1 m and 100 m",
+     "es": "Alcance de cada enlace, en escala logarítmica: 0,1 m, 1 m y 100 m"
+    },
+    "marks": [
+     {
+      "at": [
+       16,
+       20,
+       280,
+       66
+      ],
+      "text": {
+       "en": "I²C: between chips of one board.",
+       "es": "I²C: entre chips de una placa."
+      }
+     },
+     {
+      "at": [
+       16,
+       210,
+       568,
+       66
+      ],
+      "text": {
+       "en": "RS-485: another building. Reach for orientation, on a logarithmic scale.",
+       "es": "RS-485: otro edificio. Alcance orientativo, en escala logarítmica."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Three sheets, and a rule: the distance chooses the link.",
+    "es": "Tres hojas y una regla: la distancia elige el enlace."
+   },
+   "mistake": {
+    "en": "Choosing by the protocol. The three carry bytes; what changes is how far they arrive.",
+    "es": "Elegir por el protocolo. Los tres llevan bytes; lo que cambia es hasta dónde llegan."
+   },
+   "state": "r0-sheets",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "In I2C_LOCAL put one pull-up per line, of 2.2 kΩ, and a second pair marked Do not populate. Write beside them the capacitance and the valid interval.",
+    "es": "En I2C_LOCAL pon una resistencia pull-up por línea, de 2,2 kΩ, y un segundo par marcado Do not populate. Escribe al lado la capacitancia y el intervalo válido."
+   },
+   "picture": {
+    "after": {
+     "state": "r4-cable",
+     "view": "schematic",
+     "crop": [
+      17.78,
+      27.94,
+      210.82,
+      73.66
+     ],
+     "sheet": "I2C_LOCAL.kicad_sch"
+    },
+    "alt": {
+     "en": "I2C sheet with two pull-ups fitted and two crossed out",
+     "es": "Hoja I2C con dos pull-up montadas y dos tachadas"
+    },
+    "marks": [
+     {
+      "at": [
+       41.910000000000004,
+       54.61,
+       30.48,
+       26.67
+      ],
+      "text": {
+       "en": "R1 and R2: the only pair of the whole bus.",
+       "es": "R1 y R2: el único par de todo el bus."
+      }
+     },
+     {
+      "at": [
+       74.93,
+       54.61,
+       36.83,
+       26.67
+      ],
+      "text": {
+       "en": "R3 and R4, crossed out: DNP, not fitted.",
+       "es": "R3 y R4, tachadas: DNP, no se montan."
+      }
+     }
+    ],
+    "phone": [
+     33.02,
+     50.8,
+     83.82000000000001,
+     33.02
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "window"
+    },
+    "alt": {
+     "en": "Valid resistor against cable length: the window closes at 5.3 m",
+     "es": "Resistencia válida según el largo del cable: la ventana se cierra a 5,3 m"
+    },
+    "marks": [
+     {
+      "at": [
+       66,
+       40,
+       100,
+       270
+      ],
+      "text": {
+       "en": "Without cable there is plenty to choose from.",
+       "es": "Sin cable hay mucho para elegir."
+      }
+     },
+     {
+      "at": [
+       398,
+       170,
+       120,
+       92
+      ],
+      "text": {
+       "en": "From 5.3 m on, no resistor works (50 pF per metre).",
+       "es": "Desde 5,3 m, ninguna resistencia sirve (50 pF por metro)."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "ERC 0, and the interval written: from 0.97 to 3.54 kΩ.",
+    "es": "ERC 0 y el intervalo escrito: de 0,97 a 3,54 kΩ."
+   },
+   "mistake": {
+    "en": "Another pair of resistors on the module you connect. In parallel they lower the value, and nobody notices.",
+    "es": "Otro par de resistencias en el módulo que conectas. En paralelo bajan el valor, y nadie lo nota."
+   },
+   "state": "r1-i2c",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-2": {
+   "do": {
+    "en": "In UART_TEST bring TX, RX and GND to a three-pin header. Write «3.3 V only» on it, and leave 33 Ω in series with TX, at its source.",
+    "es": "En UART_TEST lleva TX, RX y GND a un conector de tres pines. Escribe en él «3.3 V only» y deja 33 Ω en serie con TX, en su origen."
+   },
+   "picture": {
+    "after": {
+     "state": "r4-cable",
+     "view": "schematic",
+     "crop": [
+      17.78,
+      27.94,
+      121.92,
+      50.8
+     ],
+     "sheet": "UART_TEST.kicad_sch"
+    },
+    "alt": {
+     "en": "UART sheet with a series resistor and a three-pin header",
+     "es": "Hoja UART con una resistencia en serie y un conector de tres pines"
+    },
+    "marks": [
+     {
+      "at": [
+       62.230000000000004,
+       51.562000000000005,
+       33.02,
+       14.478000000000002
+      ],
+      "text": {
+       "en": "R5: calms the edge.",
+       "es": "R5: calma el flanco."
+      }
+     },
+     {
+      "at": [
+       97.282,
+       55.88,
+       41.910000000000004,
+       17.78
+      ],
+      "text": {
+       "en": "TX, RX and GND: without GND there is no reference.",
+       "es": "TX, RX y GND: sin GND no hay referencia."
+      }
+     }
+    ],
+    "phone": [
+     66.04,
+     49.53,
+     73.66,
+     27.94
+    ]
+   },
+   "see": {
+    "en": "The header says its voltage in the schematic and on the board.",
+    "es": "El conector dice su tensión en el esquemático y en la placa."
+   },
+   "mistake": {
+    "en": "Plugging in an RS-232 cable. It carries more than ±5 V: it breaks the pin of the MCU.",
+    "es": "Enchufar un cable RS-232. Lleva más de ±5 V: rompe el pin de la MCU."
+   },
+   "state": "r2-uart",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-3": {
+   "do": {
+    "en": "In RS485_CABLE add a 3.3 V transceiver, the THVD1400. Join DE and RE: one signal decides whether it talks or listens. Read each pin in its data sheet.",
+    "es": "En RS485_CABLE agrega un transceptor de 3,3 V, el THVD1400. Une DE y RE: una sola señal decide si habla o escucha. Lee cada pin en su hoja."
+   },
+   "picture": {
+    "after": {
+     "state": "r3-transceiver",
+     "view": "schematic",
+     "crop": [
+      17.78,
+      27.94,
+      121.92,
+      86.36
+     ],
+     "sheet": "RS485_CABLE.kicad_sch"
+    },
+    "alt": {
+     "en": "THVD1400 with RE and DE joined and a resistor to GND",
+     "es": "THVD1400 con RE y DE unidos y una resistencia a GND"
+    },
+    "marks": [
+     {
+      "at": [
+       54.61,
+       70.866,
+       15.24,
+       6.8580000000000005
+      ],
+      "text": {
+       "en": "RE (active low) and DE (active high), together.",
+       "es": "RE (activa en bajo) y DE (activa en alto), juntas."
+      }
+     },
+     {
+      "at": [
+       38.1,
+       86.36,
+       15.24,
+       27.94
+      ],
+      "text": {
+       "en": "R6: it listens while the MCU starts.",
+       "es": "R6: escucha mientras la MCU arranca."
+      }
+     }
+    ],
+    "phone": [
+     33.02,
+     55.88,
+     68.58,
+     60.96
+    ]
+   },
+   "see": {
+    "en": "RO goes to the RX of the MCU and DI to its TX.",
+    "es": "RO va al RX de la MCU y DI a su TX."
+   },
+   "mistake": {
+    "en": "Copying the pins from another transceiver, or feeding it 5 V. Its RO would then give 5 V to a 3.3 V pin.",
+    "es": "Copiar los pines de otro transceptor, o alimentarlo con 5 V. Su RO daría 5 V a un pin de 3,3 V."
+   },
+   "state": "r3-transceiver",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-4": {
+   "do": {
+    "en": "Add the connector with A, B and REF, the protector beside it and 120 Ω between A and B. Leave the bias resistors as Do not populate.",
+    "es": "Agrega el conector con A, B y REF, el protector a su lado y 120 Ω entre A y B. Deja las resistencias de polarización como Do not populate."
+   },
+   "picture": {
+    "after": {
+     "drawing": "bus"
+    },
+    "alt": {
+     "en": "Bus of 100 m with four nodes and 120 Ω only at both ends",
+     "es": "Bus de 100 m con cuatro nodos y 120 Ω solo en los extremos"
+    },
+    "marks": [
+     {
+      "at": [
+       36,
+       150,
+       130,
+       92
+      ],
+      "text": {
+       "en": "One at each end: two in parallel are 60 Ω.",
+       "es": "Una en cada extremo: dos en paralelo son 60 Ω."
+      }
+     },
+     {
+      "at": [
+       168,
+       24,
+       264,
+       130
+      ],
+      "text": {
+       "en": "In between, none, and short branches: under 4 m for this chip.",
+       "es": "En el medio, ninguna, y ramas cortas: menos de 4 m para este chip."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "state": "r4-cable",
+     "view": "schematic",
+     "crop": [
+      104.14,
+      43.18,
+      121.92,
+      71.12
+     ],
+     "sheet": "RS485_CABLE.kicad_sch"
+    },
+    "alt": {
+     "en": "Cable side of the schematic with R7, protector, REF and connector",
+     "es": "Lado del cable en el esquemático con R7, protector, REF y conector"
+    },
+    "marks": [
+     {
+      "at": [
+       114.3,
+       60.96,
+       20.32,
+       30.48
+      ],
+      "text": {
+       "en": "R7: the 120 Ω of the end.",
+       "es": "R7: los 120 Ω del extremo."
+      }
+     },
+     {
+      "at": [
+       161.29,
+       82.55,
+       40.64,
+       25.4
+      ],
+      "text": {
+       "en": "D1: takes the discharge to GND.",
+       "es": "D1: lleva la descarga a GND."
+      }
+     },
+     {
+      "at": [
+       162.56,
+       46.99,
+       16.51,
+       25.4
+      ],
+      "text": {
+       "en": "R8: joins the references without a big current.",
+       "es": "R8: une las referencias sin una corriente grande."
+      }
+     }
+    ],
+    "phone": [
+     109.22,
+     43.18,
+     116.84,
+     71.12
+    ]
+   },
+   "see": {
+    "en": "The bias stays empty: this transceiver already reads an idle or cut bus as 1.",
+    "es": "La polarización queda vacía: este transceptor ya lee como 1 un bus en reposo o cortado."
+   },
+   "mistake": {
+    "en": "120 Ω on every node. With four there are 30 Ω, and the transmitter cannot move the line.",
+    "es": "120 Ω en todos los nodos. Con cuatro quedan 30 Ω y el transmisor no puede mover la línea."
+   },
+   "state": "r4-cable",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-5": {
+   "do": {
+    "en": "Run the ERC and press F8. In Net Classes create I2C_LOCAL, UART_LOCAL and RS485_AB, each with its pattern and its width.",
+    "es": "Ejecuta el ERC y pulsa F8. En Net Classes crea I2C_LOCAL, UART_LOCAL y RS485_AB, cada una con su patrón y su ancho."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Design Rules",
+    "Net Classes"
+   ],
+   "keys": [
+    "F8"
+   ],
+   "picture": {
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "Net Classes with the three links and their patterns",
+     "es": "Net Classes con los tres enlaces y sus patrones"
+    },
+    "marks": [
+     {
+      "at": [
+       228,
+       54,
+       500,
+       88
+      ],
+      "text": {
+       "en": "Three classes: the bus pair is wider.",
+       "es": "Tres clases: el par del bus es más ancho."
+      }
+     },
+     {
+      "at": [
+       692,
+       462,
+       304,
+       80
+      ],
+      "text": {
+       "en": "The pattern has found SDA and SCL.",
+       "es": "El patrón encontró SDA y SCL."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     440,
+     175
+    ]
+   },
+   "see": {
+    "en": "Each pattern lists its nets on the right.",
+    "es": "Cada patrón muestra sus redes a la derecha."
+   },
+   "mistake": {
+    "en": "Believing that the class gives 120 Ω. It only keeps a width: the impedance is the cable's.",
+    "es": "Creer que la clase da 120 Ω. Solo guarda un ancho: la impedancia es la del cable."
+   },
+   "state": "r5-placed"
+  },
+  "s0-6": {
+   "do": {
+    "en": "Place J4 at the edge, then D1, R7 and U2, in that order. The MCU signals stay inside. A and B run together, without branches.",
+    "es": "Ubica J4 en el borde y después D1, R7 y U2, en ese orden. Las señales de la MCU quedan adentro. A y B van juntas, sin ramas."
+   },
+   "keys": [
+    "M",
+    "X"
+   ],
+   "picture": {
+    "before": {
+     "state": "r5-placed",
+     "view": "front",
+     "crop": [
+      118,
+      122.4,
+      33.6,
+      14
+     ]
+    },
+    "after": {
+     "state": "r6-end",
+     "view": "front",
+     "crop": [
+      118,
+      122.4,
+      33.6,
+      14
+     ]
+    },
+    "alt": {
+     "en": "The pair from the connector to the transceiver, through the protector and the termination",
+     "es": "El par desde el conector hasta el transceptor, por el protector y la terminación"
+    },
+    "marks": [
+     {
+      "at": [
+       136.6,
+       128.9,
+       4,
+       3.8
+      ],
+      "text": {
+       "en": "D1 first: the discharge does not go further.",
+       "es": "D1 primero: la descarga no sigue."
+      }
+     },
+     {
+      "at": [
+       132.4,
+       129,
+       2,
+       3.6
+      ],
+      "text": {
+       "en": "R7 touches A and B without a branch.",
+       "es": "R7 toca A y B sin rama."
+      }
+     },
+     {
+      "at": [
+       124,
+       129.2,
+       8,
+       3.2
+      ],
+      "text": {
+       "en": "A and B, always side by side.",
+       "es": "A y B, siempre lado a lado."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "From left to right: MCU, transceiver, protection, cable.",
+    "es": "De izquierda a derecha: MCU, transceptor, protección, cable."
+   },
+   "mistake": {
+    "en": "Hanging D1 from a long track. The discharge arrives first at the chip.",
+    "es": "Colgar D1 de una pista larga. La descarga llega antes al chip."
+   },
+   "state": "r6-end",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-7": {
+   "do": {
+    "en": "Fill with B and run the DRC. Then make the variant for the middle of the cable: in R7, mark Do not populate, and update the board with F8.",
+    "es": "Rellena con B y ejecuta el DRC. Después haz la variante para el medio del cable: en R7 marca Do not populate y actualiza la placa con F8."
+   },
+   "path": [
+    "Tools",
+    "Generate Bill of Materials..."
+   ],
+   "keys": [
+    "B",
+    "F8"
+   ],
+   "picture": {
+    "before": {
+     "state": "r6-end",
+     "view": "schematic",
+     "crop": [
+      104.14,
+      43.18,
+      121.92,
+      71.12
+     ],
+     "sheet": "RS485_CABLE.kicad_sch"
+    },
+    "after": {
+     "state": "r7-middle",
+     "view": "schematic",
+     "crop": [
+      104.14,
+      43.18,
+      121.92,
+      71.12
+     ],
+     "sheet": "RS485_CABLE.kicad_sch"
+    },
+    "alt": {
+     "en": "R7 fitted, before, and crossed out, after",
+     "es": "R7 montada, antes, y tachada, después"
+    },
+    "marks": [
+     {
+      "at": [
+       114.3,
+       60.96,
+       20.32,
+       30.48
+      ],
+      "text": {
+       "en": "R7 crossed out: same board, another purchase list.",
+       "es": "R7 tachada: la misma placa, otra lista de compra."
+      }
+     }
+    ],
+    "phone": [
+     109.22,
+     50.8,
+     66.04,
+     50.8
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "bom"
+    },
+    "alt": {
+     "en": "Bill of materials with the DNP column",
+     "es": "Lista de materiales con la columna DNP"
+    },
+    "marks": [
+     {
+      "at": [
+       330,
+       410,
+       104,
+       30
+      ],
+      "text": {
+       "en": "R7 is not bought for this board.",
+       "es": "R7 no se compra para esta placa."
+      }
+     },
+     {
+      "at": [
+       330,
+       322,
+       104,
+       30
+      ],
+      "text": {
+       "en": "R3 and R4 neither.",
+       "es": "R3 y R4 tampoco."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     92,
+     440,
+     410
+    ]
+   },
+   "see": {
+    "en": "DRC 0 and parity 0 in both variants.",
+    "es": "DRC 0 y paridad 0 en las dos variantes."
+   },
+   "mistake": {
+    "en": "Deleting R7 from the schematic. The board changes, and there are two designs to maintain.",
+    "es": "Borrar R7 del esquemático. La placa cambia y hay dos diseños que mantener."
+   },
+   "state": "r7-middle",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s1-0": {
+   "do": {
+    "en": "Without power: continuity and polarity. Then measure the rise of SDA from 30 % to 70 % with 0, 2 and 4 m of cable, or with an equivalent capacitor.",
+    "es": "Sin energía: continuidad y polaridad. Después mide la subida de SDA del 30 % al 70 % con 0, 2 y 4 m de cable, o con un condensador equivalente."
+   },
+   "picture": {
+    "after": {
+     "drawing": "rise"
+    },
+    "alt": {
+     "en": "Rise calculated with 2.2 kΩ: 186 ns, 373 ns and 559 ns, against the limit of 300 ns",
+     "es": "Subida calculada con 2,2 kΩ: 186 ns, 373 ns y 559 ns, frente al límite de 300 ns"
+    },
+    "marks": [
+     {
+      "at": [
+       10,
+       20,
+       196,
+       50
+      ],
+      "text": {
+       "en": "On the board, it complies.",
+       "es": "En la placa, cumple."
+      }
+     },
+     {
+      "at": [
+       84,
+       102,
+       362,
+       132
+      ],
+      "text": {
+       "en": "With 2 m and 4 m, no longer: calculated, not measured.",
+       "es": "Con 2 m y 4 m, ya no: calculado, no medido."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Your measurement beside the calculation, with the capacitance of the probe written down.",
+    "es": "Tu medición junto al cálculo, con la capacitancia de la punta anotada."
+   },
+   "mistake": {
+    "en": "Accepting the bus because the line rests at 3.3 V. At rest every cable works.",
+    "es": "Aceptar el bus porque la línea en reposo marca 3,3 V. En reposo todo cable sirve."
+   },
+   "state": "r6-end"
+  },
+  "s1-1": {
+   "do": {
+    "en": "Through the UART send numbered packets with a CRC, not letters. Record how many were sent, how many arrived badly, for how long and with what cable.",
+    "es": "Por la UART envía paquetes numerados y con CRC, no letras. Anota cuántos enviaste, cuántos llegaron mal, durante cuánto tiempo y con qué cable."
+   },
+   "picture": {
+    "after": {
+     "drawing": "errors"
+    },
+    "alt": {
+     "en": "What a count proves: 0 of 100 allows up to 3 %; 0 of 10 000, up to 0.03 %",
+     "es": "Qué prueba un conteo: 0 de 100 permite hasta 3 %; 0 de 10 000, hasta 0,03 %"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       14,
+       572,
+       84
+      ],
+      "text": {
+       "en": "Few packets prove little.",
+       "es": "Pocos paquetes prueban poco."
+      }
+     },
+     {
+      "at": [
+       14,
+       109,
+       572,
+       84
+      ],
+      "text": {
+       "en": "With no errors, the limit is about 3 ÷ N (95 % confidence).",
+       "es": "Sin errores, el límite es cerca de 3 ÷ N (95 % de confianza)."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "A count, not an impression.",
+    "es": "Un conteo, no una impresión."
+   },
+   "mistake": {
+    "en": "Looking at the terminal and saying «it reads well». One wrong byte in a thousand is not seen.",
+    "es": "Mirar la terminal y decir «se lee bien». Un byte malo entre mil no se ve."
+   },
+   "state": "r6-end"
+  },
+  "s1-2": {
+   "do": {
+    "en": "In RS-485 record A − B at the far end, with R7 and without it. Use a differential probe, or two channels and the subtraction.",
+    "es": "En RS-485 registra A − B en el otro extremo, con R7 y sin ella. Usa una punta diferencial, o dos canales y la resta."
+   },
+   "picture": {
+    "after": {
+     "drawing": "reflect"
+    },
+    "alt": {
+     "en": "A minus B at 100 m: with echoes without R7 and clean with R7",
+     "es": "A menos B a 100 m: con ecos sin R7 y limpia con R7"
+    },
+    "marks": [
+     {
+      "at": [
+       86,
+       24,
+       400,
+       96
+      ],
+      "text": {
+       "en": "Without R7, the edge bounces every microsecond.",
+       "es": "Sin R7, el flanco rebota cada microsegundo."
+      }
+     },
+     {
+      "at": [
+       86,
+       286,
+       494,
+       40
+      ],
+      "text": {
+       "en": "With R7, it arrives once. Ideal line, calculated.",
+       "es": "Con R7, llega una vez. Línea ideal, calculada."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Two captures on the same scale.",
+    "es": "Dos capturas con la misma escala."
+   },
+   "mistake": {
+    "en": "Clipping the ground of the probe to B. You join B to the mains earth, and the pair stops being a pair.",
+    "es": "Pinzar la tierra de la punta en B. Unes B a la tierra del enchufe y el par deja de ser par."
+   },
+   "state": "r7-middle"
+  },
+  "s1-3": {
+   "do": {
+    "en": "Write the result as errors divided by total, with speed, type and length of the cable, termination and duration. If there were none, write «none observed».",
+    "es": "Escribe el resultado como errores dividido por total, con velocidad, tipo y largo del cable, terminación y duración. Si no hubo, escribe «ninguno observado»."
+   },
+   "picture": {
+    "after": {
+     "drawing": "errors"
+    },
+    "alt": {
+     "en": "Results written as errors over total",
+     "es": "Resultados escritos como errores sobre total"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       204,
+       572,
+       84
+      ],
+      "text": {
+       "en": "7 of 10 000 says more than «almost perfect».",
+       "es": "7 de 10 000 dice más que «casi perfecto»."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "A line that another person can repeat.",
+    "es": "Una línea que otra persona puede repetir."
+   },
+   "mistake": {
+    "en": "Writing «0 % errors». Zero observed is not zero possible.",
+    "es": "Escribir «0 % de errores». Cero observado no es cero posible."
+   },
+   "state": "r6-end"
+  }
+ }
+}

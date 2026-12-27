@@ -7,7 +7,7 @@ import { CourseContext } from "./course-context";
 import { courseIndexQuery, locate, minutesOf, webUnitHref, unitQuery } from "./data";
 import { placeId, TheoryBlocks } from "./TheoryBlocks";
 import styles from "./theory.module.css";
-import { texTitle } from "./tex-title";
+import { texTitle } from "@/domain/tex-title";
 
 /** #/theory/:course/:unit: one section of a handbook, with where it sits and how to practise it. */
 export function UnitPage({ course, unitId, at }: { course: string; unitId: string; at: string | null }) {

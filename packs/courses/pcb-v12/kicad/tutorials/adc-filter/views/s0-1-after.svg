@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="600" height="380">
+<rect width="600" height="380" fill="#fbfbf9"/>
+<path d="M76.0 40.0L76.0 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="76.0" y="338.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">1 k</text>
+<path d="M240.7 40.0L240.7 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="240.7" y="338.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">10 k</text>
+<path d="M405.3 40.0L405.3 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="405.3" y="338.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">100 k</text>
+<path d="M570.0 40.0L570.0 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="570.0" y="338.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle">1 M</text>
+<path d="M76.0 70.2L570.0 70.2" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="66.0" y="77.2" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">0</text>
+<path d="M76.0 130.7L570.0 130.7" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="66.0" y="137.7" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">-10</text>
+<path d="M76.0 191.1L570.0 191.1" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="66.0" y="198.1" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">-20</text>
+<path d="M76.0 251.6L570.0 251.6" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="66.0" y="258.6" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">-30</text>
+<path d="M76.0 312.0L570.0 312.0" stroke="#d5dbe6" stroke-width="1.5" fill="none"/>
+<text x="66.0" y="319.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end">-40</text>
+<path d="M76.0 312.0L570.0 312.0" stroke="#1d2433" stroke-width="2" fill="none"/>
+<path d="M76.0 40.0L76.0 312.0" stroke="#1d2433" stroke-width="2" fill="none"/>
+<text x="570.0" y="366.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end" font-weight="bold">Hz</text>
+<text x="66.0" y="26.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="start" font-weight="bold">dB</text>
+<path d="M76.0 70.3L79.1 70.3L82.2 70.3L85.3 70.4L88.4 70.4L91.4 70.4L94.5 70.4L97.6 70.4L100.7 70.4L103.8 70.4L106.9 70.5L110.0 70.5L113.1 70.5L116.1 70.5L119.2 70.6L122.3 70.6L125.4 70.6L128.5 70.7L131.6 70.7L134.7 70.8L137.8 70.8L140.8 70.8L143.9 70.9L147.0 71.0L150.1 71.0L153.2 71.1L156.3 71.2L159.4 71.3L162.4 71.4L165.5 71.5L168.6 71.6L171.7 71.7L174.8 71.8L177.9 72.0L181.0 72.1L184.1 72.3L187.1 72.4L190.2 72.6L193.3 72.8L196.4 73.1L199.5 73.3L202.6 73.6L205.7 73.9L208.8 74.2L211.9 74.5L214.9 74.8L218.0 75.2L221.1 75.6L224.2 76.1L227.3 76.5L230.4 77.0L233.5 77.6L236.6 78.1L239.6 78.7L242.7 79.4L245.8 80.1L248.9 80.8L252.0 81.6L255.1 82.4L258.2 83.3L261.2 84.2L264.3 85.1L267.4 86.1L270.5 87.2L273.6 88.3L276.7 89.5L279.8 90.7L282.9 91.9L286.0 93.2L289.0 94.6L292.1 96.0L295.2 97.4L298.3 98.9L301.4 100.4L304.5 102.0L307.6 103.6L310.6 105.2L313.7 106.9L316.8 108.6L319.9 110.4L323.0 112.2L326.1 114.0L329.2 115.9L332.3 117.8L335.4 119.7L338.4 121.6L341.5 123.6L344.6 125.5L347.7 127.5L350.8 129.6L353.9 131.6L357.0 133.7L360.0 135.7L363.1 137.8L366.2 139.9L369.3 142.0L372.4 144.2L375.5 146.3L378.6 148.4L381.7 150.6L384.8 152.8L387.8 154.9L390.9 157.1L394.0 159.3L397.1 161.5L400.2 163.7L403.3 165.9L406.4 168.1L409.5 170.3L412.5 172.5L415.6 174.8L418.7 177.0L421.8 179.2L424.9 181.5L428.0 183.7L431.1 185.9L434.1 188.2L437.2 190.4L440.3 192.7L443.4 194.9L446.5 197.1L449.6 199.4L452.7 201.6L455.8 203.9L458.9 206.2L461.9 208.4L465.0 210.7L468.1 212.9L471.2 215.2L474.3 217.4L477.4 219.7L480.5 222.0L483.5 224.2L486.6 226.5L489.7 228.7L492.8 231.0L495.9 233.3L499.0 235.5L502.1 237.8L505.2 240.0L508.2 242.3L511.3 244.6L514.4 246.8L517.5 249.1L520.6 251.4L523.7 253.6L526.8 255.9L529.9 258.2L533.0 260.4L536.0 262.7L539.1 265.0L542.2 267.2L545.3 269.5L548.4 271.7L551.5 274.0L554.6 276.3L557.6 278.5L560.7 280.8L563.8 283.1L566.9 285.3L570.0 287.6" fill="none" stroke="#1b4f9c" stroke-width="5" stroke-linejoin="round"/>
+<path d="M273.9 312.0L273.9 88.4" stroke="#a3221f" stroke-width="3" fill="none" stroke-dasharray="8 6"/>
+<circle cx="273.9" cy="88.4" r="9" fill="#a3221f" stroke="none" stroke-width="2"/>
+<text x="287.9" y="77.5" font-family="sans-serif" font-size="24" fill="#a3221f" text-anchor="start" font-weight="bold">15.9 kHz</text>
+</svg>

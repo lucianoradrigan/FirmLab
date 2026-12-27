@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 330" width="600" height="330">
+<rect width="600" height="330" fill="#fbfbf9"/>
+<rect x="20.0" y="60.0" width="560.0" height="12.0" rx="0" fill="#f0e6d2" stroke="none" stroke-width="2"/>
+<text x="576.0" y="54.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end" font-weight="bold">F.Cu</text>
+<rect x="20.0" y="120.0" width="560.0" height="12.0" rx="0" fill="#d9b98a" stroke="none" stroke-width="2"/>
+<text x="576.0" y="114.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end" font-weight="bold">In1 · GND</text>
+<rect x="20.0" y="220.0" width="560.0" height="12.0" rx="0" fill="#d9b98a" stroke="none" stroke-width="2"/>
+<text x="576.0" y="214.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end" font-weight="bold">In2 · GND</text>
+<rect x="20.0" y="280.0" width="560.0" height="12.0" rx="0" fill="#f0e6d2" stroke="none" stroke-width="2"/>
+<text x="576.0" y="274.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="end" font-weight="bold">B.Cu</text>
+<rect x="241.0" y="60.0" width="18.0" height="232.0" rx="0" fill="#a3221f" stroke="none" stroke-width="2"/>
+<rect x="301.0" y="60.0" width="18.0" height="232.0" rx="0" fill="#a3221f" stroke="none" stroke-width="2"/>
+<rect x="171.0" y="60.0" width="18.0" height="232.0" rx="0" fill="#2b7a4b" stroke="none" stroke-width="2"/>
+<rect x="371.0" y="60.0" width="18.0" height="232.0" rx="0" fill="#2b7a4b" stroke="none" stroke-width="2"/>
+<path d="M20.0 66.0L250.0 66.0" stroke="#a3221f" stroke-width="8" fill="none"/>
+<path d="M310.0 286.0L560.0 286.0" stroke="#a3221f" stroke-width="8" fill="none"/>
+<path d="M250.0 66.0L310.0 66.0" stroke="#a3221f" stroke-width="8" fill="none"/>
+<path d="M250.0 286.0L310.0 286.0" stroke="#a3221f" stroke-width="8" fill="none"/>
+<text x="280.0" y="40.0" font-family="sans-serif" font-size="24" fill="#a3221f" text-anchor="middle" font-weight="bold">D+ D−</text>
+<text x="150.0" y="170.0" font-family="sans-serif" font-size="24" fill="#2b7a4b" text-anchor="end" font-weight="bold">GND</text>
+<text x="410.0" y="170.0" font-family="sans-serif" font-size="24" fill="#2b7a4b" text-anchor="start" font-weight="bold">GND</text>
+</svg>

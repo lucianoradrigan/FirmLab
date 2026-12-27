@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300">
+<rect width="600" height="300" fill="#fbfbf9"/>
+<path d="M60.0 150.0L540.0 150.0" stroke="#b35c00" stroke-width="7" fill="none"/>
+<path d="M60.0 150.0L60.0 96.0" stroke="#b35c00" stroke-width="4" fill="none"/>
+<rect x="14.0" y="30.0" width="92.0" height="66.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<text x="60.0" y="70.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle" font-weight="bold">THVD</text>
+<path d="M60.0 150.0L60.0 180.0" stroke="#a3221f" stroke-width="4" fill="none"/>
+<rect x="46.0" y="180.0" width="28.0" height="56.0" rx="0" fill="#fff" stroke="#a3221f" stroke-width="4"/>
+<text x="84.0" y="216.0" font-family="sans-serif" font-size="23" fill="#a3221f" text-anchor="start" font-weight="bold">120 Ω</text>
+<path d="M220.0 150.0L220.0 96.0" stroke="#b35c00" stroke-width="4" fill="none"/>
+<rect x="174.0" y="30.0" width="92.0" height="66.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<text x="220.0" y="70.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle" font-weight="bold">THVD</text>
+<path d="M380.0 150.0L380.0 96.0" stroke="#b35c00" stroke-width="4" fill="none"/>
+<rect x="334.0" y="30.0" width="92.0" height="66.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<text x="380.0" y="70.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle" font-weight="bold">THVD</text>
+<path d="M540.0 150.0L540.0 96.0" stroke="#b35c00" stroke-width="4" fill="none"/>
+<rect x="494.0" y="30.0" width="92.0" height="66.0" rx="8" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+<text x="540.0" y="70.0" font-family="sans-serif" font-size="21" fill="#1d2433" text-anchor="middle" font-weight="bold">THVD</text>
+<path d="M540.0 150.0L540.0 180.0" stroke="#a3221f" stroke-width="4" fill="none"/>
+<rect x="526.0" y="180.0" width="28.0" height="56.0" rx="0" fill="#fff" stroke="#a3221f" stroke-width="4"/>
+<text x="516.0" y="216.0" font-family="sans-serif" font-size="23" fill="#a3221f" text-anchor="end" font-weight="bold">120 Ω</text>
+<text x="300.0" y="196.0" font-family="sans-serif" font-size="24" fill="#b35c00" text-anchor="middle" font-weight="bold">100 m</text>
+<text x="300.0" y="280.0" font-family="sans-serif" font-size="24" fill="#1d2433" text-anchor="middle" font-weight="bold">120 Ω ∥ 120 Ω = 60 Ω</text>
+</svg>

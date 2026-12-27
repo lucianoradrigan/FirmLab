@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import shutil
 import subprocess
 from pathlib import Path
@@ -14,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 CACHE = HERE.parents[4] / ".cache"
 WIDE = 1240  # px: the widest picture (the page's column is 820 px, twice on a sharp screen at most)
 PHONE = 720
+SHARP = 640  # px: no picture narrower than this
 LIMIT = 150 * 1024
 DPI = 300
 LAYERS = {"front": "F.Cu,F.Mask,F.Silkscreen,Edge.Cuts", "back": "B.Cu,B.Mask,B.Silkscreen,Edge.Cuts",
@@ -26,14 +28,20 @@ WRITTEN: dict = {}
 BOARD_BACK = (0, 16, 35)
 
 
-def raster(pdf: Path, back: tuple[int, int, int] = (255, 255, 255)) -> Image.Image:
+def raster(pdf: Path, back: tuple[int, int, int] = (255, 255, 255), dpi: int = DPI) -> Image.Image:
     png = pdf.with_suffix(".png")
-    subprocess.run(["gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pngalpha", f"-r{DPI}", "-dTextAlphaBits=4",
+    subprocess.run(["gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pngalpha", f"-r{dpi}", "-dTextAlphaBits=4",
                     "-dGraphicsAlphaBits=4", "-dFirstPage=1", "-dLastPage=1", f"-sOutputFile={png}", str(pdf)], check=True)
     im = Image.open(png).convert("RGBA")
     out = Image.new("RGB", im.size, back)
     out.paste(im, mask=im.getchannel("A"))
     return out
+
+
+def dots(spec: dict) -> int:
+    """Dots per inch: a detail of a few millimetres is drawn larger, not left the size of a stamp."""
+    width = spec["crop"][2] * MM if "crop" in spec else WIDE
+    return DPI * min(4, math.ceil(SHARP / width))
 
 
 class Source:
@@ -75,11 +83,11 @@ def picture(tutorial: str, spec: dict, work: Path, cache: dict) -> Source:
         elif view == "schematic":
             sheet = spec.get("sheet", f"{name}.kicad_sch")
             stepkit.cli("sch", "export", "pdf", "-e", "-o", str(pdf), str(folder / sheet))
-            out = Source(raster(pdf), MM)
+            out = Source(raster(pdf, dpi=dots(spec)), dots(spec) / 25.4)
         else:
             stepkit.cli("pcb", "export", "pdf", "--mode-single", "--subtract-soldermask", "-l", LAYERS[view], "-o", str(pdf),
                         str(folder / f"{name}.kicad_pcb"))
-            out = Source(raster(pdf, BOARD_BACK), MM)
+            out = Source(raster(pdf, BOARD_BACK, dots(spec)), dots(spec) / 25.4)
         for extra in folder.glob("*.kicad_prl"):
             extra.unlink()
         if "crop" in spec:

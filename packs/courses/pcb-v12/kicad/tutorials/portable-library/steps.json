@@ -1,0 +1,864 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-portable-libraries-and-a-custom-qfn",
+ "label": "3.7",
+ "states": {
+  "l0-library": {
+   "erc": [],
+   "text": {
+    "en": "An empty library inside the project",
+    "es": "Una librería vacía dentro del proyecto"
+   }
+  },
+  "l1-symbol": {
+   "erc": [],
+   "text": {
+    "en": "The symbol, with its 17 pins",
+    "es": "El símbolo, con sus 17 pines"
+   }
+  },
+  "l2-pads": {
+   "erc": [],
+   "text": {
+    "en": "The footprint with its 16 outer pads",
+    "es": "La huella con sus 16 pads de afuera"
+   }
+  },
+  "l3-footprint": {
+   "erc": [],
+   "text": {
+    "en": "The complete footprint",
+    "es": "La huella completa"
+   }
+  },
+  "l4-assigned": {
+   "erc": [],
+   "text": {
+    "en": "The schematic uses both",
+    "es": "El esquemático usa los dos"
+   }
+  },
+  "l5-board": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "The board, checked",
+    "es": "La placa, revisada"
+   }
+  },
+  "l6-library-moved": {
+   "erc": [],
+   "drc": [
+    "lib_footprint_mismatch"
+   ],
+   "text": {
+    "en": "The library changed and the board did not",
+    "es": "La librería cambió y la placa no"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Open the Symbol Editor and choose New Library. Name it Node_Custom.kicad_sym and select the project library table, not the global one.",
+    "es": "Abre el Symbol Editor y elige New Library. Llámala Node_Custom.kicad_sym y selecciona la tabla del proyecto, no la global."
+   },
+   "path": [
+    "File",
+    "New Library..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "symbol-new"
+    },
+    "alt": {
+     "en": "New Library dialog with the project library table selected",
+     "es": "Diálogo New Library con la tabla del proyecto seleccionada"
+    },
+    "marks": [
+     {
+      "at": [
+       62,
+       8,
+       830,
+       38
+      ],
+      "text": {
+       "en": "The name, inside the project's folder.",
+       "es": "El nombre, dentro de la carpeta del proyecto."
+      }
+     },
+     {
+      "at": [
+       292,
+       340,
+       282,
+       34
+      ],
+      "text": {
+       "en": "The project's table. KiCad comes with the global one selected.",
+       "es": "La tabla del proyecto. KiCad trae seleccionada la global."
+      }
+     }
+    ],
+    "phone": [
+     190,
+     300,
+     420,
+     100
+    ]
+   },
+   "see": {
+    "en": "Node_Custom in the list of libraries, and a sym-lib-table file in the project.",
+    "es": "Node_Custom en la lista de librerías y un archivo sym-lib-table en el proyecto."
+   },
+   "mistake": {
+    "en": "Leaving the global table. The symbol works on your computer and is missing on any other.",
+    "es": "Dejar la tabla global. El símbolo funciona en tu computador y falta en cualquier otro."
+   },
+   "state": "l0-library"
+  },
+  "s0-1": {
+   "do": {
+    "en": "Choose New Symbol: PCF8574RGT, reference U. Draw the body and add each pin with the number, name and type of the data sheet, including 17, the exposed pad.",
+    "es": "Elige New Symbol: PCF8574RGT, referencia U. Dibuja el cuerpo y agrega cada pin con el número, nombre y tipo de la hoja de datos, incluido el 17, el pad expuesto."
+   },
+   "path": [
+    "File",
+    "New Symbol..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "symbol"
+    },
+    "alt": {
+     "en": "The PCF8574RGT symbol in the Symbol Editor",
+     "es": "El símbolo PCF8574RGT en el Symbol Editor"
+    },
+    "marks": [
+     {
+      "at": [
+       600,
+       240,
+       360,
+       330
+      ],
+      "text": {
+       "en": "16 pins from table 4-1, column RGT. The numbers change with the package.",
+       "es": "16 pines de la tabla 4-1, columna RGT. Los números cambian con el encapsulado."
+      }
+     },
+     {
+      "at": [
+       785,
+       560,
+       50,
+       110
+      ],
+      "text": {
+       "en": "Pin 17: the exposed pad, passive.",
+       "es": "Pin 17: el pad expuesto, pasivo."
+      }
+     }
+    ],
+    "phone": [
+     470,
+     190,
+     620,
+     500
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "pins"
+    },
+    "alt": {
+     "en": "Pin Table with the 17 pins of the symbol",
+     "es": "Pin Table con los 17 pines del símbolo"
+    },
+    "marks": [
+     {
+      "at": [
+       10,
+       8,
+       540,
+       24
+      ],
+      "text": {
+       "en": "Numbers 1 to 17, with no duplicates.",
+       "es": "Números del 1 al 17, sin repetidos."
+      }
+     },
+     {
+      "at": [
+       10,
+       525,
+       776,
+       29
+      ],
+      "text": {
+       "en": "The table of the data sheet does not list the pad. Ask the manufacturer; here it goes to GND.",
+       "es": "La tabla de la hoja de datos no menciona el pad. Pregunta al fabricante; aquí va a GND."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     330,
+     380,
+     220
+    ]
+   },
+   "see": {
+    "en": "The Pin Table shows 17 pins and no duplicates.",
+    "es": "La Pin Table muestra 17 pines y ninguno repetido."
+   },
+   "mistake": {
+    "en": "Copying the numbers of another package. Here SDA is 16; in the 20-pin one it is 4.",
+    "es": "Copiar los números de otro encapsulado. Aquí SDA es el 16; en el de 20 pines es el 4."
+   },
+   "state": "l1-symbol",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-2": {
+   "do": {
+    "en": "Save the symbol. In Manage Symbol Libraries, open the Project Specific Libraries tab and check that the path begins with ${KIPRJMOD}.",
+    "es": "Guarda el símbolo. En Manage Symbol Libraries, abre la pestaña Project Specific Libraries y revisa que la ruta empiece con ${KIPRJMOD}."
+   },
+   "path": [
+    "Preferences",
+    "Manage Symbol Libraries..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "symbol-table"
+    },
+    "alt": {
+     "en": "Manage Symbol Libraries with the project's library and its relative path",
+     "es": "Manage Symbol Libraries con la librería del proyecto y su ruta relativa"
+    },
+    "marks": [
+     {
+      "at": [
+       154,
+       8,
+       210,
+       28
+      ],
+      "text": {
+       "en": "The project's tab.",
+       "es": "La pestaña del proyecto."
+      }
+     },
+     {
+      "at": [
+       368,
+       68,
+       276,
+       28
+      ],
+      "text": {
+       "en": "${KIPRJMOD} is the project's folder, wherever it is.",
+       "es": "${KIPRJMOD} es la carpeta del proyecto, esté donde esté."
+      }
+     }
+    ],
+    "phone": [
+     150,
+     0,
+     500,
+     160
+    ]
+   },
+   "see": {
+    "en": "One row: Node_Custom, ${KIPRJMOD}/Node_Custom.kicad_sym.",
+    "es": "Una fila: Node_Custom, ${KIPRJMOD}/Node_Custom.kicad_sym."
+   },
+   "mistake": {
+    "en": "A path with your user folder. On another computer that folder does not exist.",
+    "es": "Una ruta con tu carpeta de usuario. En otro computador esa carpeta no existe."
+   },
+   "state": "l1-symbol"
+  },
+  "s0-3": {
+   "do": {
+    "en": "Open the Footprint Editor and choose New Library. Name it Node_Custom.pretty, in the project's folder and in the project's table.",
+    "es": "Abre el Footprint Editor y elige New Library. Llámala Node_Custom.pretty, en la carpeta del proyecto y en la tabla del proyecto."
+   },
+   "path": [
+    "File",
+    "New Library..."
+   ],
+   "picture": {
+    "after": {
+     "shot": "footprint-new"
+    },
+    "alt": {
+     "en": "New Library dialog of the Footprint Editor with the project's table",
+     "es": "Diálogo New Library del Footprint Editor con la tabla del proyecto"
+    },
+    "marks": [
+     {
+      "at": [
+       62,
+       8,
+       830,
+       38
+      ],
+      "text": {
+       "en": ".pretty is a folder: one file per footprint.",
+       "es": ".pretty es una carpeta: un archivo por huella."
+      }
+     },
+     {
+      "at": [
+       292,
+       340,
+       282,
+       34
+      ],
+      "text": {
+       "en": "Again the project's table.",
+       "es": "Otra vez la tabla del proyecto."
+      }
+     }
+    ],
+    "phone": [
+     190,
+     300,
+     420,
+     100
+    ]
+   },
+   "see": {
+    "en": "A fp-lib-table file beside sym-lib-table.",
+    "es": "Un archivo fp-lib-table junto a sym-lib-table."
+   },
+   "mistake": {
+    "en": "Creating it in Documents «for now». The path is saved in the table and nobody corrects it.",
+    "es": "Crearla en Documentos «por ahora». La ruta queda guardada en la tabla y nadie la corrige."
+   },
+   "state": "l2-pads"
+  },
+  "s0-4": {
+   "do": {
+    "en": "Create a new footprint. Add the pads and press E on each to write number, position and size. Take the values from the recommended land pattern, never by eye.",
+    "es": "Crea una huella nueva. Agrega los pads y pulsa E en cada uno para escribir número, posición y tamaño. Toma los valores del patrón recomendado, nunca a ojo."
+   },
+   "keys": [
+    "E"
+   ],
+   "picture": {
+    "after": {
+     "drawing": "land"
+    },
+    "alt": {
+     "en": "Land pattern of the RGT0016C package with its dimensions",
+     "es": "Patrón de pads del encapsulado RGT0016C con sus medidas"
+    },
+    "marks": [
+     {
+      "at": [
+       207,
+       92,
+       28,
+       70
+      ],
+      "text": {
+       "en": "16 pads of 0.6 × 0.24 mm, every 0.5 mm.",
+       "es": "16 pads de 0,6 × 0,24 mm, cada 0,5 mm."
+      }
+     },
+     {
+      "at": [
+       140,
+       478,
+       320,
+       70
+      ],
+      "text": {
+       "en": "2.8 mm between the centres of opposite rows: half is 1.4.",
+       "es": "2,8 mm entre los centros de filas opuestas: la mitad es 1,4."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "pad"
+    },
+    "alt": {
+     "en": "Pad Properties of pad 1: SMD, 0.6 × 0.24 mm at −1.4, −0.75",
+     "es": "Pad Properties del pad 1: SMD, 0,6 × 0,24 mm en −1,4, −0,75"
+    },
+    "marks": [
+     {
+      "at": [
+       10,
+       158,
+       424,
+       40
+      ],
+      "text": {
+       "en": "Position of its centre.",
+       "es": "Posición de su centro."
+      }
+     },
+     {
+      "at": [
+       10,
+       370,
+       424,
+       38
+      ],
+      "text": {
+       "en": "Size.",
+       "es": "Tamaño."
+      }
+     },
+     {
+      "at": [
+       462,
+       220,
+       150,
+       132
+      ],
+      "text": {
+       "en": "SMD: copper, paste and mask.",
+       "es": "SMD: cobre, pasta y máscara."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     440,
+     440
+    ]
+   },
+   "see": {
+    "en": "Pad 1 at X −1.4 and Y −0.75, and the numbers go round counterclockwise.",
+    "es": "El pad 1 en X −1,4 e Y −0,75, y los números giran contra el reloj."
+   },
+   "mistake": {
+    "en": "Measuring the package's pins instead of the land pattern. The pads must stick out: there the solder joint is seen.",
+    "es": "Medir los pines del encapsulado en vez del patrón. Los pads deben asomar: ahí se ve la soldadura."
+   },
+   "state": "l2-pads"
+  },
+  "s0-5": {
+   "do": {
+    "en": "Add pad 17 in the centre: 1.68 × 1.68 mm. Then the body on F.Fab, the pin 1 dot on F.Silkscreen and the F.Courtyard outline.",
+    "es": "Agrega el pad 17 en el centro: 1,68 × 1,68 mm. Después el cuerpo en F.Fab, el punto del pin 1 en F.Silkscreen y el contorno F.Courtyard."
+   },
+   "picture": {
+    "before": {
+     "shot": "pads"
+    },
+    "after": {
+     "shot": "footprint"
+    },
+    "alt": {
+     "en": "The footprint before and after adding pad 17, body, pin 1 dot and courtyard",
+     "es": "La huella antes y después de agregar el pad 17, el cuerpo, el punto del pin 1 y el courtyard"
+    },
+    "marks": [
+     {
+      "at": [
+       155,
+       280,
+       118,
+       120
+      ],
+      "text": {
+       "en": "Pad 17, at 0, 0.",
+       "es": "Pad 17, en 0, 0."
+      }
+     },
+     {
+      "at": [
+       64,
+       230,
+       34,
+       38
+      ],
+      "text": {
+       "en": "The pin 1 dot, outside the body: it is still seen after soldering.",
+       "es": "El punto del pin 1, fuera del cuerpo: se ve aun después de soldar."
+      }
+     },
+     {
+      "at": [
+       74,
+       202,
+       282,
+       282
+      ],
+      "text": {
+       "en": "Courtyard: the space that no other part may enter.",
+       "es": "Courtyard: el espacio donde no puede entrar otro componente."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "epad"
+    },
+    "alt": {
+     "en": "Pad Properties of pad 17: 1.68 × 1.68 mm, heatsink pad",
+     "es": "Pad Properties del pad 17: 1,68 × 1,68 mm, heatsink pad"
+    },
+    "marks": [
+     {
+      "at": [
+       10,
+       300,
+       424,
+       38
+      ],
+      "text": {
+       "en": "1.68 × 1.68 mm.",
+       "es": "1,68 × 1,68 mm."
+      }
+     },
+     {
+      "at": [
+       452,
+       466,
+       212,
+       54
+      ],
+      "text": {
+       "en": "Heatsink pad: says what it is for.",
+       "es": "Heatsink pad: dice para qué sirve."
+      }
+     },
+     {
+      "at": [
+       462,
+       220,
+       150,
+       28
+      ],
+      "text": {
+       "en": "No F.Paste here: its paste goes apart, smaller.",
+       "es": "Sin F.Paste aquí: su pasta va aparte, más chica."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     440,
+     440
+    ]
+   },
+   "see": {
+    "en": "17 pads and a closed courtyard, 0.3 mm beyond the pads.",
+    "es": "17 pads y un courtyard cerrado, a 0,3 mm de los pads."
+   },
+   "mistake": {
+    "en": "Silkscreen over a pad. The ink keeps the solder from wetting it.",
+    "es": "Serigrafía sobre un pad. La tinta impide que la soldadura lo moje."
+   },
+   "state": "l3-footprint"
+  },
+  "s0-6": {
+   "do": {
+    "en": "Read what the data sheet asks for the pad: paste and vias. Copy it as an assembly requirement, and do not add open vias without asking your assembler.",
+    "es": "Lee qué pide la hoja de datos para el pad: pasta y vías. Cópialo como requisito de montaje y no agregues vías abiertas sin preguntar a tu montador."
+   },
+   "picture": {
+    "after": {
+     "drawing": "epad"
+    },
+    "alt": {
+     "en": "Pad 17 with its paste and the five optional vias of the data sheet",
+     "es": "El pad 17 con su pasta y las cinco vías opcionales de la hoja de datos"
+    },
+    "marks": [
+     {
+      "at": [
+       330,
+       137,
+       266,
+       72
+      ],
+      "text": {
+       "en": "Paste of 1.55 mm covers 85 % of the pad, with a 0.125 mm stencil.",
+       "es": "Una pasta de 1,55 mm cubre el 85 % del pad, con esténcil de 0,125 mm."
+      }
+     },
+     {
+      "at": [
+       330,
+       226,
+       266,
+       72
+      ],
+      "text": {
+       "en": "Optional vias. Under the paste they must be filled, plugged or tented.",
+       "es": "Vías opcionales. Bajo la pasta deben ir rellenas, taponadas o cubiertas."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "A line in the notes: «pad 17, 85 % paste, no vias».",
+    "es": "Una línea en las notas: «pad 17, 85 % de pasta, sin vías»."
+   },
+   "mistake": {
+    "en": "Open vias in the pad. The solder runs through them and the IC stays without a joint.",
+    "es": "Vías abiertas en el pad. La soldadura se va por ellas y el integrado queda sin unión."
+   },
+   "state": "l3-footprint"
+  },
+  "s0-7": {
+   "do": {
+    "en": "Save the footprint. In the schematic, press E on U1 and write Node_Custom:VQFN-16_RGT0016C in Footprint. Compare each pin with its pad and with the data sheet.",
+    "es": "Guarda la huella. En el esquemático, pulsa E sobre U1 y escribe Node_Custom:VQFN-16_RGT0016C en Footprint. Compara cada pin con su pad y con la hoja de datos."
+   },
+   "keys": [
+    "E"
+   ],
+   "picture": {
+    "after": {
+     "shot": "properties"
+    },
+    "alt": {
+     "en": "Symbol Properties of U1 with its footprint from Node_Custom",
+     "es": "Symbol Properties de U1 con su huella de Node_Custom"
+    },
+    "marks": [
+     {
+      "at": [
+       18,
+       147,
+       590,
+       30
+      ],
+      "text": {
+       "en": "Library, colon, footprint.",
+       "es": "Librería, dos puntos, huella."
+      }
+     },
+     {
+      "at": [
+       10,
+       510,
+       236,
+       24
+      ],
+      "text": {
+       "en": "The symbol also comes from the project.",
+       "es": "El símbolo también viene del proyecto."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     60,
+     470,
+     240
+    ]
+   },
+   "also": {
+    "after": {
+     "state": "l4-assigned",
+     "view": "schematic",
+     "crop": [
+      28,
+      48,
+      128,
+      62
+     ]
+    },
+    "alt": {
+     "en": "The schematic with U1, its connectors, C1 and R1",
+     "es": "El esquemático con U1, sus conectores, C1 y R1"
+    },
+    "marks": [
+     {
+      "at": [
+       72,
+       53,
+       42,
+       56
+      ],
+      "text": {
+       "en": "U1, from your library.",
+       "es": "U1, de tu librería."
+      }
+     }
+    ],
+    "phone": [
+     64,
+     48,
+     56,
+     62
+    ]
+   },
+   "see": {
+    "en": "Each symbol pin has a pad with the same number: 17 and 17.",
+    "es": "Cada pin del símbolo tiene un pad con el mismo número: 17 y 17."
+   },
+   "mistake": {
+    "en": "Trusting because the total matches. Two swapped numbers also give 17, and ERC does not see it.",
+    "es": "Confiar porque el total coincide. Dos números cambiados también dan 17, y el ERC no lo ve."
+   },
+   "state": "l4-assigned",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-8": {
+   "do": {
+    "en": "Press F8 to bring the parts, place and route. Select U1 and run Compare Footprint with Library. If they differ, decide whether to run Update Footprints from Library.",
+    "es": "Pulsa F8 para traer los componentes, ubica y traza. Selecciona U1 y ejecuta Compare Footprint with Library. Si difieren, decide si ejecutas Update Footprints from Library."
+   },
+   "path": [
+    "Inspect",
+    "Compare Footprint with Library"
+   ],
+   "keys": [
+    "F8"
+   ],
+   "picture": {
+    "after": {
+     "shot": "compare"
+    },
+    "alt": {
+     "en": "Comparison between the footprint on the board and the library: every pad differs",
+     "es": "Comparación entre la huella de la placa y la de la librería: todos los pads difieren"
+    },
+    "marks": [
+     {
+      "at": [
+       12,
+       156,
+       540,
+       324
+      ],
+      "text": {
+       "en": "Somebody lengthened the pads of the library to 0.7 mm. The board keeps the old ones.",
+       "es": "Alguien alargó a 0,7 mm los pads de la librería. La placa conserva los antiguos."
+      }
+     },
+     {
+      "at": [
+       218,
+       498,
+       236,
+       34
+      ],
+      "text": {
+       "en": "This button changes the board.",
+       "es": "Este botón cambia la placa."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     40,
+     470,
+     500
+    ]
+   },
+   "also": {
+    "after": {
+     "state": "l5-board",
+     "view": "front",
+     "crop": [
+      99.4,
+      99.4,
+      27.2,
+      25.2
+     ]
+    },
+    "alt": {
+     "en": "The finished board, with the QFN in the middle",
+     "es": "La placa terminada, con el QFN en el centro"
+    },
+    "marks": [
+     {
+      "at": [
+       110.6,
+       109.6,
+       4.8,
+       4.8
+      ],
+      "text": {
+       "en": "U1: 3 × 3 mm, 17 pads.",
+       "es": "U1: 3 × 3 mm, 17 pads."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "DRC says 0 with the same footprint, and 1 warning when the library changes.",
+    "es": "El DRC da 0 con la misma huella y 1 advertencia cuando la librería cambia."
+   },
+   "mistake": {
+    "en": "Believing that correcting the library corrects the board. Each board keeps its own copy.",
+    "es": "Creer que corregir la librería corrige la placa. Cada placa guarda su propia copia."
+   },
+   "state": "l5-board",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-9": {
+   "do": {
+    "en": "Zip the whole project and open it in another folder, better on another computer. Check that both tables, the .kicad_sym file and the .pretty folder are there.",
+    "es": "Comprime el proyecto completo y ábrelo en otra carpeta, mejor en otro computador. Revisa que estén las dos tablas, el archivo .kicad_sym y la carpeta .pretty."
+   },
+   "picture": {
+    "after": {
+     "drawing": "folder"
+    },
+    "alt": {
+     "en": "Files of the project: board, schematic, two tables and the two libraries",
+     "es": "Archivos del proyecto: placa, esquemático, dos tablas y las dos librerías"
+    },
+    "marks": [
+     {
+      "at": [
+       44,
+       152,
+       236,
+       72
+      ],
+      "text": {
+       "en": "The two tables.",
+       "es": "Las dos tablas."
+      }
+     },
+     {
+      "at": [
+       44,
+       227,
+       440,
+       108
+      ],
+      "text": {
+       "en": "The symbols, and the folder of footprints.",
+       "es": "Los símbolos y la carpeta de huellas."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "This step's ZIP is that test: it was made in one folder and opens in yours.",
+    "es": "El ZIP de este paso es esa prueba: se hizo en una carpeta y se abre en la tuya."
+   },
+   "mistake": {
+    "en": "Sending only the .kicad_pro, .kicad_sch and .kicad_pcb files. The board opens, but nobody can edit its parts.",
+    "es": "Enviar solo los archivos .kicad_pro, .kicad_sch y .kicad_pcb. La placa se abre, pero nadie puede editar sus componentes."
+   },
+   "state": "l5-board"
+  }
+ }
+}

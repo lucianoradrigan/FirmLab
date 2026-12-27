@@ -130,7 +130,7 @@ def main(tutorial: str, work: Path) -> None:
     # The poster is the last result: what the reader will have made.
     Image.open(work / f"scene-{len(shots) - 1:02d}.png").convert("RGB").save(work / "poster.jpg", quality=82, optimize=True)
     (work / "scenes.json").write_text(json.dumps({"durations": durations, "crossfade": CROSSFADE, "seconds": end}))
-    (work / "encode.sh").write_text(encode_script(tutorial, durations, fps=10, crf=(27, 42)))
+    (work / "encode.sh").write_text(encode_script(tutorial, durations, fps=10, crf=(27, 45)))
     print(f"{tutorial}: {len(shots)} scenes, {end:.0f} s")
 
 

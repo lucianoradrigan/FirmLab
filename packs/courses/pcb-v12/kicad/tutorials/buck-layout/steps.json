@@ -1,0 +1,903 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-compare-two-buck-converter-layouts",
+ "label": "12.8",
+ "states": {
+  "k0-nets": {
+   "erc": [],
+   "text": {
+    "en": "The schematic, with a colour for each kind of net",
+    "es": "El esquemático, con un color para cada tipo de red"
+   }
+  },
+  "k1-rev-a": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Rev A: weak on purpose, only to analyse",
+    "es": "Rev A: débil a propósito, solo para analizar"
+   }
+  },
+  "k2-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 27,
+   "text": {
+    "en": "Rev B: the parts in place",
+    "es": "Rev B: los componentes en su lugar"
+   }
+  },
+  "k3-power": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 14,
+   "text": {
+    "en": "Rev B: the copper of the power nets",
+    "es": "Rev B: el cobre de las redes de potencia"
+   }
+  },
+  "k4-ground": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 3,
+   "text": {
+    "en": "Rev B: ground, thermal vias, and the feedback still missing",
+    "es": "Rev B: tierra, vías térmicas y la realimentación pendiente"
+   }
+  },
+  "k5-rev-b": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Rev B: finished and checked",
+    "es": "Rev B: terminada y revisada"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Open the schematic and name the nets: VIN, SW, VOUT, FB and GND. In Schematic Setup give each class a colour: red and orange make noise, green listens.",
+    "es": "Abre el esquemático y nombra las redes: VIN, SW, VOUT, FB y GND. En Schematic Setup da un color a cada clase: rojo y naranjo hacen ruido, verde escucha."
+   },
+   "path": [
+    "File",
+    "Schematic Setup...",
+    "Net Classes"
+   ],
+   "picture": {
+    "after": {
+     "state": "k0-nets",
+     "view": "schematic",
+     "crop": [
+      20.32,
+      43.18,
+      203.2,
+      83.82000000000001
+     ]
+    },
+    "alt": {
+     "en": "Buck converter of 24 V to 12 V with coloured nets",
+     "es": "Convertidor buck de 24 V a 12 V con redes de colores"
+    },
+    "marks": [
+     {
+      "at": [
+       114.3,
+       50.8,
+       35.56,
+       24.13
+      ],
+      "text": {
+       "en": "SW, orange: it jumps from 0 to 24 V, 400 000 times a second.",
+       "es": "SW, naranjo: salta de 0 a 24 V, 400 000 veces por segundo."
+      }
+     },
+     {
+      "at": [
+       149.86,
+       50.8,
+       34.29,
+       24.13
+      ],
+      "text": {
+       "en": "FB, green: 1 V that decides the output.",
+       "es": "FB, verde: 1 V que decide la salida."
+      }
+     },
+     {
+      "at": [
+       24.13,
+       99.06,
+       35.56,
+       22.86
+      ],
+      "text": {
+       "en": "VIN, red: the input capacitors.",
+       "es": "VIN, rojo: los condensadores de entrada."
+      }
+     }
+    ],
+    "phone": [
+     111.76,
+     48.26,
+     76.2,
+     27.94
+    ]
+   },
+   "see": {
+    "en": "One GND only. Pin 1 carries the switching current and pin 9 is the quiet one: they meet under the chip.",
+    "es": "Un solo GND. El pin 1 lleva la corriente de conmutación y el 9 es el tranquilo: se unen bajo el chip."
+   },
+   "mistake": {
+    "en": "Splitting GND in two planes «for the noise». The return current then has to go around, and makes more.",
+    "es": "Partir GND en dos planos «por el ruido». La corriente de retorno da la vuelta y hace más."
+   },
+   "state": "k0-nets",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "Run the ERC and press F8. In Board Setup enter the four layers, with 0.07 mm of copper outside, and the four net classes.",
+    "es": "Ejecuta el ERC y pulsa F8. En Board Setup escribe las cuatro capas, con 0,07 mm de cobre afuera, y las cuatro clases de redes."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Physical Stackup"
+   ],
+   "keys": [
+    "F8"
+   ],
+   "picture": {
+    "after": {
+     "shot": "stackup"
+    },
+    "alt": {
+     "en": "Physical Stackup with four copper layers: 0.07 mm outside and 0.035 mm inside",
+     "es": "Physical Stackup con cuatro capas de cobre: 0,07 mm afuera y 0,035 mm adentro"
+    },
+    "marks": [
+     {
+      "at": [
+       232,
+       198,
+       560,
+       30
+      ],
+      "text": {
+       "en": "0.07 mm (2 oz) outside, as the data sheet recommends.",
+       "es": "0,07 mm (2 oz) afuera, como recomienda la hoja."
+      }
+     },
+     {
+      "at": [
+       232,
+       266,
+       560,
+       30
+      ],
+      "text": {
+       "en": "In1.Cu will be the ground plane.",
+       "es": "In1.Cu será el plano de tierra."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     60,
+     575,
+     250
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "Net Classes: Input, Switch and Output at 1.5 mm, Quiet at 0.25 mm",
+     "es": "Net Classes: Input, Switch y Output con 1,5 mm, Quiet con 0,25 mm"
+    },
+    "marks": [
+     {
+      "at": [
+       228,
+       54,
+       430,
+       88
+      ],
+      "text": {
+       "en": "The three power classes: 1.5 mm, and zones where they fit.",
+       "es": "Las tres de potencia: 1,5 mm, y zonas donde quepan."
+      }
+     },
+     {
+      "at": [
+       228,
+       142,
+       430,
+       28
+      ],
+      "text": {
+       "en": "The feedback, thin.",
+       "es": "La realimentación, fina."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     440,
+     200
+    ]
+   },
+   "see": {
+    "en": "Four copper layers and 1.63 mm in total.",
+    "es": "Cuatro capas de cobre y 1,63 mm en total."
+   },
+   "mistake": {
+    "en": "Choosing a width from memory. Calculate it for 3 A with KiCad's calculator and the temperature you accept.",
+    "es": "Elegir un ancho de memoria. Calcúlalo para 3 A con la calculadora de KiCad y la temperatura que aceptas."
+   },
+   "state": "k0-nets"
+  },
+  "s0-2": {
+   "do": {
+    "en": "Make a copy called Rev A and do it badly on purpose: input capacitors far away, inductor beside FB and a long SW. Write «analysis only» on it.",
+    "es": "Haz una copia llamada Rev A y hazla mal a propósito: condensadores de entrada lejos, bobina junto a FB y SW largo. Escribe en ella «analysis only»."
+   },
+   "picture": {
+    "after": {
+     "state": "k1-rev-a",
+     "view": "front",
+     "crop": [
+      99.2,
+      97.2,
+      51.6,
+      31.6
+     ]
+    },
+    "alt": {
+     "en": "Rev A: the input capacitors far from the chip and a long switch track",
+     "es": "Rev A: los condensadores de entrada lejos del chip y una pista de conmutación larga"
+    },
+    "marks": [
+     {
+      "at": [
+       103.4,
+       118.8,
+       12,
+       7.6
+      ],
+      "text": {
+       "en": "C1 and C2: 14 mm of track to the chip.",
+       "es": "C1 y C2: 14 mm de pista hasta el chip."
+      }
+     },
+     {
+      "at": [
+       121.4,
+       106.6,
+       10.5,
+       5.4
+      ],
+      "text": {
+       "en": "SW goes for a walk.",
+       "es": "SW sale de paseo."
+      }
+     },
+     {
+      "at": [
+       121.6,
+       119.4,
+       6.8,
+       4.4
+      ],
+      "text": {
+       "en": "FB, against the inductor.",
+       "es": "FB, pegada a la bobina."
+      }
+     }
+    ],
+    "phone": [
+     101,
+     104,
+     38,
+     23
+    ]
+   },
+   "see": {
+    "en": "DRC 0. For KiCad this board is as good as the other one.",
+    "es": "DRC 0. Para KiCad esta placa es tan buena como la otra."
+   },
+   "mistake": {
+    "en": "Sending it to be made, or powering it, «to see what happens». With 24 V the chip can break.",
+    "es": "Mandarla a fabricar o energizarla «para ver qué pasa». Con 24 V el chip puede romperse."
+   },
+   "state": "k1-rev-a",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-3": {
+   "do": {
+    "en": "In Rev B, place C2 against pins 1 and 2, and C1 behind it. Then the inductor beside pin 8, C3 between pins 7 and 8, and C4 beside pin 6.",
+    "es": "En Rev B, ubica C2 pegado a los pines 1 y 2, y C1 detrás. Después la bobina junto al pin 8, C3 entre los pines 7 y 8, y C4 junto al pin 6."
+   },
+   "keys": [
+    "M",
+    "R"
+   ],
+   "picture": {
+    "after": {
+     "state": "k2-placed",
+     "view": "front",
+     "crop": [
+      109.4,
+      98.4,
+      24,
+      21
+     ]
+    },
+    "alt": {
+     "en": "Rev B with the parts around the chip",
+     "es": "Rev B con los componentes alrededor del chip"
+    },
+    "marks": [
+     {
+      "at": [
+       110.3,
+       110.6,
+       8.2,
+       4.4
+      ],
+      "text": {
+       "en": "C1, C2 and pins 1 and 2: the small loop.",
+       "es": "C1, C2 y los pines 1 y 2: el lazo chico."
+      }
+     },
+     {
+      "at": [
+       121.6,
+       99.6,
+       2.9,
+       12.9
+      ],
+      "text": {
+       "en": "The inductor, right at SW.",
+       "es": "La bobina, al lado de SW."
+      }
+     },
+     {
+      "at": [
+       124.3,
+       111.4,
+       3.4,
+       4.2
+      ],
+      "text": {
+       "en": "C3 and C4, at their pins.",
+       "es": "C3 y C4, en sus pines."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "spike"
+    },
+    "alt": {
+     "en": "Estimated voltage of the loop: 8.6 V in Rev A and 1.5 V in Rev B",
+     "es": "Tensión estimada del lazo: 8,6 V en Rev A y 1,5 V en Rev B"
+    },
+    "marks": [
+     {
+      "at": [
+       16,
+       34,
+       540,
+       86
+      ],
+      "text": {
+       "en": "v = L × di/dt. Illustrative: 1 nH per mm, 3 A in 5 ns.",
+       "es": "v = L × di/dt. Ilustrativo: 1 nH por mm, 3 A en 5 ns."
+      }
+     },
+     {
+      "at": [
+       16,
+       134,
+       240,
+       86
+      ],
+      "text": {
+       "en": "Same chip, shorter track.",
+       "es": "El mismo chip, pista más corta."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "C2 is 2.5 mm from pin 2, and everything still fits a soldering iron.",
+    "es": "C2 queda a 2,5 mm del pin 2, y todavía cabe el cautín."
+   },
+   "mistake": {
+    "en": "Placing the inductor first because it is the biggest. The one that decides is the smallest capacitor.",
+    "es": "Ubicar primero la bobina porque es la más grande. El que decide es el condensador más chico."
+   },
+   "state": "k2-placed",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-4": {
+   "do": {
+    "en": "Draw filled zones for VIN, SW and VOUT. SW only covers from pin 8 to the inductor, not one millimetre more. VOUT may be as wide as you want.",
+    "es": "Dibuja zonas rellenas para VIN, SW y VOUT. SW cubre solo del pin 8 a la bobina, ni un milímetro más. VOUT puede ser tan ancha como quieras."
+   },
+   "path": [
+    "Place",
+    "Draw Filled Zones"
+   ],
+   "keys": [
+    "X"
+   ],
+   "picture": {
+    "before": {
+     "state": "k2-placed",
+     "view": "front",
+     "crop": [
+      102,
+      98.4,
+      47.6,
+      20
+     ]
+    },
+    "after": {
+     "state": "k3-power",
+     "view": "front",
+     "crop": [
+      102,
+      98.4,
+      47.6,
+      20
+     ]
+    },
+    "alt": {
+     "en": "Copper of VIN, SW and VOUT in Rev B",
+     "es": "Cobre de VIN, SW y VOUT en Rev B"
+    },
+    "marks": [
+     {
+      "at": [
+       103.6,
+       112.5,
+       14.9,
+       4
+      ],
+      "text": {
+       "en": "VIN: straight to the pins.",
+       "es": "VIN: directo a los pines."
+      }
+     },
+     {
+      "at": [
+       121.2,
+       109.5,
+       4.9,
+       3.3
+      ],
+      "text": {
+       "en": "SW: short and wide.",
+       "es": "SW: corta y ancha."
+      }
+     },
+     {
+      "at": [
+       128,
+       99.8,
+       21.3,
+       12.9
+      ],
+      "text": {
+       "en": "VOUT: the quiet side, with the four capacitors.",
+       "es": "VOUT: el lado tranquilo, con los cuatro condensadores."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Three pieces of copper, and SW is the smallest.",
+    "es": "Tres piezas de cobre, y SW es la más chica."
+   },
+   "mistake": {
+    "en": "Enlarging SW so that it cools. It is an antenna with 24 V steps: the heat leaves by pin 9.",
+    "es": "Agrandar SW para que enfríe. Es una antena con saltos de 24 V: el calor sale por el pin 9."
+   },
+   "state": "k3-power",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-5": {
+   "do": {
+    "en": "Join pin 9 to GND: 16 vias of 0.25 mm above and below its solder window. Draw GND on the four layers and press B.",
+    "es": "Une el pin 9 a GND: 16 vías de 0,25 mm arriba y abajo de su ventana de soldadura. Dibuja GND en las cuatro capas y pulsa B."
+   },
+   "keys": [
+    "B"
+   ],
+   "picture": {
+    "before": {
+     "state": "k3-power",
+     "view": "front",
+     "crop": [
+      112,
+      107,
+      16,
+      14
+     ]
+    },
+    "after": {
+     "state": "k4-ground",
+     "view": "front",
+     "crop": [
+      112,
+      107,
+      16,
+      14
+     ]
+    },
+    "alt": {
+     "en": "The chip with 16 vias in the copper of pin 9",
+     "es": "El chip con 16 vías en el cobre del pin 9"
+    },
+    "marks": [
+     {
+      "at": [
+       118.5,
+       110.6,
+       3,
+       1.8
+      ],
+      "text": {
+       "en": "Eight above, without touching the solder.",
+       "es": "Ocho arriba, sin tocar la soldadura."
+      }
+     },
+     {
+      "at": [
+       118.5,
+       115.6,
+       3,
+       1.8
+      ],
+      "text": {
+       "en": "And eight below.",
+       "es": "Y ocho abajo."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "state": "k4-ground",
+     "view": "in1",
+     "crop": [
+      99.2,
+      97.2,
+      51.6,
+      31.6
+     ]
+    },
+    "alt": {
+     "en": "The inner layer In1, a GND plane without cuts",
+     "es": "La capa interna In1, un plano de GND sin cortes"
+    },
+    "marks": [
+     {
+      "at": [
+       118.2,
+       110.3,
+       3.6,
+       7.4
+      ],
+      "text": {
+       "en": "The heat arrives here and spreads.",
+       "es": "Aquí llega el calor y se reparte."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "In1.Cu is a whole plane under SW and VIN: it is also a screen.",
+    "es": "In1.Cu es un plano entero bajo SW y VIN: también es un blindaje."
+   },
+   "mistake": {
+    "en": "Joining every exposed pad to GND by habit. Here the data sheet says so; in other chips it is SW or VIN.",
+    "es": "Unir a GND todo pad expuesto por costumbre. Aquí lo dice la hoja; en otros chips es SW o VIN."
+   },
+   "state": "k4-ground",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "Place R1 and R2 beside pin 5. Bring VOUT to them from the last output capacitor, by the bottom layer: the plane separates it from SW.",
+    "es": "Ubica R1 y R2 junto al pin 5. Lleva VOUT hasta ellas desde el último condensador de salida, por la capa de abajo: el plano la separa de SW."
+   },
+   "keys": [
+    "X",
+    "V"
+   ],
+   "picture": {
+    "after": {
+     "state": "k5-rev-b",
+     "view": "back",
+     "crop": [
+      99.2,
+      97.2,
+      51.6,
+      31.6
+     ]
+    },
+    "alt": {
+     "en": "The bottom layer with the output sense track along the edge",
+     "es": "La capa de abajo con la pista de sensado de la salida por el borde"
+    },
+    "marks": [
+     {
+      "at": [
+       146.4,
+       105.8,
+       2.8,
+       16.4
+      ],
+      "text": {
+       "en": "It leaves from the output capacitors.",
+       "es": "Sale de los condensadores de salida."
+      }
+     },
+     {
+      "at": [
+       127,
+       117.3,
+       20,
+       5
+      ],
+      "text": {
+       "en": "And reaches R1 far from the inductor.",
+       "es": "Y llega a R1 lejos de la bobina."
+      }
+     }
+    ]
+   },
+   "also": {
+    "before": {
+     "state": "k4-ground",
+     "view": "front",
+     "crop": [
+      116,
+      110.5,
+      16,
+      11
+     ]
+    },
+    "after": {
+     "state": "k5-rev-b",
+     "view": "front",
+     "crop": [
+      116,
+      110.5,
+      16,
+      11
+     ]
+    },
+    "alt": {
+     "en": "R1 and R2 beside pin 5",
+     "es": "R1 y R2 junto al pin 5"
+    },
+    "marks": [
+     {
+      "at": [
+       121.5,
+       115.2,
+       6.1,
+       4.2
+      ],
+      "text": {
+       "en": "FB: from the pin to the two resistors, and nothing more.",
+       "es": "FB: del pin a las dos resistencias, y nada más."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "The FB node measures 5 mm; the long track is VOUT, which is not so delicate.",
+    "es": "El nodo FB mide 5 mm; la pista larga es VOUT, que no es tan delicada."
+   },
+   "mistake": {
+    "en": "Lengthening FB instead of VOUT. FB is high impedance: it picks up everything that jumps nearby.",
+    "es": "Alargar FB en vez de VOUT. FB es de alta impedancia: recoge todo lo que salta cerca."
+   },
+   "state": "k5-rev-b",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-7": {
+   "do": {
+    "en": "Run the DRC on both boards. Put the pointer on SW and press ` to highlight it; save one picture of each revision and compare.",
+    "es": "Ejecuta el DRC en las dos placas. Pon el puntero sobre SW y pulsa ` para resaltarla; guarda una imagen de cada revisión y compáralas."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker"
+   ],
+   "keys": [
+    "`"
+   ],
+   "picture": {
+    "before": {
+     "shot": "sw-a"
+    },
+    "after": {
+     "shot": "sw-b"
+    },
+    "alt": {
+     "en": "SW highlighted: long in Rev A, before, and tiny in Rev B, after",
+     "es": "SW resaltada: larga en Rev A, antes, y mínima en Rev B, después"
+    },
+    "marks": [
+     {
+      "at": [
+       436,
+       200,
+       74,
+       216
+      ],
+      "text": {
+       "en": "Rev B: SW is the inductor's pad and little else.",
+       "es": "Rev B: SW es el pad de la bobina y poco más."
+      }
+     }
+    ],
+    "phone": [
+     30,
+     100,
+     930,
+     580
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "drc"
+    },
+    "alt": {
+     "en": "DRC of Rev B: zero in the three tabs",
+     "es": "DRC de Rev B: cero en las tres pestañas"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       48,
+       456,
+       32
+      ],
+      "text": {
+       "en": "0, 0 and 0.",
+       "es": "0, 0 y 0."
+      }
+     }
+    ],
+    "phone": [
+     0,
+     0,
+     480,
+     200
+    ]
+   },
+   "see": {
+    "en": "DRC 0 in both. The difference is only seen with your eyes, or with an oscilloscope.",
+    "es": "DRC 0 en las dos. La diferencia solo se ve con los ojos, o con un osciloscopio."
+   },
+   "mistake": {
+    "en": "Handing in the DRC as proof of a good layout. It checks distances, not loops.",
+    "es": "Entregar el DRC como prueba de un buen trazado. Revisa distancias, no lazos."
+   },
+   "state": "k5-rev-b",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-8": {
+   "do": {
+    "en": "Before giving power, write the plan: continuity, 24 V limited to 100 mA, load in steps, then ripple and temperature. With someone who knows, and Rev B only.",
+    "es": "Antes de dar energía, escribe el plan: continuidad, 24 V limitados a 100 mA, carga por pasos, y luego rizado y temperatura. Con alguien que sepa, y solo Rev B."
+   },
+   "picture": {
+    "after": {
+     "drawing": "order"
+    },
+    "alt": {
+     "en": "Plan of the first power-up in four lines",
+     "es": "Plan del primer encendido en cuatro líneas"
+    },
+    "marks": [
+     {
+      "at": [
+       14,
+       84,
+       572,
+       68
+      ],
+      "text": {
+       "en": "The limit of the supply protects you from the first mistake.",
+       "es": "El límite de la fuente te protege del primer error."
+      }
+     },
+     {
+      "at": [
+       14,
+       224,
+       572,
+       68
+      ],
+      "text": {
+       "en": "Ripple at C8 and temperature at U1.",
+       "es": "Rizado en C8 y temperatura en U1."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "ringing"
+    },
+    "alt": {
+     "en": "Shape of SW: with ringing in Rev A, clean in Rev B",
+     "es": "Forma de SW: con oscilación en Rev A, limpia en Rev B"
+    },
+    "marks": [
+     {
+      "at": [
+       106,
+       46,
+       190,
+       86
+      ],
+      "text": {
+       "en": "What a long loop would do. Drawing, not a measurement.",
+       "es": "Lo que haría un lazo largo. Dibujo, no medición."
+      }
+     },
+     {
+      "at": [
+       106,
+       244,
+       190,
+       66
+      ],
+      "text": {
+       "en": "What we look for.",
+       "es": "Lo que se busca."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Four lines, with what you expect to measure in each.",
+    "es": "Cuatro líneas, con lo que esperas medir en cada una."
+   },
+   "mistake": {
+    "en": "Clipping the oscilloscope's ground to SW. Its ground goes to the mains earth: it is a short circuit.",
+    "es": "Pinzar la tierra del osciloscopio en SW. Esa tierra va a la del enchufe: es un cortocircuito."
+   },
+   "state": "k5-rev-b"
+  }
+ }
+}

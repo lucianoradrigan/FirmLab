@@ -1,0 +1,510 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-mini-tutorial-adc-filter-reference-return-and-noise",
+ "label": "13.11",
+ "states": {
+  "f0-schematic": {
+   "erc": [],
+   "text": {
+    "en": "The schematic, with the figures of the converter",
+    "es": "El esquemático, con los datos del conversor"
+   }
+  },
+  "f1-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 20,
+   "text": {
+    "en": "The parts in place: filter, reference and converter together",
+    "es": "Los componentes en su lugar: filtro, referencia y conversor juntos"
+   }
+  },
+  "f2-reference": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 9,
+   "text": {
+    "en": "Reference, supply and GND plane",
+    "es": "Referencia, alimentación y plano de GND"
+   }
+  },
+  "f3-routed": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Routed and checked",
+    "es": "Trazado y revisado"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Label the nets by what they carry: SENSOR_A, ADC_IN, VREF and GND. Add R1 = 1 kΩ in series and C1 = 10 nF to GND.",
+    "es": "Rotula las redes por lo que llevan: SENSOR_A, ADC_IN, VREF y GND. Agrega R1 = 1 kΩ en serie y C1 = 10 nF a GND."
+   },
+   "keys": [
+    "L"
+   ],
+   "picture": {
+    "after": {
+     "state": "f0-schematic",
+     "view": "schematic",
+     "crop": [
+      15.24,
+      27.94,
+      187.96,
+      109.22
+     ]
+    },
+    "alt": {
+     "en": "Sensor, RC filter, MCP3201 converter and LM4040 reference",
+     "es": "Sensor, filtro RC, conversor MCP3201 y referencia LM4040"
+    },
+    "marks": [
+     {
+      "at": [
+       63.5,
+       68.58,
+       45.72,
+       31.75
+      ],
+      "text": {
+       "en": "The filter: R1 and C1.",
+       "es": "El filtro: R1 y C1."
+      }
+     },
+     {
+      "at": [
+       62.230000000000004,
+       101.6,
+       88.9,
+       25.4
+      ],
+      "text": {
+       "en": "The reference: the ruler of the converter.",
+       "es": "La referencia: la regla del conversor."
+      }
+     }
+    ],
+    "phone": [
+     60.96,
+     63.5,
+     86.36,
+     38.1
+    ]
+   },
+   "see": {
+    "en": "Four names that say what each wire is for.",
+    "es": "Cuatro nombres que dicen para qué es cada cable."
+   },
+   "mistake": {
+    "en": "Measuring against 3.3 V. The supply moves with every load, and all your readings move with it.",
+    "es": "Medir contra los 3,3 V. La alimentación se mueve con cada carga, y con ella todas tus lecturas."
+   },
+   "state": "f0-schematic",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "Calculate the cut-off: 1 ÷ (2π × 1 kΩ × 10 nF) = 15.9 kHz, and the time constant, 10 µs. Write both beside the filter.",
+    "es": "Calcula el corte: 1 ÷ (2π × 1 kΩ × 10 nF) = 15,9 kHz, y la constante de tiempo, 10 µs. Escribe los dos junto al filtro."
+   },
+   "picture": {
+    "after": {
+     "drawing": "bode"
+    },
+    "alt": {
+     "en": "Response of the filter: −3 dB at 15.9 kHz and −16 dB at 100 kHz",
+     "es": "Respuesta del filtro: −3 dB a 15,9 kHz y −16 dB a 100 kHz"
+    },
+    "marks": [
+     {
+      "at": [
+       84,
+       50,
+       160,
+       60
+      ],
+      "text": {
+       "en": "Down here, the sensor passes whole.",
+       "es": "Aquí abajo, el sensor pasa entero."
+      }
+     },
+     {
+      "at": [
+       350,
+       110,
+       214,
+       196
+      ],
+      "text": {
+       "en": "Up here it falls: ten times faster, ten times less.",
+       "es": "Aquí cae: diez veces más rápido, diez veces menos."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "−3 dB at 15.9 kHz and −16 dB at 100 kHz.",
+    "es": "−3 dB a 15,9 kHz y −16 dB a 100 kHz."
+   },
+   "mistake": {
+    "en": "Taking the cut-off for the bandwidth of the converter. The sampling is missing: next step.",
+    "es": "Tomar el corte por el ancho de banda del conversor. Falta el muestreo: paso siguiente."
+   },
+   "state": "f0-schematic"
+  },
+  "s0-2": {
+   "do": {
+    "en": "In the data sheet find three values: sampling capacitor (20 pF), its switch (1 kΩ) and its time (1.5 clocks). Check that ADC_IN recovers before the next sample.",
+    "es": "En la hoja busca tres valores: condensador de muestreo (20 pF), su interruptor (1 kΩ) y su tiempo (1,5 relojes). Revisa que ADC_IN se recupere antes de la muestra siguiente."
+   },
+   "picture": {
+    "after": {
+     "drawing": "bite"
+    },
+    "alt": {
+     "en": "ADC_IN falls 8 LSB when sampling and needs 28 µs to recover",
+     "es": "ADC_IN cae 8 LSB al muestrear y necesita 28 µs para recuperarse"
+    },
+    "marks": [
+     {
+      "at": [
+       76,
+       46,
+       60,
+       266
+      ],
+      "text": {
+       "en": "The converter takes its charge from C1: 8 LSB, at worst.",
+       "es": "El conversor toma su carga de C1: 8 LSB en el peor caso."
+      }
+     },
+     {
+      "at": [
+       296,
+       44,
+       120,
+       60
+      ],
+      "text": {
+       "en": "Through R1 it takes 28 µs to come back.",
+       "es": "Por R1 tarda 28 µs en volver."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Below 35 000 samples per second this filter is enough. Above, it needs an amplifier.",
+    "es": "Bajo 35 000 muestras por segundo este filtro alcanza. Sobre eso, necesita un amplificador."
+   },
+   "mistake": {
+    "en": "Copying 1 kΩ and 10 nF to another converter. Its capacitor and its time are different.",
+    "es": "Copiar 1 kΩ y 10 nF a otro conversor. Su condensador y su tiempo son otros."
+   },
+   "state": "f0-schematic"
+  },
+  "s0-3": {
+   "do": {
+    "en": "Run the ERC and press F8. Place J1, R1 and C1 in line with pin 2 of the converter. C1 goes against the chip, not beside the connector.",
+    "es": "Ejecuta el ERC y pulsa F8. Ubica J1, R1 y C1 en línea con el pin 2 del conversor. C1 va pegado al chip, no junto al conector."
+   },
+   "keys": [
+    "F8",
+    "M"
+   ],
+   "picture": {
+    "after": {
+     "state": "f1-placed",
+     "view": "front",
+     "crop": [
+      99.2,
+      101.2,
+      43.6,
+      21.6
+     ]
+    },
+    "alt": {
+     "en": "Sensor, resistor, capacitor and converter in one line",
+     "es": "Sensor, resistencia, condensador y conversor en una línea"
+    },
+    "marks": [
+     {
+      "at": [
+       111.2,
+       111.3,
+       8.8,
+       4.6
+      ],
+      "text": {
+       "en": "R1 and C1, in line with pin 2.",
+       "es": "R1 y C1, en línea con el pin 2."
+      }
+     },
+     {
+      "at": [
+       136.6,
+       103.6,
+       3.8,
+       16.2
+      ],
+      "text": {
+       "en": "The digital side, on the other edge.",
+       "es": "El lado digital, en el otro borde."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "C1 at 2.5 mm from pin 2. Nothing passes under the converter.",
+    "es": "C1 a 2,5 mm del pin 2. Nada pasa bajo el conversor."
+   },
+   "mistake": {
+    "en": "Putting the filter at the connector. What the long track picks up afterwards, nobody filters.",
+    "es": "Poner el filtro en el conector. Lo que la pista larga recoja después, nadie lo filtra."
+   },
+   "state": "f1-placed",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-4": {
+   "do": {
+    "en": "Bring VREF from U2 to C3 and from C3 to pin 1. Put C2, 1 µF, at pin 8. Draw one GND plane, whole, on both sides, and press B.",
+    "es": "Lleva VREF de U2 a C3 y de C3 al pin 1. Pon C2, 1 µF, en el pin 8. Dibuja un solo plano de GND, entero, en las dos caras, y pulsa B."
+   },
+   "keys": [
+    "B"
+   ],
+   "picture": {
+    "before": {
+     "state": "f1-placed",
+     "view": "front",
+     "crop": [
+      107,
+      103,
+      24,
+      14.6
+     ]
+    },
+    "after": {
+     "state": "f2-reference",
+     "view": "front",
+     "crop": [
+      107,
+      103,
+      24,
+      14.6
+     ]
+    },
+    "alt": {
+     "en": "VREF passes through its capacitor before the converter",
+     "es": "VREF pasa por su condensador antes del conversor"
+    },
+    "marks": [
+     {
+      "at": [
+       111.9,
+       107.2,
+       8.6,
+       4.8
+      ],
+      "text": {
+       "en": "VREF: reference, capacitor, pin.",
+       "es": "VREF: referencia, condensador, pin."
+      }
+     },
+     {
+      "at": [
+       123.3,
+       108,
+       4.8,
+       3.8
+      ],
+      "text": {
+       "en": "C2 at the supply pin, as the data sheet asks.",
+       "es": "C2 en el pin de alimentación, como pide la hoja."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "A plane without cuts under the whole path of the sensor.",
+    "es": "Un plano sin cortes bajo todo el camino del sensor."
+   },
+   "mistake": {
+    "en": "Splitting GND into «analog» and «digital». The return no longer passes under its track, and picks up more noise.",
+    "es": "Partir GND en «analógica» y «digital». El retorno ya no pasa bajo su pista y recoge más ruido."
+   },
+   "state": "f2-reference",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-5": {
+   "do": {
+    "en": "Route SENSOR_A and ADC_IN with X, straight and on one layer. Take the SPI and 3.3 V around them, never beneath.",
+    "es": "Traza SENSOR_A y ADC_IN con X, rectas y en una sola capa. Lleva el SPI y los 3,3 V por afuera, nunca por debajo."
+   },
+   "keys": [
+    "X"
+   ],
+   "picture": {
+    "before": {
+     "state": "f2-reference",
+     "view": "front",
+     "crop": [
+      99.2,
+      101.2,
+      43.6,
+      21.6
+     ]
+    },
+    "after": {
+     "state": "f3-routed",
+     "view": "front",
+     "crop": [
+      99.2,
+      101.2,
+      43.6,
+      21.6
+     ]
+    },
+    "alt": {
+     "en": "The analog line, straight, and the SPI on the other side",
+     "es": "La línea analógica, recta, y el SPI al otro lado"
+    },
+    "marks": [
+     {
+      "at": [
+       104.4,
+       111.4,
+       15.8,
+       2
+      ],
+      "text": {
+       "en": "From the connector to pin 2, without vias.",
+       "es": "Del conector al pin 2, sin vías."
+      }
+     },
+     {
+      "at": [
+       124,
+       107,
+       13,
+       8.6
+      ],
+      "text": {
+       "en": "The SPI goes out by the opposite side.",
+       "es": "El SPI sale por el lado contrario."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "No via in the analog path.",
+    "es": "Ninguna vía en el camino analógico."
+   },
+   "mistake": {
+    "en": "Adding any surge protector to ADC_IN. Its leakage through 1 kΩ is error, and it changes with heat.",
+    "es": "Agregar cualquier protector a ADC_IN. Su fuga por 1 kΩ es error, y cambia con el calor."
+   },
+   "state": "f3-routed",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-6": {
+   "do": {
+    "en": "Run the DRC. Then light up GND with ` and follow the return of C1 and of the sensor. With the board built, compare the codes with the load off and on.",
+    "es": "Ejecuta el DRC. Después resalta GND con ` y sigue el retorno de C1 y del sensor. Con la placa montada, compara los códigos con la carga apagada y encendida."
+   },
+   "path": [
+    "Inspect",
+    "Design Rules Checker"
+   ],
+   "keys": [
+    "`"
+   ],
+   "picture": {
+    "after": {
+     "shot": "ground"
+    },
+    "alt": {
+     "en": "GND lit up: one single piece under the analog path",
+     "es": "GND resaltada: una sola pieza bajo el camino analógico"
+    },
+    "marks": [
+     {
+      "at": [
+       130,
+       380,
+       300,
+       100
+      ],
+      "text": {
+       "en": "Under ADC_IN there is copper the whole way.",
+       "es": "Bajo ADC_IN hay cobre todo el camino."
+      }
+     }
+    ],
+    "phone": [
+     60,
+     220,
+     900,
+     420
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "bounce"
+    },
+    "alt": {
+     "en": "8 mV between two grounds are 13 LSB of error",
+     "es": "8 mV entre dos tierras son 13 LSB de error"
+    },
+    "marks": [
+     {
+      "at": [
+       240,
+       164,
+       120,
+       66
+      ],
+      "text": {
+       "en": "8 mV in the return enter as if they were signal.",
+       "es": "8 mV en el retorno entran como si fueran señal."
+      }
+     },
+     {
+      "at": [
+       100,
+       238,
+       400,
+       34
+      ],
+      "text": {
+       "en": "13 LSB, with a 2.5 V reference.",
+       "es": "13 LSB, con referencia de 2,5 V."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "DRC 0, and one GND that no track cuts below.",
+    "es": "DRC 0 y un GND que ninguna pista corta por debajo."
+   },
+   "mistake": {
+    "en": "Measuring with the ground clip far away. You then see the noise of the board, not that of the converter.",
+    "es": "Medir con la pinza de tierra lejos. Entonces ves el ruido de la placa y no el del conversor."
+   },
+   "state": "f3-routed",
+   "look": {
+    "file": "board"
+   }
+  }
+ }
+}

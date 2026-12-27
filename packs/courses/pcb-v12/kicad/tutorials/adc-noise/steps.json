@@ -1,0 +1,841 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/tutorial-steps.schema.json",
+ "tutorial": "guided-kicad-laboratory-adc-noise-settling-filtering-and",
+ "label": "13.12",
+ "states": {
+  "n0-schematic": {
+   "erc": [],
+   "text": {
+    "en": "The schematic: sensor, filters, converter and a noisy load",
+    "es": "El esquemático: sensor, filtros, conversor y una carga ruidosa"
+   }
+  },
+  "n1-notes": {
+   "erc": [],
+   "text": {
+    "en": "The schematic with the limits of the converter written",
+    "es": "El esquemático con los límites del conversor escritos"
+   }
+  },
+  "n2-rev-a": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Rev A, bad on purpose: for analysis only",
+    "es": "Rev A, mal a propósito: solo para analizar"
+   }
+  },
+  "n3-placed": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 41,
+   "text": {
+    "en": "Rev B: the parts in place",
+    "es": "Rev B: los componentes en su lugar"
+   }
+  },
+  "n4-rev-b": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Rev B, routed and checked",
+    "es": "Rev B, trazada y revisada"
+   }
+  },
+  "n5-points": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Rev B with test points",
+    "es": "Rev B con puntos de prueba"
+   }
+  }
+ },
+ "steps": {
+  "s0-0": {
+   "do": {
+    "en": "Label SENSOR_RAW, ADC_FILTERED, VREF, GND and the noisy one, PWM_SW. Add the anti-alias filter R3 and C4, the amplifier U3, and R1 with C1 at the converter.",
+    "es": "Rotula SENSOR_RAW, ADC_FILTERED, VREF, GND y la ruidosa, PWM_SW. Agrega el filtro antialias R3 y C4, el amplificador U3, y R1 con C1 en el conversor."
+   },
+   "keys": [
+    "A",
+    "L"
+   ],
+   "picture": {
+    "after": {
+     "state": "n0-schematic",
+     "view": "schematic",
+     "crop": [
+      10.16,
+      25.4,
+      284.48,
+      132.08
+     ]
+    },
+    "alt": {
+     "en": "The path of the sensor above; the noisy load, below",
+     "es": "El camino del sensor arriba; la carga ruidosa, abajo"
+    },
+    "marks": [
+     {
+      "at": [
+       71.12,
+       63.5,
+       35.56,
+       31.75
+      ],
+      "text": {
+       "en": "R3 and C4: 15.9 Hz, before the converter.",
+       "es": "R3 y C4: 15,9 Hz, antes del conversor."
+      }
+     },
+     {
+      "at": [
+       109.22,
+       59.69,
+       30.48,
+       21.59
+      ],
+      "text": {
+       "en": "U3: high impedance in, low out.",
+       "es": "U3: entra alta impedancia, sale baja."
+      }
+     },
+     {
+      "at": [
+       182.88,
+       104.14,
+       104.14,
+       44.45
+      ],
+      "text": {
+       "en": "The neighbour that makes noise.",
+       "es": "El vecino que hace ruido."
+      }
+     }
+    ],
+    "phone": [
+     60.96,
+     55.88,
+     83.82000000000001,
+     43.18
+    ]
+   },
+   "also": {
+    "after": {
+     "drawing": "alias"
+    },
+    "alt": {
+     "en": "1010 Hz read 200 times per second looks like 10 Hz",
+     "es": "1010 Hz leídos 200 veces por segundo parecen 10 Hz"
+    },
+    "marks": [
+     {
+      "at": [
+       80,
+       44,
+       240,
+       130
+      ],
+      "text": {
+       "en": "The dots are the readings; the fast wave is what was there.",
+       "es": "Los puntos son las lecturas; la onda rápida es lo que había."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Sensor and load share GND and the board, nothing else.",
+    "es": "El sensor y la carga comparten GND y la placa, nada más."
+   },
+   "mistake": {
+    "en": "Leaving a 15.9 kHz filter and reading 200 times per second. Everything above 100 Hz folds onto your signal.",
+    "es": "Dejar un filtro de 15,9 kHz y leer 200 veces por segundo. Todo lo que pase de 100 Hz se dobla sobre tu señal."
+   },
+   "state": "n0-schematic",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-1": {
+   "do": {
+    "en": "Write in a text box what the data sheet says: sampling capacitor, its time, leakage and source resistance. If a value is missing, write «not specified: ask or measure».",
+    "es": "Escribe en un cuadro de texto lo que dice la hoja: condensador de muestreo, su tiempo, fuga y resistencia de fuente. Si falta un dato, anota «no especificado: preguntar o medir»."
+   },
+   "keys": [
+    "T"
+   ],
+   "picture": {
+    "after": {
+     "state": "n1-notes",
+     "view": "schematic",
+     "crop": [
+      15.24,
+      25.4,
+      167.64000000000001,
+      71.12
+     ]
+    },
+    "alt": {
+     "en": "The limits of the MCP3201, written on the sheet",
+     "es": "Los límites del MCP3201, escritos en la hoja"
+    },
+    "marks": [
+     {
+      "at": [
+       18.288,
+       33.02,
+       152.4,
+       5.08
+      ],
+      "text": {
+       "en": "What the data sheet says.",
+       "es": "Lo que dice la hoja."
+      }
+     },
+     {
+      "at": [
+       18.288,
+       38.1,
+       152.4,
+       5.08
+      ],
+      "text": {
+       "en": "What it does not say, too.",
+       "es": "Lo que no dice, también."
+      }
+     }
+    ],
+    "phone": [
+     17.78,
+     25.4,
+     101.6,
+     35.56
+    ]
+   },
+   "see": {
+    "en": "Each figure with its source, beside the circuit that uses it.",
+    "es": "Cada cifra con su fuente, junto al circuito que la usa."
+   },
+   "mistake": {
+    "en": "Filling the gap with the figure of another converter. An invented number looks just like a real one.",
+    "es": "Rellenar el hueco con el dato de otro conversor. Un número inventado se ve igual que uno real."
+   },
+   "state": "n1-notes",
+   "look": {
+    "file": "schematic"
+   }
+  },
+  "s0-2": {
+   "do": {
+    "en": "Run the ERC, then press F8 to make the board. Save it as Rev A and, with Save As, again as Rev B: two files, one schematic.",
+    "es": "Ejecuta el ERC y pulsa F8 para crear la placa. Guárdala como Rev A y, con Guardar como, otra vez como Rev B: dos archivos, un esquemático."
+   },
+   "path": [
+    "Inspect",
+    "Electrical Rules Checker"
+   ],
+   "keys": [
+    "F8"
+   ],
+   "picture": {
+    "after": {
+     "shot": "erc"
+    },
+    "alt": {
+     "en": "ERC 0 before separating the revisions",
+     "es": "ERC 0 antes de separar las revisiones"
+    },
+    "marks": [
+     {
+      "at": [
+       4,
+       38,
+       120,
+       44
+      ],
+      "text": {
+       "en": "0: both boards start from here.",
+       "es": "0: las dos placas parten de aquí."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "The same parts and the same nets in both. Only the layout changes.",
+    "es": "Los mismos componentes y las mismas redes en las dos. Solo cambia el trazado."
+   },
+   "mistake": {
+    "en": "Changing a value in one of them. You will no longer know whether the layout or the resistor improved it.",
+    "es": "Cambiar un valor en una de ellas. Ya no sabrás si mejoró por el trazado o por la resistencia."
+   },
+   "state": "n1-notes"
+  },
+  "s0-3": {
+   "do": {
+    "en": "In Rev A do it badly: SENSOR_RAW beside PWM_SW, C1 far from the converter, and its return through the track of the load. Write «analysis only».",
+    "es": "En Rev A hazlo mal: SENSOR_RAW junto a PWM_SW, C1 lejos del conversor y su retorno por la pista de la carga. Escribe «analysis only»."
+   },
+   "picture": {
+    "after": {
+     "state": "n2-rev-a",
+     "view": "front",
+     "crop": [
+      99.2,
+      101.2,
+      57.6,
+      33.6
+     ]
+    },
+    "alt": {
+     "en": "Rev A: three mistakes that the DRC does not see",
+     "es": "Rev A: tres errores que el DRC no ve"
+    },
+    "marks": [
+     {
+      "at": [
+       108.4,
+       122.3,
+       19,
+       3
+      ],
+      "text": {
+       "en": "16 mm together, less than 1 mm apart.",
+       "es": "16 mm juntas, a menos de 1 mm."
+      }
+     },
+     {
+      "at": [
+       140,
+       119.6,
+       5,
+       7
+      ],
+      "text": {
+       "en": "C1, far away, and its return joins that of the load.",
+       "es": "C1, lejos, y su retorno se junta con el de la carga."
+      }
+     },
+     {
+      "at": [
+       144.4,
+       124.6,
+       9.4,
+       4.6
+      ],
+      "text": {
+       "en": "The shared piece: 200 mA pass here.",
+       "es": "El tramo compartido: aquí pasan 200 mA."
+      }
+     }
+    ]
+   },
+   "also": {
+    "after": {
+     "shot": "drc"
+    },
+    "alt": {
+     "en": "KiCad finds nothing wrong in Rev A",
+     "es": "KiCad no encuentra nada malo en Rev A"
+    },
+    "marks": [
+     {
+      "at": [
+       8,
+       48,
+       470,
+       42
+      ],
+      "text": {
+       "en": "0, 0 and 0.",
+       "es": "0, 0 y 0."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "DRC 0. For KiCad this board is as good as the other.",
+    "es": "DRC 0. Para KiCad esta placa es tan buena como la otra."
+   },
+   "mistake": {
+    "en": "Taking Rev A to the factory by mistake. The silkscreen warns, and so must the file name.",
+    "es": "Mandar Rev A a fabricar por error. La serigrafía lo avisa, y el nombre del archivo también debe."
+   },
+   "state": "n2-rev-a",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-4": {
+   "do": {
+    "en": "In Rev B line up sensor, filter, amplifier and converter, with C1 and C3 at their pins. Place the load in the other corner and draw GND whole on both sides.",
+    "es": "En Rev B pon en fila sensor, filtro, amplificador y conversor, con C1 y C3 en sus pines. Ubica la carga en la otra esquina y dibuja GND entera en las dos caras."
+   },
+   "keys": [
+    "X",
+    "B"
+   ],
+   "picture": {
+    "before": {
+     "state": "n2-rev-a",
+     "view": "front",
+     "crop": [
+      99.2,
+      101.2,
+      57.6,
+      33.6
+     ]
+    },
+    "after": {
+     "state": "n4-rev-b",
+     "view": "front",
+     "crop": [
+      99.2,
+      101.2,
+      57.6,
+      33.6
+     ]
+    },
+    "alt": {
+     "en": "Rev B: quiet above, noisy below",
+     "es": "Rev B: lo tranquilo arriba, lo ruidoso abajo"
+    },
+    "marks": [
+     {
+      "at": [
+       102,
+       111,
+       33,
+       4.6
+      ],
+      "text": {
+       "en": "The analog path, straight, over GND.",
+       "es": "El camino analógico, recto, sobre GND."
+      }
+     },
+     {
+      "at": [
+       133.4,
+       122.3,
+       20.6,
+       10.9
+      ],
+      "text": {
+       "en": "The current of the load closes here, and stays here.",
+       "es": "La corriente de la carga se cierra aquí, y aquí se queda."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Two zones that do not cross, and one GND.",
+    "es": "Dos zonas que no se cruzan y un solo GND."
+   },
+   "mistake": {
+    "en": "Separating them with a cut in GND. What separates them is where each current returns.",
+    "es": "Separarlas con un corte en GND. Lo que las separa es por dónde vuelve cada corriente."
+   },
+   "state": "n4-rev-b",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s0-5": {
+   "do": {
+    "en": "In Board Setup create the classes ANALOG_IN and SWITCH_NODE. Note why you separate them. Press B, run the DRC and save an image where the revision can be read.",
+    "es": "En Board Setup crea las clases ANALOG_IN y SWITCH_NODE. Anota por qué las separas. Pulsa B, ejecuta el DRC y guarda una imagen donde se lea la revisión."
+   },
+   "path": [
+    "File",
+    "Board Setup...",
+    "Design Rules",
+    "Net Classes"
+   ],
+   "keys": [
+    "B"
+   ],
+   "picture": {
+    "after": {
+     "shot": "classes"
+    },
+    "alt": {
+     "en": "The two classes and the net each pattern finds",
+     "es": "Las dos clases y la red que encuentra cada patrón"
+    },
+    "marks": [
+     {
+      "at": [
+       228,
+       54,
+       500,
+       60
+      ],
+      "text": {
+       "en": "Quiet and thin; noisy and wide.",
+       "es": "Tranquila y fina; ruidosa y ancha."
+      }
+     },
+     {
+      "at": [
+       692,
+       462,
+       304,
+       60
+      ],
+      "text": {
+       "en": "The net that belongs.",
+       "es": "La red que pertenece."
+      }
+     }
+    ],
+    "phone": [
+     225,
+     0,
+     440,
+     145
+    ]
+   },
+   "see": {
+    "en": "Each net of the sensor in ANALOG_IN; PWM_SW and 5V in SWITCH_NODE.",
+    "es": "Cada red del sensor en ANALOG_IN; PWM_SW y 5V en SWITCH_NODE."
+   },
+   "mistake": {
+    "en": "Believing that the clearance measures noise. It avoids shorts; it does not calculate coupling.",
+    "es": "Creer que la separación mide ruido. Evita cortos; no calcula acoplamiento."
+   },
+   "state": "n4-rev-b"
+  },
+  "s0-6": {
+   "do": {
+    "en": "Add four test points: RAW, FILT, VREF and GND, this one beside the converter. Probe with high impedance: a ×10 probe, not a ×1.",
+    "es": "Agrega cuatro puntos de prueba: RAW, FILT, VREF y GND, este junto al conversor. Mide con alta impedancia: una punta ×10, no una ×1."
+   },
+   "picture": {
+    "before": {
+     "state": "n4-rev-b",
+     "view": "front",
+     "crop": [
+      99.2,
+      101.2,
+      57.6,
+      33.6
+     ]
+    },
+    "after": {
+     "state": "n5-points",
+     "view": "front",
+     "crop": [
+      99.2,
+      101.2,
+      57.6,
+      33.6
+     ]
+    },
+    "alt": {
+     "en": "Four test points around the converter",
+     "es": "Cuatro puntos de prueba alrededor del conversor"
+    },
+    "marks": [
+     {
+      "at": [
+       106.6,
+       115.6,
+       6.4,
+       5
+      ],
+      "text": {
+       "en": "RAW: before the filter.",
+       "es": "RAW: antes del filtro."
+      }
+     },
+     {
+      "at": [
+       122.4,
+       115.2,
+       7.4,
+       5
+      ],
+      "text": {
+       "en": "FILT: what the converter sees.",
+       "es": "FILT: lo que ve el conversor."
+      }
+     },
+     {
+      "at": [
+       130,
+       118.4,
+       9.4,
+       3.2
+      ],
+      "text": {
+       "en": "GND: the clip goes here.",
+       "es": "GND: aquí va la pinza."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Each point at the end of a short branch. DRC 0.",
+    "es": "Cada punto al final de una rama corta. DRC 0."
+   },
+   "mistake": {
+    "en": "Putting the point between R3 and C4. There, 10 kΩ and the probe already change the reading.",
+    "es": "Poner el punto entre R3 y C4. Ahí, 10 kΩ y la punta ya cambian la lectura."
+   },
+   "state": "n5-points",
+   "look": {
+    "file": "board"
+   }
+  },
+  "s1-0": {
+   "do": {
+    "en": "With the board built, apply a known DC voltage and save 1000 readings per case. Note rate, source resistance, reference and firmware version.",
+    "es": "Con la placa montada, aplica una tensión continua conocida y guarda 1000 lecturas por caso. Anota ritmo, resistencia de fuente, referencia y versión del firmware."
+   },
+   "picture": {
+    "after": {
+     "drawing": "record"
+    },
+    "alt": {
+     "en": "What goes in the first line of each file",
+     "es": "Lo que va en la primera línea de cada archivo"
+    },
+    "marks": [
+     {
+      "at": [
+       8,
+       10,
+       584,
+       64
+      ],
+      "text": {
+       "en": "Fewer than 1000 do not show the tails.",
+       "es": "Con menos de 1000 no se ven las colas."
+      }
+     },
+     {
+      "at": [
+       8,
+       80,
+       584,
+       64
+      ],
+      "text": {
+       "en": "Without the rate there is no spectrum.",
+       "es": "Sin el ritmo no hay espectro."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "One CSV per case, with its conditions inside.",
+    "es": "Un CSV por caso, con sus condiciones adentro."
+   },
+   "mistake": {
+    "en": "Noting «200 S/s» because it was programmed so. Measure it: the loop also takes time.",
+    "es": "Anotar «200 S/s» porque así se programó. Mídelo: el ciclo también tarda."
+   },
+   "state": "n5-points"
+  },
+  "s1-1": {
+   "do": {
+    "en": "Compare two cases: PWM off and PWM on. Report mean, standard deviation and peak to peak, and keep the CSV, not only the picture.",
+    "es": "Compara dos casos: PWM apagado y PWM encendido. Informa media, desviación estándar y pico a pico, y guarda el CSV, no solo la imagen."
+   },
+   "picture": {
+    "after": {
+     "drawing": "codes"
+    },
+    "alt": {
+     "en": "Two invented histograms: this is how the comparison looks",
+     "es": "Dos histogramas inventados: así se ve la comparación"
+    },
+    "marks": [
+     {
+      "at": [
+       36,
+       46,
+       250,
+       190
+      ],
+      "text": {
+       "en": "PWM off. Drawing, not a measurement.",
+       "es": "PWM apagado. Dibujo, no medición."
+      }
+     },
+     {
+      "at": [
+       316,
+       110,
+       250,
+       126
+      ],
+      "text": {
+       "en": "PWM on: the same mean, wider.",
+       "es": "PWM encendido: la misma media, más ancho."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Two rows of numbers from the same board, changing one single thing.",
+    "es": "Dos filas de números de la misma placa, cambiando una sola cosa."
+   },
+   "mistake": {
+    "en": "Reporting only the mean. It can be identical with ten times more noise.",
+    "es": "Informar solo la media. Puede ser idéntica con diez veces más ruido."
+   },
+   "state": "n5-points"
+  },
+  "s1-2": {
+   "do": {
+    "en": "Repeat with three levels: 0.5, 1.25 and 2.0 V, measured with a meter. Compare each mean with the ideal line, code = V × 4096 ÷ 2.5.",
+    "es": "Repite con tres niveles: 0,5, 1,25 y 2,0 V, medidos con un multímetro. Compara cada media con la recta ideal, código = V × 4096 ÷ 2,5."
+   },
+   "picture": {
+    "after": {
+     "drawing": "levels"
+    },
+    "alt": {
+     "en": "Example with offset and gain error: three points reveal it",
+     "es": "Ejemplo con error de cero y de ganancia: tres puntos lo delatan"
+    },
+    "marks": [
+     {
+      "at": [
+       376,
+       72,
+       60,
+       54
+      ],
+      "text": {
+       "en": "188 codes above the line; at 0.5 V, 115. It grows: there is gain error.",
+       "es": "188 códigos sobre la recta; a 0,5 V, 115. Crece: hay error de ganancia."
+      }
+     },
+     {
+      "at": [
+       460,
+       34,
+       114,
+       40
+      ],
+      "text": {
+       "en": "Here it saturates: every voltage gives 4095.",
+       "es": "Aquí satura: toda tensión da 4095."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "Three differences. If they are equal, it is offset; if they grow, gain.",
+    "es": "Tres diferencias. Si son iguales, es error de cero; si crecen, de ganancia."
+   },
+   "mistake": {
+    "en": "Testing only at half scale. There neither the saturation nor the slope shows.",
+    "es": "Probar solo a media escala. Ahí no se ve ni la saturación ni la pendiente."
+   },
+   "state": "n5-points"
+  },
+  "s1-3": {
+   "do": {
+    "en": "Change the input abruptly and look at the first readings. With R3 and C4, the 12 bits settle in 90 ms: 18 readings. Discard those before.",
+    "es": "Cambia la entrada de golpe y mira las primeras lecturas. Con R3 y C4, los 12 bits se asientan en 90 ms: 18 lecturas. Descarta las anteriores."
+   },
+   "picture": {
+    "after": {
+     "drawing": "settle"
+    },
+    "alt": {
+     "en": "Calculated: the reading arrives at 90 ms",
+     "es": "Calculado: la lectura llega a los 90 ms"
+    },
+    "marks": [
+     {
+      "at": [
+       70,
+       60,
+       130,
+       256
+      ],
+      "text": {
+       "en": "These readings are still climbing.",
+       "es": "Estas lecturas todavía van subiendo."
+      }
+     },
+     {
+      "at": [
+       412,
+       50,
+       160,
+       40
+      ],
+      "text": {
+       "en": "From here on, less than ½ LSB is missing.",
+       "es": "Desde aquí falta menos de ½ LSB."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "The first reading differs from the rest, always on the same side.",
+    "es": "La primera lectura difiere del resto, siempre hacia el mismo lado."
+   },
+   "mistake": {
+    "en": "Averaging them with the rest. In an MCU with several channels, the same happens at each channel change.",
+    "es": "Promediarlas con las demás. En un MCU con varios canales, pasa lo mismo en cada cambio de canal."
+   },
+   "state": "n5-points"
+  },
+  "s1-4": {
+   "do": {
+    "en": "Compare four methods: raw, analog filter, average of 16 and both. For each one note noise, delay and how much of the signal remains.",
+    "es": "Compara cuatro métodos: sin filtro, filtro analógico, promedio de 16 y los dos. De cada uno anota ruido, retardo y cuánta señal queda."
+   },
+   "picture": {
+    "after": {
+     "drawing": "methods"
+    },
+    "alt": {
+     "en": "What remains of a 10 Hz signal and of an interference at 1010 Hz",
+     "es": "Lo que queda de una señal de 10 Hz y de una interferencia de 1010 Hz"
+    },
+    "marks": [
+     {
+      "at": [
+       8,
+       120,
+       584,
+       64
+      ],
+      "text": {
+       "en": "The filter keeps the signal and removes the interference.",
+       "es": "El filtro conserva la señal y quita la interferencia."
+      }
+     },
+     {
+      "at": [
+       8,
+       188,
+       584,
+       64
+      ],
+      "text": {
+       "en": "The average treats them alike: it no longer tells them apart.",
+       "es": "El promedio las trata igual: ya no las distingue."
+      }
+     }
+    ]
+   },
+   "see": {
+    "en": "The average of 16 takes 80 ms and leaves 23 % of your 10 Hz.",
+    "es": "El promedio de 16 tarda 80 ms y deja el 23 % de tus 10 Hz."
+   },
+   "mistake": {
+    "en": "Correcting the alias by firmware. After sampling, 1010 Hz and 10 Hz are the same numbers.",
+    "es": "Corregir el alias por firmware. Después de muestrear, 1010 Hz y 10 Hz son los mismos números."
+   },
+   "state": "n5-points"
+  }
+ }
+}
