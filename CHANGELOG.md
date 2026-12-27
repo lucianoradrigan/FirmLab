@@ -15,6 +15,8 @@
   projects of the tutorials. The drawings of Chapter 17 that imitate KiCad say so.
 - **Five small layout exercises** (PCB › Small exercises): bring a capacitor to its pin, separate two tracks, free the antenna, choose a
   width and go around a cut in the plane, with the mouse, a finger or the keyboard. A simplified model: it does not replace the DRC.
+- **Find the fault** (PCB › Find the fault): the handbook's fifteen failure modes and eight diagnosis cases, each with a KiCad board
+  that has the fault, a question, the corrected board and both projects. DRC finds only one of them.
 - **A board viewer in the page:** zoom, one side's copper, one net highlighted. It loads only when opened.
 - **A part as a module or as the bare chip:** the BMI270, BME688, BMM350, MCP3008 and the new TMP102. As a chip, the
   project adds what its data sheet asks for (decoupling, address pin, regulator…), each with its page; take one out

@@ -33,7 +33,7 @@ def load(tutorial: str):
 def states(tutorial: str) -> bool:
     out = CACHE / "tutorial-states" / tutorial
     shutil.rmtree(out, ignore_errors=True)
-    expected = json.loads((HERE / tutorial / "steps.json").read_text())["states"] if (HERE / tutorial / "steps.json").exists() else {}
+    expected = stepkit.read_spec(HERE / tutorial)["states"]
     ok = True
     reports = {}
     for name, make in load(tutorial).items():

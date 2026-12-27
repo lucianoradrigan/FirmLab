@@ -36,7 +36,7 @@ const KEYS = [
   ]),
   ...Object.keys(EXPLAINED).map((type) => `violations.${type}`),
   ...bmi270.datasheet.find.map((f) => `parts.datasheet.what.${f.what}`),
-  ...["calculators", "exercises", "reference", "check", "parts"].flatMap((h) => [`home.hub.${h}.title`, `home.hub.${h}.text`, `home.hub.${h}.when`]),
+  ...["calculators", "exercises", "faults", "reference", "check", "parts"].flatMap((h) => [`home.hub.${h}.title`, `home.hub.${h}.text`, `home.hub.${h}.when`]),
   ...["ok", "warn", "bad"].map((s) => `calc.status.${s}`),
   ...TUTORIAL_GROUPS.flatMap((g) => [`library.groups.${g}.title`, `library.groups.${g}.text`]),
   ...["schematic", "top", "bottom"].map((v) => `reference.alt.${v}`),

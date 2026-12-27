@@ -11,9 +11,9 @@ const words = (s: string) => s.trim().split(/\s+/).length;
 export const MAX_STEP_WORDS = 40;
 
 const Line = z.string().check(z.minLength(3), z.maxLength(420));
-const TextSchema = z.strictObject({ en: Line, es: Line });
+export const TextSchema = z.strictObject({ en: Line, es: Line });
 export type StepText = z.infer<typeof TextSchema>;
-const Short = TextSchema.check(
+export const Short = TextSchema.check(
   z.refine((t) => words(t.en) <= MAX_STEP_WORDS && words(t.es) <= MAX_STEP_WORDS, `an instruction has at most ${MAX_STEP_WORDS} words`),
 );
 
@@ -32,7 +32,7 @@ const PictureSchema = z.union([
 ]);
 export type StepPicture = z.infer<typeof PictureSchema>;
 
-const StepPictureSchema = z.strictObject({
+export const StepPictureSchema = z.strictObject({
   after: PictureSchema,
   before: z.optional(PictureSchema),
   alt: TextSchema,
@@ -65,14 +65,15 @@ export type TutorialStep = z.infer<typeof TutorialStepSchema>;
 /** Connections of a board that is still being routed: missing, not wrong. */
 const Unrouted = z.int().check(z.minimum(1));
 const Findings = z.array(z.string().check(z.regex(/^[a-z_0-9]+$/)));
+/** One project, with the findings KiCad must report in it: none when it must be clean. */
+export const StateSchema = z.strictObject({ erc: z.optional(Findings), drc: z.optional(Findings), unrouted: z.optional(Unrouted), text: TextSchema });
 export const TutorialStepsSchema = z
   .strictObject({
     $schema: z.optional(z.string()),
     /** The handbook unit it illustrates. */
     tutorial: z.string(),
     label: z.string(),
-    /** Every state, with the findings KiCad must report in it: none when it must be clean. */
-    states: z.record(NAME, z.strictObject({ erc: z.optional(Findings), drc: z.optional(Findings), unrouted: z.optional(Unrouted), text: TextSchema })),
+    states: z.record(NAME, StateSchema),
     /** By the step's key in the handbook's procedure: "s0-0" is the first step of the first list. */
     steps: z.record(z.string().check(z.regex(/^s\d+-\d+$/)), TutorialStepSchema),
   })
@@ -92,17 +93,18 @@ const ImageSchema = z.strictObject({ src: z.string(), w: z.int(), h: z.int(), by
 const Mark = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 const Marks = z.array(Mark);
 const ShownSchema = z.strictObject({ wide: ImageSchema, phone: z.optional(ImageSchema) });
-const PairSchema = z.strictObject({
+export const ShownPairSchema = z.strictObject({
   after: ShownSchema,
   before: z.optional(ShownSchema),
   marks: Marks,
   /** Null: that mark is outside the phone's crop, only in the whole picture. */
   phoneMarks: z.optional(z.array(z.nullable(Mark))),
 });
-export type StepViews = z.infer<typeof PairSchema>;
+export type StepViews = z.infer<typeof ShownPairSchema>;
+export const ViewStateSchema = z.strictObject({ zip: z.string(), bytes: z.int(), erc: z.optional(z.int()), drc: z.optional(z.int()), unrouted: z.optional(z.int()), board: z.boolean(), schematic: z.boolean() });
 export const TutorialViewsSchema = z.strictObject({
   kicad: z.string(),
-  states: z.record(NAME, z.strictObject({ zip: z.string(), bytes: z.int(), erc: z.optional(z.int()), drc: z.optional(z.int()), unrouted: z.optional(z.int()), board: z.boolean(), schematic: z.boolean() })),
-  steps: z.record(z.string(), z.strictObject({ picture: PairSchema, also: z.optional(PairSchema) })),
+  states: z.record(NAME, ViewStateSchema),
+  steps: z.record(z.string(), z.strictObject({ picture: ShownPairSchema, also: z.optional(ShownPairSchema) })),
 });
 export type TutorialViews = z.infer<typeof TutorialViewsSchema>;

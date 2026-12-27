@@ -13,3 +13,4 @@ export * from "./sensor-fidelity.ts";
 export * from "./variants.ts";
 export * from "./nivel.ts";
 export * from "./tutorial-steps.ts";
+export * from "./fault-cases.ts";

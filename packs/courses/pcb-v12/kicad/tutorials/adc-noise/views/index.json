@@ -17,7 +17,7 @@
   },
   "n2-rev-a": {
    "zip": "n2-rev-a.zip",
-   "bytes": 41895,
+   "bytes": 42042,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -34,7 +34,7 @@
   },
   "n4-rev-b": {
    "zip": "n4-rev-b.zip",
-   "bytes": 59400,
+   "bytes": 59483,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -42,7 +42,7 @@
   },
   "n5-points": {
    "zip": "n5-points.zip",
-   "bytes": 64066,
+   "bytes": 64216,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -194,7 +194,7 @@
       "src": "s0-3-after.webp",
       "w": 680,
       "h": 397,
-      "bytes": 28222
+      "bytes": 28272
      }
     },
     "marks": [
@@ -244,7 +244,7 @@
       "src": "s0-4-after.webp",
       "w": 680,
       "h": 397,
-      "bytes": 29422
+      "bytes": 29606
      }
     },
     "marks": [
@@ -266,7 +266,7 @@
       "src": "s0-3-after.webp",
       "w": 680,
       "h": 397,
-      "bytes": 28222
+      "bytes": 28272
      }
     }
    }
@@ -319,7 +319,7 @@
       "src": "s0-6-after.webp",
       "w": 680,
       "h": 397,
-      "bytes": 33722
+      "bytes": 33936
      }
     },
     "marks": [
@@ -347,7 +347,7 @@
       "src": "s0-4-after.webp",
       "w": 680,
       "h": 397,
-      "bytes": 29422
+      "bytes": 29606
      }
     }
    }

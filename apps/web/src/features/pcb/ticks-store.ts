@@ -10,6 +10,10 @@ export const pcbLast = createPersistentStore<string | null>("firmlab-pcb-last", 
 
 export const usePcbLast = () => useStore(pcbLast);
 
+/** The faults the reader has found (P8.6), by case: "m04". */
+export const faultsFound = createPersistentStore<Record<string, boolean>>("firmlab-pcb-faults", {});
+export const useFaultsFound = () => useStore(faultsFound);
+
 export const togglePcbTick = (key: string) => {
   // Keys are "<unit id>:<step>" (domain/pcb/tutorials.ts tutorialKeys).
   const unit = key.split(":")[0];

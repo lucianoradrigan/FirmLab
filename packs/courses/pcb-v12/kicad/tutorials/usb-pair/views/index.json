@@ -37,7 +37,7 @@
   },
   "u4-release": {
    "zip": "u4-release.zip",
-   "bytes": 60660,
+   "bytes": 60972,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -403,7 +403,7 @@
       "src": "s0-8-after.webp",
       "w": 983,
       "h": 558,
-      "bytes": 15944
+      "bytes": 15910
      }
     },
     "marks": [

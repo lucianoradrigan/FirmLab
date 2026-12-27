@@ -48,7 +48,13 @@ function Stage({ id, shown, size, only, alt, marks, dashed }: {
 }
 
 /** A step's picture: how it was and how it is left, with what changed framed, numbered and explained. */
-export function StepPicture({ id, picture, views }: { id: string; picture: TutorialStep["picture"]; views: StepViews }) {
+export function StepPicture({ id, picture, views, unmarked = false }: {
+  id: string;
+  picture: TutorialStep["picture"];
+  views: StepViews;
+  /** The reader is still looking for it: the picture alone, without its marks. */
+  unmarked?: boolean;
+}) {
   const { t } = useTranslation("pcb");
   const locale = useLocale();
   const lang = locale === "es" ? "es" : "en";
@@ -71,21 +77,23 @@ export function StepPicture({ id, picture, views }: { id: string; picture: Tutor
           onChange={setMoment}
         />
       ) : null}
-      <Stage id={id} shown={shown} size="wide" only={!phone} alt={alt} marks={views.marks} dashed={before !== undefined} />
+      <Stage id={id} shown={shown} size="wide" only={!phone} alt={alt} marks={unmarked ? [] : views.marks} dashed={before !== undefined} />
       {phone ? (
-        <Stage id={id} shown={shown} size="phone" only={false} alt={alt} marks={views.phoneMarks ?? []} dashed={before !== undefined} />
+        <Stage id={id} shown={shown} size="phone" only={false} alt={alt} marks={unmarked ? [] : (views.phoneMarks ?? [])} dashed={before !== undefined} />
       ) : null}
       <figcaption>
         {/* The notes say how the step is left: over the picture of before, they would contradict it. */}
         {before ? <p className={styles.willBe}>{t("visual.willBe")}</p> : null}
-        <ol className={styles.markList}>
-          {picture.marks.map((m, i) => (
-            <li key={i}>
-              {m.text[lang]}
-              {phone && outside[i] === null ? <span className={styles.phoneOnly}> {t("visual.inWhole")}</span> : null}
-            </li>
-          ))}
-        </ol>
+        {unmarked ? null : (
+          <ol className={styles.markList}>
+            {picture.marks.map((m, i) => (
+              <li key={i}>
+                {m.text[lang]}
+                {phone && outside[i] === null ? <span className={styles.phoneOnly}> {t("visual.inWhole")}</span> : null}
+              </li>
+            ))}
+          </ol>
+        )}
         <a className={styles.whole} href={viewUrl(id, shown.wide.src)} target="_blank" rel="noreferrer">
           <Icon name="expand" size={14} /> {t("visual.whole")}
         </a>

@@ -54,7 +54,7 @@
   },
   "b7-rev-a": {
    "zip": "b7-rev-a.zip",
-   "bytes": 59738,
+   "bytes": 59800,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -62,7 +62,7 @@
   },
   "b8-rev-b": {
    "zip": "b8-rev-b.zip",
-   "bytes": 59527,
+   "bytes": 58954,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -559,7 +559,7 @@
       "src": "s1-3-after.webp",
       "w": 791,
       "h": 567,
-      "bytes": 45342
+      "bytes": 45292
      }
     },
     "marks": [
@@ -591,7 +591,7 @@
       "src": "s1-4-after.webp",
       "w": 850,
       "h": 567,
-      "bytes": 40184
+      "bytes": 40182
      }
     },
     "marks": [
@@ -657,7 +657,7 @@
       "src": "s1-5-after.webp",
       "w": 1240,
       "h": 593,
-      "bytes": 63876
+      "bytes": 63898
      }
     },
     "marks": [
@@ -673,7 +673,7 @@
       "src": "s1-5-before.webp",
       "w": 1240,
       "h": 593,
-      "bytes": 67110
+      "bytes": 68514
      }
     }
    }

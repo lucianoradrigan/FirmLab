@@ -1,0 +1,758 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "states": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "erc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z_0-9]+$"
+            }
+          },
+          "drc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z_0-9]+$"
+            }
+          },
+          "unrouted": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "text": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              },
+              "es": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              }
+            },
+            "required": [
+              "en",
+              "es"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cases": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^(m(0[1-9]|1[0-5])|c0[1-8])$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "title": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              },
+              "es": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              }
+            },
+            "required": [
+              "en",
+              "es"
+            ],
+            "additionalProperties": false
+          },
+          "ask": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              },
+              "es": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              }
+            },
+            "required": [
+              "en",
+              "es"
+            ],
+            "additionalProperties": false
+          },
+          "options": {
+            "minItems": 3,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "en": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 420
+                },
+                "es": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 420
+                }
+              },
+              "required": [
+                "en",
+                "es"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "answer": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "hint": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              },
+              "es": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              }
+            },
+            "required": [
+              "en",
+              "es"
+            ],
+            "additionalProperties": false
+          },
+          "wrong": {
+            "type": "object",
+            "properties": {
+              "after": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shot": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    },
+                    "required": [
+                      "shot"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      },
+                      "view": {
+                        "type": "string",
+                        "enum": [
+                          "schematic",
+                          "front",
+                          "back",
+                          "in1",
+                          "in2",
+                          "f-in1",
+                          "notes",
+                          "3d"
+                        ]
+                      },
+                      "crop": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 4,
+                        "maxItems": 4
+                      },
+                      "sheet": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "view"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "drawing": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    },
+                    "required": [
+                      "drawing"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "before": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shot": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    },
+                    "required": [
+                      "shot"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      },
+                      "view": {
+                        "type": "string",
+                        "enum": [
+                          "schematic",
+                          "front",
+                          "back",
+                          "in1",
+                          "in2",
+                          "f-in1",
+                          "notes",
+                          "3d"
+                        ]
+                      },
+                      "crop": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 4,
+                        "maxItems": 4
+                      },
+                      "sheet": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "view"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "drawing": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    },
+                    "required": [
+                      "drawing"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "alt": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 420
+                  },
+                  "es": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 420
+                  }
+                },
+                "required": [
+                  "en",
+                  "es"
+                ],
+                "additionalProperties": false
+              },
+              "marks": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 4,
+                      "maxItems": 4
+                    },
+                    "text": {
+                      "type": "object",
+                      "properties": {
+                        "en": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 420
+                        },
+                        "es": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 420
+                        }
+                      },
+                      "required": [
+                        "en",
+                        "es"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "phone": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "after",
+              "alt",
+              "marks"
+            ],
+            "additionalProperties": false
+          },
+          "right": {
+            "type": "object",
+            "properties": {
+              "after": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shot": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    },
+                    "required": [
+                      "shot"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      },
+                      "view": {
+                        "type": "string",
+                        "enum": [
+                          "schematic",
+                          "front",
+                          "back",
+                          "in1",
+                          "in2",
+                          "f-in1",
+                          "notes",
+                          "3d"
+                        ]
+                      },
+                      "crop": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 4,
+                        "maxItems": 4
+                      },
+                      "sheet": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "view"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "drawing": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    },
+                    "required": [
+                      "drawing"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "before": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "shot": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    },
+                    "required": [
+                      "shot"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      },
+                      "view": {
+                        "type": "string",
+                        "enum": [
+                          "schematic",
+                          "front",
+                          "back",
+                          "in1",
+                          "in2",
+                          "f-in1",
+                          "notes",
+                          "3d"
+                        ]
+                      },
+                      "crop": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 4,
+                        "maxItems": 4
+                      },
+                      "sheet": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "view"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "drawing": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      }
+                    },
+                    "required": [
+                      "drawing"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "alt": {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 420
+                  },
+                  "es": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 420
+                  }
+                },
+                "required": [
+                  "en",
+                  "es"
+                ],
+                "additionalProperties": false
+              },
+              "marks": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 4,
+                      "maxItems": 4
+                    },
+                    "text": {
+                      "type": "object",
+                      "properties": {
+                        "en": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 420
+                        },
+                        "es": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 420
+                        }
+                      },
+                      "required": [
+                        "en",
+                        "es"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "phone": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "after",
+              "alt",
+              "marks"
+            ],
+            "additionalProperties": false
+          },
+          "why": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              },
+              "es": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              }
+            },
+            "required": [
+              "en",
+              "es"
+            ],
+            "additionalProperties": false
+          },
+          "check": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              },
+              "es": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 420
+              }
+            },
+            "required": [
+              "en",
+              "es"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "unit",
+          "title",
+          "ask",
+          "options",
+          "answer",
+          "hint",
+          "wrong",
+          "right",
+          "why",
+          "check"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "states",
+    "cases"
+  ],
+  "additionalProperties": false
+}

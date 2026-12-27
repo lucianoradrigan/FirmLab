@@ -197,7 +197,10 @@ def _route(d: Design) -> None:
     assert not left, left
     lost = [p for p in d.drop("GND") + d.drop("3V3")]
     assert not lost, lost
-    left = d.route(skip=["GND", "3V3", *power], avoid=lambda x, y, _l: (104 < x < 134 and 140 < y < 146) or (161 < x < 182 and 143 < y < 146.5) or (175.8 < x < 177.2 and 125.8 < y < 126.4))
+    avoid = lambda x, y, _l: (104 < x < 134 and 140 < y < 146) or (161 < x < 182 and 143 < y < 146.5) or (175.8 < x < 177.2 and 125.8 < y < 126.4)
+    # The driver's enable has the narrowest way out: it goes before the short ones close it.
+    d.clear += 0.01  # what is lost where a track leaves the grid to reach a pad
+    left = d.route(["BUS_DE"], avoid=avoid) + d.route(skip=["GND", "3V3", "BUS_DE", *power], avoid=avoid)
     assert not left, left
     for net, layer in (("GND", "1"), ("3V3", "2"), ("GND", "F"), ("GND", "B")):
         d.zone(net, layer)

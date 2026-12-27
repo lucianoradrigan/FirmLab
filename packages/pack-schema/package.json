@@ -25,6 +25,7 @@
     "./nivel": "./src/nivel.ts",
     "./user-part": "./src/user-part.ts",
     "./tutorial-steps": "./src/tutorial-steps.ts",
+    "./fault-cases": "./src/fault-cases.ts",
     "./circuit": "./src/circuit.ts",
     "./lab-kit": "./src/lab-kit.ts"
   },

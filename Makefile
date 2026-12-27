@@ -344,11 +344,11 @@ tutorial-videos:
 	done
 	$(KICAD_TUT) publish.py /repo/.cache/tutorial-videos $(or $(TUTORIAL),$(TUTORIAL_VIDEOS))
 
-# Tutoriales visuales (<id>/steps.json): build.py arma el proyecto de cada paso y exige el ERC/DRC previsto,
+# Tutoriales visuales (<id>/steps.json) y «Encuentra la falla» (find-the-fault/cases.json): build.py arma el proyecto de cada paso y exige el ERC/DRC previsto,
 # gui/run.sh abre esos proyectos en KiCad 10 dentro de un contenedor (Xvfb, sin red) y guarda su ventana,
 # views.py deja en <id>/views las imágenes, los ZIP y sus medidas. SHOTS="a b" repite solo esas capturas.
 tutorial-steps:
-	@test -f packs/courses/pcb-v12/kicad/tutorials/$(TUTORIAL)/steps.json || { echo "falta TUTORIAL=id"; exit 1; }
+	@ls packs/courses/pcb-v12/kicad/tutorials/$(TUTORIAL)/steps.json packs/courses/pcb-v12/kicad/tutorials/$(TUTORIAL)/cases.json 2>/dev/null | grep -q . || { echo "falta TUTORIAL=id"; exit 1; }
 	$(KICAD_TUT) build.py states $(TUTORIAL)
 	@if [ -f packs/courses/pcb-v12/kicad/tutorials/$(TUTORIAL)/shots.py ]; then \
 	  packs/courses/pcb-v12/kicad/tutorials/gui/run.sh $(TUTORIAL) $(SHOTS); fi

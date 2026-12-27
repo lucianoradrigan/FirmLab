@@ -230,6 +230,18 @@
    }
   },
   {
+   "route": "/pcb/faults",
+   "kind": "page",
+   "title": {
+    "en": "Find the fault on a PCB",
+    "es": "Encuentra la falla en un PCB"
+   },
+   "text": {
+    "en": "The handbook's 15 failure modes and 8 diagnosis cases: a board with the fault, a question, and the corrected board.",
+    "es": "Los 15 modos de falla y los 8 casos de diagnóstico del handbook: una placa con la falla, una pregunta y la placa corregida."
+   }
+  },
+  {
    "route": "/pcb/reference",
    "kind": "page",
    "title": {

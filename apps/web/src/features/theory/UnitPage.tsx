@@ -7,6 +7,7 @@ import { CourseContext } from "./course-context";
 import { courseIndexQuery, locate, minutesOf, webUnitHref, unitQuery } from "./data";
 import { placeId, TheoryBlocks } from "./TheoryBlocks";
 import styles from "./theory.module.css";
+import { faultOfUnit } from "@/domain/pcb/faults";
 import { texTitle } from "@/domain/tex-title";
 
 /** #/theory/:course/:unit: one section of a handbook, with where it sits and how to practise it. */
@@ -15,6 +16,7 @@ export function UnitPage({ course, unitId, at }: { course: string; unitId: strin
   const { data: index } = useSuspenseQuery(courseIndexQuery(course));
   const { data: unit } = useSuspenseQuery(unitQuery(course, unitId));
   const place = locate(index, unitId);
+  const fault = faultOfUnit(course, unitId);
 
   // A cross-reference lands on its heading, figure or equation; any other visit starts at the top.
   useEffect(() => {
@@ -47,6 +49,11 @@ export function UnitPage({ course, unitId, at }: { course: string; unitId: strin
             <p className={styles.meta}>
               {t("minutes", { count: minutesOf(unit.words) })} · <span>{t("language")}</span>
             </p>
+            {fault ? (
+              <p className={styles.meta}>
+                <Link to={`/pcb/faults?case=${fault}`}>{t("fault")}</Link>
+              </p>
+            ) : null}
           </header>
           <TheoryBlocks blocks={unit.blocks} />
           {unit.notes.length ? (

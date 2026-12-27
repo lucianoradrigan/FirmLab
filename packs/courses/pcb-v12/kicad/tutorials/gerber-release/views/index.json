@@ -3,7 +3,7 @@
  "states": {
   "g0-unfilled": {
    "zip": "g0-unfilled.zip",
-   "bytes": 51297,
+   "bytes": 51360,
    "erc": 0,
    "drc": 52,
    "unrouted": 53,
@@ -12,7 +12,7 @@
   },
   "g1-checked": {
    "zip": "g1-checked.zip",
-   "bytes": 107277,
+   "bytes": 108433,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -20,7 +20,7 @@
   },
   "g2-release": {
    "zip": "g2-release.zip",
-   "bytes": 184769,
+   "bytes": 186045,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -102,7 +102,7 @@
       "src": "s0-1-after.webp",
       "w": 890,
       "h": 515,
-      "bytes": 16282
+      "bytes": 16278
      },
      "phone": {
       "src": "s0-1-after-s.webp",
@@ -138,7 +138,7 @@
       "src": "s0-1-also-after.webp",
       "w": 746,
       "h": 546,
-      "bytes": 36112
+      "bytes": 36122
      }
     },
     "marks": [
@@ -154,7 +154,7 @@
       "src": "s0-1-also-before.webp",
       "w": 746,
       "h": 546,
-      "bytes": 30602
+      "bytes": 30586
      }
     }
    }
@@ -186,13 +186,13 @@
       "src": "s0-2-after.webp",
       "w": 1100,
       "h": 720,
-      "bytes": 54816
+      "bytes": 54820
      },
      "phone": {
       "src": "s0-2-after-s.webp",
       "w": 440,
       "h": 480,
-      "bytes": 17772
+      "bytes": 17842
      }
     },
     "marks": [
@@ -502,7 +502,7 @@
       "src": "s0-8-after.webp",
       "w": 1240,
       "h": 800,
-      "bytes": 66410
+      "bytes": 66554
      },
      "phone": {
       "src": "s0-8-after-s.webp",
@@ -546,13 +546,13 @@
       "src": "s0-8-also-after.webp",
       "w": 1240,
       "h": 800,
-      "bytes": 66322
+      "bytes": 66476
      },
      "phone": {
       "src": "s0-8-also-after-s.webp",
       "w": 700,
       "h": 540,
-      "bytes": 26152
+      "bytes": 26248
      }
     },
     "marks": [

@@ -47,7 +47,7 @@
   },
   "r6-end": {
    "zip": "r6-end.zip",
-   "bytes": 73709,
+   "bytes": 73955,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -55,7 +55,7 @@
   },
   "r7-middle": {
    "zip": "r7-middle.zip",
-   "bytes": 73415,
+   "bytes": 73668,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -381,7 +381,7 @@
       "src": "s0-6-after.webp",
       "w": 794,
       "h": 331,
-      "bytes": 23168
+      "bytes": 23480
      }
     },
     "marks": [

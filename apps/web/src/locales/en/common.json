@@ -727,6 +727,10 @@
         "title": "Small PCB layout exercises",
         "text": "Move a capacitor to its pin, separate two tracks, free the antenna, choose a track width and avoid a cut in the plane."
       },
+      "pcbFaults": {
+        "title": "Find the fault on a PCB",
+        "text": "The handbook's 15 failure modes and 8 diagnosis cases: a board with the fault, a question, and the corrected board."
+      },
       "ownChip": {
         "title": "Your own I²C chip",
         "text": "Define a chip with its table of registers in JSON and talk to it from the Uno or the ESP32‑S3."

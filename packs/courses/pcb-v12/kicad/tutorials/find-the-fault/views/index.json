@@ -1,0 +1,1535 @@
+{
+ "kicad": "10.0.8",
+ "states": {
+  "m01-wrong": {
+   "zip": "m01-wrong.zip",
+   "bytes": 44732,
+   "erc": 0,
+   "drc": 0,
+   "unrouted": 54,
+   "board": true,
+   "schematic": true
+  },
+  "m01-right": {
+   "zip": "m01-right.zip",
+   "bytes": 44612,
+   "erc": 0,
+   "drc": 0,
+   "unrouted": 54,
+   "board": true,
+   "schematic": true
+  },
+  "m02-wrong": {
+   "zip": "m02-wrong.zip",
+   "bytes": 12858,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m02-right": {
+   "zip": "m02-right.zip",
+   "bytes": 12762,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m03-wrong": {
+   "zip": "m03-wrong.zip",
+   "bytes": 9301,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m03-right": {
+   "zip": "m03-right.zip",
+   "bytes": 9231,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m04-wrong": {
+   "zip": "m04-wrong.zip",
+   "bytes": 82161,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m04-right": {
+   "zip": "m04-right.zip",
+   "bytes": 82281,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m05-wrong": {
+   "zip": "m05-wrong.zip",
+   "bytes": 32350,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m05-right": {
+   "zip": "m05-right.zip",
+   "bytes": 32792,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m06-wrong": {
+   "zip": "m06-wrong.zip",
+   "bytes": 43952,
+   "erc": 0,
+   "drc": 1,
+   "board": true,
+   "schematic": true
+  },
+  "m06-right": {
+   "zip": "m06-right.zip",
+   "bytes": 34661,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m07-wrong": {
+   "zip": "m07-wrong.zip",
+   "bytes": 99664,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m07-right": {
+   "zip": "m07-right.zip",
+   "bytes": 106755,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m08-wrong": {
+   "zip": "m08-wrong.zip",
+   "bytes": 41129,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m08-right": {
+   "zip": "m08-right.zip",
+   "bytes": 40445,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m09-wrong": {
+   "zip": "m09-wrong.zip",
+   "bytes": 42742,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m09-right": {
+   "zip": "m09-right.zip",
+   "bytes": 59490,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m10-wrong": {
+   "zip": "m10-wrong.zip",
+   "bytes": 11253,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m10-right": {
+   "zip": "m10-right.zip",
+   "bytes": 11264,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m11-wrong": {
+   "zip": "m11-wrong.zip",
+   "bytes": 15971,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m11-right": {
+   "zip": "m11-right.zip",
+   "bytes": 16034,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m12-wrong": {
+   "zip": "m12-wrong.zip",
+   "bytes": 35978,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m12-right": {
+   "zip": "m12-right.zip",
+   "bytes": 36402,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m13-wrong": {
+   "zip": "m13-wrong.zip",
+   "bytes": 15985,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m13-right": {
+   "zip": "m13-right.zip",
+   "bytes": 16289,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m14-wrong": {
+   "zip": "m14-wrong.zip",
+   "bytes": 31643,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m14-right": {
+   "zip": "m14-right.zip",
+   "bytes": 34595,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m15-wrong": {
+   "zip": "m15-wrong.zip",
+   "bytes": 23312,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "m15-right": {
+   "zip": "m15-right.zip",
+   "bytes": 23426,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c01-wrong": {
+   "zip": "c01-wrong.zip",
+   "bytes": 19392,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c01-right": {
+   "zip": "c01-right.zip",
+   "bytes": 19351,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c02-wrong": {
+   "zip": "c02-wrong.zip",
+   "bytes": 36277,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c02-right": {
+   "zip": "c02-right.zip",
+   "bytes": 35708,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c03-wrong": {
+   "zip": "c03-wrong.zip",
+   "bytes": 34617,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c03-right": {
+   "zip": "c03-right.zip",
+   "bytes": 34614,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c04-wrong": {
+   "zip": "c04-wrong.zip",
+   "bytes": 11488,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c04-right": {
+   "zip": "c04-right.zip",
+   "bytes": 11468,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c05-wrong": {
+   "zip": "c05-wrong.zip",
+   "bytes": 61738,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c05-right": {
+   "zip": "c05-right.zip",
+   "bytes": 60988,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c06-wrong": {
+   "zip": "c06-wrong.zip",
+   "bytes": 43724,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c06-right": {
+   "zip": "c06-right.zip",
+   "bytes": 40444,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c07-wrong": {
+   "zip": "c07-wrong.zip",
+   "bytes": 13152,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c07-right": {
+   "zip": "c07-right.zip",
+   "bytes": 13175,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c08-wrong": {
+   "zip": "c08-wrong.zip",
+   "bytes": 14881,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  },
+  "c08-right": {
+   "zip": "c08-right.zip",
+   "bytes": 14165,
+   "erc": 0,
+   "drc": 0,
+   "board": true,
+   "schematic": true
+  }
+ },
+ "cases": {
+  "m01": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m01-wrong-after.webp",
+      "w": 756,
+      "h": 555,
+      "bytes": 22888
+     }
+    },
+    "marks": [
+     [
+      0.0363,
+      0.2048,
+      0.1187,
+      0.1915
+     ],
+     [
+      0.5628,
+      0.7369,
+      0.3437,
+      0.183
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m01-right-after.webp",
+      "w": 756,
+      "h": 555,
+      "bytes": 22946
+     }
+    },
+    "marks": [
+     [
+      0.1191,
+      0.141,
+      0.1875,
+      0.3107
+     ],
+     [
+      0.7284,
+      0.7752,
+      0.15,
+      0.1319
+     ]
+    ]
+   }
+  },
+  "m02": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m02-wrong-after.webp",
+      "w": 661,
+      "h": 425,
+      "bytes": 9796
+     }
+    },
+    "marks": [
+     [
+      0.614,
+      0.3492,
+      0.1001,
+      0.0889
+     ],
+     [
+      0.7713,
+      0.7216,
+      0.1287,
+      0.1501
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m02-right-after.webp",
+      "w": 661,
+      "h": 425,
+      "bytes": 9254
+     }
+    },
+    "marks": [
+     [
+      0.6033,
+      0.2547,
+      0.1823,
+      0.2001
+     ]
+    ]
+   }
+  },
+  "m03": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m03-wrong-after.webp",
+      "w": 944,
+      "h": 402,
+      "bytes": 10152
+     }
+    },
+    "marks": [
+     [
+      0.46,
+      0.4474,
+      0.2552,
+      0.1175
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m03-right-after.webp",
+      "w": 944,
+      "h": 402,
+      "bytes": 9526
+     }
+    },
+    "marks": [
+     [
+      0.46,
+      0.4122,
+      0.2552,
+      0.188
+     ]
+    ]
+   }
+  },
+  "m04": {
+   "wrong": {
+    "phoneMarks": [
+     [
+      0.4352,
+      0.5602,
+      0.1178,
+      0.1715
+     ],
+     [
+      0.4587,
+      0.1745,
+      0.0707,
+      0.362
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "m04-wrong-after.webp",
+      "w": 756,
+      "h": 555,
+      "bytes": 22388
+     },
+     "phone": {
+      "src": "m04-wrong-after-s.webp",
+      "w": 401,
+      "h": 248,
+      "bytes": 5190
+     }
+    },
+    "marks": [
+     [
+      0.5284,
+      0.7837,
+      0.0625,
+      0.0766
+     ],
+     [
+      0.5409,
+      0.6113,
+      0.0375,
+      0.1617
+     ]
+    ]
+   },
+   "right": {
+    "phoneMarks": [
+     [
+      0.4352,
+      0.5602,
+      0.1178,
+      0.1715
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "m04-right-after.webp",
+      "w": 756,
+      "h": 555,
+      "bytes": 22076
+     },
+     "phone": {
+      "src": "m04-right-after-s.webp",
+      "w": 401,
+      "h": 248,
+      "bytes": 4948
+     }
+    },
+    "marks": [
+     [
+      0.5284,
+      0.7837,
+      0.0625,
+      0.0766
+     ]
+    ]
+   }
+  },
+  "m05": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m05-wrong-after.webp",
+      "w": 1039,
+      "h": 520,
+      "bytes": 10164
+     }
+    },
+    "marks": [
+     [
+      0.6567,
+      0.0542,
+      0.0455,
+      0.7541
+     ],
+     [
+      0.6453,
+      0.8219,
+      0.0682,
+      0.1181
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m05-right-after.webp",
+      "w": 1039,
+      "h": 520,
+      "bytes": 9994
+     }
+    },
+    "marks": [
+     [
+      0.6453,
+      0.0542,
+      0.0682,
+      0.8813
+     ]
+    ]
+   }
+  },
+  "m06": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m06-wrong-after.webp",
+      "w": 897,
+      "h": 614,
+      "bytes": 32332
+     }
+    },
+    "marks": [
+     [
+      0.0443,
+      0.7188,
+      0.316,
+      0.2116
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m06-right-after.webp",
+      "w": 897,
+      "h": 614,
+      "bytes": 31638
+     }
+    },
+    "marks": [
+     [
+      0.0443,
+      0.7188,
+      0.316,
+      0.2116
+     ]
+    ]
+   }
+  },
+  "m07": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m07-wrong-after.webp",
+      "w": 709,
+      "h": 496,
+      "bytes": 8802
+     }
+    },
+    "marks": [
+     [
+      0.475,
+      0.4208,
+      0.0725,
+      0.15
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m07-right-after.webp",
+      "w": 709,
+      "h": 496,
+      "bytes": 9118
+     }
+    },
+    "marks": [
+     [
+      0.475,
+      0.4208,
+      0.0725,
+      0.15
+     ],
+     [
+      0.5524,
+      0.4208,
+      0.0725,
+      0.15
+     ]
+    ]
+   }
+  },
+  "m08": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m08-wrong-after.webp",
+      "w": 1228,
+      "h": 756,
+      "bytes": 50072
+     }
+    },
+    "marks": [
+     [
+      0.1074,
+      0.7004,
+      0.177,
+      0.225
+     ],
+     [
+      0.3151,
+      0.4754,
+      0.0577,
+      0.1062
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m08-right-after.webp",
+      "w": 1228,
+      "h": 756,
+      "bytes": 40914
+     }
+    },
+    "marks": [
+     [
+      0.217,
+      0.3879,
+      0.127,
+      0.2062
+     ]
+    ]
+   }
+  },
+  "m09": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m09-wrong-after.webp",
+      "w": 685,
+      "h": 401,
+      "bytes": 27776
+     }
+    },
+    "marks": [
+     [
+      0.0797,
+      0.636,
+      0.5862,
+      0.3063
+     ],
+     [
+      0.3384,
+      0.5005,
+      0.1966,
+      0.1355
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m09-right-after.webp",
+      "w": 685,
+      "h": 401,
+      "bytes": 29468
+     }
+    },
+    "marks": [
+     [
+      0.097,
+      0.2943,
+      0.231,
+      0.1414
+     ],
+     [
+      0.6039,
+      0.6478,
+      0.3621,
+      0.3004
+     ]
+    ]
+   }
+  },
+  "m10": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m10-wrong-after.webp",
+      "w": 661,
+      "h": 425,
+      "bytes": 9606
+     }
+    },
+    "marks": [
+     [
+      0.2352,
+      0.4548,
+      0.4145,
+      0.0889
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m10-right-after.webp",
+      "w": 661,
+      "h": 425,
+      "bytes": 9568
+     }
+    },
+    "marks": [
+     [
+      0.2352,
+      0.4548,
+      0.4145,
+      0.0889
+     ]
+    ]
+   }
+  },
+  "m11": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m11-wrong-after.webp",
+      "w": 850,
+      "h": 496,
+      "bytes": 13170
+     }
+    },
+    "marks": [
+     [
+      0.4497,
+      0.3341,
+      0.2057,
+      0.2
+     ],
+     [
+      0.4108,
+      0.6674,
+      0.3224,
+      0.1905
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m11-right-after.webp",
+      "w": 850,
+      "h": 496,
+      "bytes": 13594
+     }
+    },
+    "marks": [
+     [
+      0.2885,
+      0.2674,
+      0.1223,
+      0.4191
+     ]
+    ]
+   }
+  },
+  "m12": {
+   "wrong": {
+    "phoneMarks": [
+     [
+      0.3707,
+      0.3447,
+      0.175,
+      0.3096
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "m12-wrong-after.webp",
+      "w": 1015,
+      "h": 661,
+      "bytes": 44710
+     },
+     "phone": {
+      "src": "m12-wrong-after-s.webp",
+      "w": 567,
+      "h": 473,
+      "bytes": 23896
+     }
+    },
+    "marks": [
+     [
+      0.3696,
+      0.3889,
+      0.0977,
+      0.2216
+     ]
+    ]
+   },
+   "right": {
+    "phoneMarks": [
+     [
+      0.3707,
+      0.3447,
+      0.175,
+      0.3096
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "m12-right-after.webp",
+      "w": 1015,
+      "h": 661,
+      "bytes": 46126
+     },
+     "phone": {
+      "src": "m12-right-after-s.webp",
+      "w": 567,
+      "h": 473,
+      "bytes": 25394
+     }
+    },
+    "marks": [
+     [
+      0.3696,
+      0.3889,
+      0.0977,
+      0.2216
+     ]
+    ]
+   }
+  },
+  "m13": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m13-wrong-after.webp",
+      "w": 586,
+      "h": 444,
+      "bytes": 8268
+     }
+    },
+    "marks": [
+     [
+      0.5164,
+      0.4568,
+      0.129,
+      0.1277
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m13-right-after.webp",
+      "w": 586,
+      "h": 444,
+      "bytes": 8654
+     }
+    },
+    "marks": [
+     [
+      0.5003,
+      0.4461,
+      0.1612,
+      0.1702
+     ]
+    ]
+   }
+  },
+  "m14": {
+   "wrong": {
+    "phoneMarks": [
+     [
+      0.391,
+      0.3781,
+      0.175,
+      0.1999
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "m14-wrong-after.webp",
+      "w": 897,
+      "h": 614,
+      "bytes": 26362
+     },
+     "phone": {
+      "src": "m14-wrong-after-s.webp",
+      "w": 567,
+      "h": 449,
+      "bytes": 18504
+     }
+    },
+    "marks": [
+     [
+      0.5894,
+      0.4687,
+      0.1106,
+      0.1462
+     ]
+    ]
+   },
+   "right": {
+    "phoneMarks": [
+     [
+      0.2577,
+      0.1571,
+      0.15,
+      0.1736
+     ],
+     [
+      0.2577,
+      0.6201,
+      0.15,
+      0.1736
+     ],
+     [
+      0.466,
+      0.6833,
+      0.15,
+      0.1736
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "m06-right-after.webp",
+      "w": 897,
+      "h": 614,
+      "bytes": 31638
+     },
+     "phone": {
+      "src": "m14-right-after-s.webp",
+      "w": 567,
+      "h": 449,
+      "bytes": 24098
+     }
+    },
+    "marks": [
+     [
+      0.5052,
+      0.3071,
+      0.0948,
+      0.127
+     ],
+     [
+      0.5052,
+      0.6457,
+      0.0948,
+      0.127
+     ],
+     [
+      0.6368,
+      0.6918,
+      0.0948,
+      0.127
+     ]
+    ]
+   }
+  },
+  "m15": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "m15-wrong-after.webp",
+      "w": 661,
+      "h": 425,
+      "bytes": 13716
+     }
+    },
+    "marks": [
+     [
+      0.707,
+      0.7772,
+      0.2001,
+      0.1334
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m15-right-after.webp",
+      "w": 661,
+      "h": 425,
+      "bytes": 13674
+     }
+    },
+    "marks": [
+     [
+      0.707,
+      0.7772,
+      0.2001,
+      0.1334
+     ]
+    ]
+   }
+  },
+  "c01": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "c01-wrong-after.webp",
+      "w": 992,
+      "h": 615,
+      "bytes": 24484
+     }
+    },
+    "marks": [
+     [
+      0.1282,
+      0.5229,
+      0.0572,
+      0.315
+     ],
+     [
+      0.271,
+      0.738,
+      0.3953,
+      0.1613
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "c01-right-after.webp",
+      "w": 992,
+      "h": 615,
+      "bytes": 24516
+     }
+    },
+    "marks": [
+     [
+      0.1234,
+      0.8456,
+      0.5525,
+      0.0922
+     ],
+     [
+      0.2758,
+      0.7611,
+      0.0429,
+      0.0845
+     ]
+    ]
+   }
+  },
+  "c02": {
+   "wrong": {
+    "phoneMarks": [
+     [
+      0.2263,
+      0.4273,
+      0.277,
+      0.1
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "c02-wrong-after.webp",
+      "w": 1039,
+      "h": 520,
+      "bytes": 43604
+     },
+     "phone": {
+      "src": "c02-wrong-after-s.webp",
+      "w": 614,
+      "h": 425,
+      "bytes": 25168
+     }
+    },
+    "marks": [
+     [
+      0.1337,
+      0.4857,
+      0.1637,
+      0.0818
+     ]
+    ]
+   },
+   "right": {
+    "phoneMarks": [
+     [
+      0.1301,
+      0.7885,
+      0.8699,
+      0.1445
+     ],
+     [
+      0.2263,
+      0.4273,
+      0.277,
+      0.1
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "c02-right-after.webp",
+      "w": 1039,
+      "h": 520,
+      "bytes": 41702
+     },
+     "phone": {
+      "src": "c02-right-after-s.webp",
+      "w": 614,
+      "h": 425,
+      "bytes": 23474
+     }
+    },
+    "marks": [
+     [
+      0.0769,
+      0.781,
+      0.6957,
+      0.1181
+     ],
+     [
+      0.1337,
+      0.4857,
+      0.1637,
+      0.0818
+     ]
+    ]
+   }
+  },
+  "c03": {
+   "wrong": {
+    "phoneMarks": [
+     [
+      0.2902,
+      0.3673,
+      0.2598,
+      0.4004
+     ],
+     [
+      0.6499,
+      0.3673,
+      0.2598,
+      0.4004
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "c03-wrong-after.webp",
+      "w": 1240,
+      "h": 1016,
+      "bytes": 71416
+     },
+     "phone": {
+      "src": "c03-wrong-after-s.webp",
+      "w": 591,
+      "h": 354,
+      "bytes": 7152
+     }
+    },
+    "marks": [
+     [
+      0.1599,
+      0.79,
+      0.1066,
+      0.12
+     ],
+     [
+      0.3075,
+      0.79,
+      0.1066,
+      0.12
+     ]
+    ]
+   },
+   "right": {
+    "phoneMarks": [
+     [
+      0.2902,
+      0.3673,
+      0.2598,
+      0.4004
+     ],
+     [
+      0.6499,
+      0.3673,
+      0.2598,
+      0.4004
+     ]
+    ],
+    "after": {
+     "wide": {
+      "src": "c03-right-after.webp",
+      "w": 1240,
+      "h": 1016,
+      "bytes": 71446
+     },
+     "phone": {
+      "src": "c03-right-after-s.webp",
+      "w": 591,
+      "h": 354,
+      "bytes": 7140
+     }
+    },
+    "marks": [
+     [
+      0.1599,
+      0.79,
+      0.1066,
+      0.12
+     ],
+     [
+      0.3075,
+      0.79,
+      0.1066,
+      0.12
+     ]
+    ]
+   }
+  },
+  "c04": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "c04-wrong-after.webp",
+      "w": 755,
+      "h": 426,
+      "bytes": 10748
+     }
+    },
+    "marks": [
+     [
+      0.45,
+      0.3668,
+      0.1564,
+      0.244
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "c04-right-after.webp",
+      "w": 755,
+      "h": 426,
+      "bytes": 10590
+     }
+    },
+    "marks": [
+     [
+      0.45,
+      0.3668,
+      0.1564,
+      0.244
+     ]
+    ]
+   }
+  },
+  "c05": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "c05-wrong-after.webp",
+      "w": 708,
+      "h": 496,
+      "bytes": 32754
+     }
+    },
+    "marks": [
+     [
+      0.4101,
+      0.4993,
+      0.3303,
+      0.3
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "c05-right-after.webp",
+      "w": 708,
+      "h": 496,
+      "bytes": 31012
+     }
+    },
+    "marks": [
+     [
+      0.4101,
+      0.485,
+      0.3303,
+      0.1715
+     ]
+    ]
+   }
+  },
+  "c06": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "c06-wrong-after.webp",
+      "w": 1228,
+      "h": 756,
+      "bytes": 42140
+     }
+    },
+    "marks": [
+     [
+      0.2036,
+      0.0536,
+      0.3501,
+      0.4062
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "m08-right-after.webp",
+      "w": 1228,
+      "h": 756,
+      "bytes": 40914
+     }
+    },
+    "marks": [
+     [
+      0.4286,
+      0.2004,
+      0.0962,
+      0.2875
+     ]
+    ]
+   }
+  },
+  "c07": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "c07-wrong-after.webp",
+      "w": 605,
+      "h": 510,
+      "bytes": 4904
+     }
+    },
+    "marks": [
+     [
+      0.2741,
+      0.195,
+      0.1406,
+      0.1667
+     ],
+     [
+      0.2663,
+      0.5841,
+      0.1406,
+      0.1667
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "c07-right-after.webp",
+      "w": 605,
+      "h": 510,
+      "bytes": 4630
+     }
+    },
+    "marks": [
+     [
+      0.2819,
+      0.195,
+      0.1718,
+      0.2038
+     ]
+    ]
+   }
+  },
+  "c08": {
+   "wrong": {
+    "after": {
+     "wide": {
+      "src": "c08-wrong-after.webp",
+      "w": 1240,
+      "h": 778,
+      "bytes": 24394
+     }
+    },
+    "marks": [
+     [
+      0.3763,
+      0.3557,
+      0.1339,
+      0.2744
+     ]
+    ]
+   },
+   "right": {
+    "after": {
+     "wide": {
+      "src": "c08-right-after.webp",
+      "w": 1240,
+      "h": 778,
+      "bytes": 25130
+     }
+    },
+    "marks": [
+     [
+      0.1977,
+      0.4472,
+      0.1403,
+      0.2947
+     ]
+    ]
+   }
+  }
+ }
+}

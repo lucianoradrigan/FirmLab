@@ -202,6 +202,14 @@ export const router = createHashRouter([
             lazy: async () => ({ Component: (await import("./routes/pcb-route")).ExercisesComponent }),
           },
           {
+            // P8.6: the handbook's failure modes and diagnosis cases, wrong board and corrected board; ?case=m04 opens one.
+            path: "pcb/faults",
+            lazy: async () => {
+              const route = await import("./routes/pcb-route");
+              return { loader: route.faultsLoader, Component: route.FaultsComponent };
+            },
+          },
+          {
             path: "pcb/reference",
             lazy: async () => ({ Component: (await import("./routes/pcb-route")).ReferenceComponent }),
           },

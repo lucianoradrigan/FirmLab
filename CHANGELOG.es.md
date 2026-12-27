@@ -15,6 +15,8 @@
   KiCad 10, con los proyectos de los tutoriales. Los dibujos del capítulo 17 que imitan KiCad lo dicen.
 - **Cinco mini ejercicios de trazado** (PCB › Mini ejercicios): acercar un capacitor a su pin, separar dos pistas, liberar la antena, elegir un
   ancho y rodear un corte del plano, con el mouse, el dedo o el teclado. Es un modelo simplificado: no reemplaza el DRC.
+- **Encuentra la falla** (PCB › Encuentra la falla): los quince modos de falla y los ocho casos de diagnóstico del handbook, cada uno con una placa
+  de KiCad que tiene la falla, una pregunta, la placa corregida y los dos proyectos. Solo una la encuentra el DRC.
 - **Un visor de placas en la página:** acercar, ver el cobre de una cara, resaltar una red. Carga solo al abrirlo.
 - **Una pieza como módulo o como chip suelto:** BMI270, BME688, BMM350, MCP3008 y el nuevo TMP102. Como chip, el
   proyecto agrega lo que pide su hoja de datos (desacoplo, pin de dirección, regulador…), cada cosa con su página;

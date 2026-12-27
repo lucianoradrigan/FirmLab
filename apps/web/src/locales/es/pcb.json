@@ -33,6 +33,11 @@
         "title": "Mini ejercicios",
         "text": "Acerca un capacitor a su pin, separa dos pistas, libera la antena, elige un ancho y evita un corte del plano, en la misma página.",
         "when": "Úsalos después de un tutorial o para entrar en calor: no necesitan KiCad."
+      },
+      "faults": {
+        "title": "Encuentra la falla",
+        "text": "Veintitrés placas con una falla cada una: los quince modos de falla y los ocho casos de diagnóstico del handbook, con la placa corregida y los dos proyectos de KiCad.",
+        "when": "Úsalo antes de pedir una placa, o cuando una llega y no funciona."
       }
     },
     "crumb": "Diseño de PCB",
@@ -666,5 +671,34 @@
       "learn": "Míralo en GND y retornos"
     },
     "practice": "Un minuto de práctica: {{name}}"
+  },
+  "faults": {
+    "title": "Encuentra la falla",
+    "intro": "Quince placas que no deberían ir a la fábrica y ocho que ya volvieron con un problema. Mira, elige qué está mal y compara con la placa corregida. Cada falla se puso a propósito.",
+    "modes": "Antes de pedir la placa: quince modos de falla",
+    "cases": "Con la placa en la mesa: ocho casos",
+    "found": "{{done}} de {{total}} encontradas",
+    "isFound": "encontrada",
+    "options": "¿Qué está mal?",
+    "look": "Búscala",
+    "no": "No es eso.",
+    "yes": "Eso es.",
+    "shown": "Era esto.",
+    "show": "Ver la respuesta",
+    "wrongBoard": "La placa con la falla",
+    "rightBoard": "La placa corregida",
+    "why": "Por qué",
+    "check": "En tu placa",
+    "kicadSilent": "KiCad {{version}} revisó esta placa: ERC 0, DRC 0. No encuentra esta falla, y por eso alguien tiene que mirar.",
+    "kicadFound_one": "KiCad {{version}} revisó esta placa, y el DRC sí la encuentra: 1 aviso.",
+    "kicadFound_many": "KiCad {{version}} revisó esta placa, y el DRC sí la encuentra: {{count}} avisos.",
+    "kicadFound_other": "KiCad {{version}} revisó esta placa, y el DRC sí la encuentra: {{count}} avisos.",
+    "openWrong": "Abrir la que falla en KiCad ({{size}} KB, ZIP)",
+    "openRight": "Abrir la corregida en KiCad ({{size}} KB, ZIP)",
+    "handbook": "Leerlo en el handbook",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "teaching": "Placas de enseñanza: nadie las ha construido. Las cifras son calculadas.",
+    "unrouted": "Todavía no hay pistas: solo se juzga la ubicación."
   }
 }

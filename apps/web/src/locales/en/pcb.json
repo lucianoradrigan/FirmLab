@@ -33,6 +33,11 @@
         "title": "Small exercises",
         "text": "Bring a capacitor to its pin, separate two tracks, free the antenna, choose a width and avoid a cut in the plane, right in the page.",
         "when": "Use them after a tutorial, or to warm up: they need no KiCad."
+      },
+      "faults": {
+        "title": "Find the fault",
+        "text": "Twenty-three boards with one fault each: the handbook's fifteen failure modes and eight diagnosis cases, with the corrected board and both KiCad projects.",
+        "when": "Use it before ordering a board, or when one comes back and does not work."
       }
     },
     "crumb": "PCB design",
@@ -656,5 +661,33 @@
       "learn": "See it in GND and return paths"
     },
     "practice": "One minute of practice: {{name}}"
+  },
+  "faults": {
+    "title": "Find the fault",
+    "intro": "Fifteen boards that should not go to the factory and eight that already came back with a problem. Look, choose what is wrong, and compare with the corrected board. Each fault was put there on purpose.",
+    "modes": "Before ordering: fifteen failure modes",
+    "cases": "With the board on the table: eight cases",
+    "found": "{{done}} of {{total}} found",
+    "isFound": "found",
+    "options": "What is wrong?",
+    "look": "Look for it",
+    "no": "That is not it.",
+    "yes": "That is it.",
+    "shown": "This was it.",
+    "show": "Show the answer",
+    "wrongBoard": "The board with the fault",
+    "rightBoard": "The corrected board",
+    "why": "Why",
+    "check": "On your board",
+    "kicadSilent": "KiCad {{version}} checked this board: ERC 0, DRC 0. It does not find this fault, and that is why somebody has to look.",
+    "kicadFound_one": "KiCad {{version}} checked this board, and DRC does find it: 1 notice.",
+    "kicadFound_other": "KiCad {{version}} checked this board, and DRC does find it: {{count}} notices.",
+    "openWrong": "Open the faulty one in KiCad ({{size}} KB, ZIP)",
+    "openRight": "Open the corrected one in KiCad ({{size}} KB, ZIP)",
+    "handbook": "Read it in the handbook",
+    "previous": "Previous",
+    "next": "Next",
+    "teaching": "Teaching boards: nobody has built them. The figures are calculated.",
+    "unrouted": "Nothing is routed yet: only the placement is judged."
   }
 }

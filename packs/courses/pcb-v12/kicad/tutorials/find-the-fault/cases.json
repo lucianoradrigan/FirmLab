@@ -1,0 +1,2897 @@
+{
+ "$schema": "../../../../../../../packages/pack-schema/schema/fault-cases.schema.json",
+ "states": {
+  "m01-wrong": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 54,
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m01-right": {
+   "erc": [],
+   "drc": [],
+   "unrouted": 54,
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m02-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m02-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m03-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m03-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m04-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m04-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m05-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m05-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m06-wrong": {
+   "erc": [],
+   "drc": [
+    "isolated_copper"
+   ],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m06-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m07-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m07-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m08-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m08-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m09-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m09-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m10-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m10-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m11-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m11-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m12-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m12-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m13-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m13-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m14-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m14-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "m15-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "m15-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "c01-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "c01-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "c02-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "c02-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "c03-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "c03-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "c04-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "c04-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "c05-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "c05-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "c06-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "c06-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "c07-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "c07-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  },
+  "c08-wrong": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "With the fault",
+    "es": "Con la falla"
+   }
+  },
+  "c08-right": {
+   "erc": [],
+   "drc": [],
+   "text": {
+    "en": "Corrected",
+    "es": "Corregida"
+   }
+  }
+ },
+ "cases": {
+  "m01": {
+   "unit": "1-functional-architecture-before-detailed-placement",
+   "title": {
+    "en": "Placement by function",
+    "es": "Ubicación por función"
+   },
+   "ask": {
+    "en": "5 V enters at J1. D1, C1, U1 and C2 make 3.3 V. Nothing is routed yet. What would you move first?",
+    "es": "Los 5 V entran por J1. D1, C1, U1 y C2 hacen los 3,3 V. Todavía no hay pistas. ¿Qué moverías primero?"
+   },
+   "options": [
+    {
+     "en": "The antenna: it should point to the middle of the board",
+     "es": "La antena: debería apuntar al centro de la placa"
+    },
+    {
+     "en": "The supply: it is on the other side of the board from its connector",
+     "es": "La alimentación: quedó al otro lado de la placa que su conector"
+    },
+    {
+     "en": "The button: it should be beside the connector",
+     "es": "El botón: debería estar junto al conector"
+    }
+   ],
+   "answer": 1,
+   "hint": {
+    "en": "Follow the 5 V from J1 to the regulator.",
+    "es": "Sigue los 5 V desde J1 hasta el regulador."
+   },
+   "wrong": {
+    "after": {
+     "state": "m01-wrong",
+     "view": "notes",
+     "crop": [
+      99.0,
+      99.0,
+      64.0,
+      47.0
+     ]
+    },
+    "alt": {
+     "en": "Placement with the regulator far from the input connector",
+     "es": "Ubicación con el regulador lejos del conector de entrada"
+    },
+    "marks": [
+     {
+      "at": [
+       101.3,
+       108.6,
+       7.6,
+       9
+      ],
+      "text": {
+       "en": "J1: where the 5 V enter",
+       "es": "J1: por aquí entran los 5 V"
+      }
+     },
+     {
+      "at": [
+       135,
+       133.6,
+       22,
+       8.6
+      ],
+      "text": {
+       "en": "D1, C1, U1 and C2, about 40 mm away",
+       "es": "D1, C1, U1 y C2, a unos 40 mm"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m01-right",
+     "view": "notes",
+     "crop": [
+      99.0,
+      99.0,
+      64.0,
+      47.0
+     ]
+    },
+    "alt": {
+     "en": "Placement with the regulator beside the input connector",
+     "es": "Ubicación con el regulador junto al conector de entrada"
+    },
+    "marks": [
+     {
+      "at": [
+       106.6,
+       105.6,
+       12,
+       14.6
+      ],
+      "text": {
+       "en": "The supply beside J1, in the order of the current",
+       "es": "La alimentación junto a J1, en el orden de la corriente"
+      }
+     },
+     {
+      "at": [
+       145.6,
+       135.4,
+       9.6,
+       6.2
+      ],
+      "text": {
+       "en": "The sensor, far from the regulator's heat",
+       "es": "El sensor, lejos del calor del regulador"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "Place by function first: connector, supply, main chip, sensor. The shortest ratsnest is not the goal. Here 5 V would cross the whole board before being regulated.",
+    "es": "Primero se ubica por función: conector, alimentación, chip principal, sensor. El ratsnest más corto no es la meta. Aquí los 5 V cruzarían toda la placa antes de regularse."
+   },
+   "check": {
+    "en": "Draw a box around each function and say why it is there. If you cannot, move it before routing.",
+    "es": "Dibuja un recuadro por función y di por qué está ahí. Si no puedes, muévela antes de trazar."
+   }
+  },
+  "m02": {
+   "unit": "2-decoupling-as-a-complete-current-loop",
+   "title": {
+    "en": "Decoupling loop",
+    "es": "Lazo de desacoplo"
+   },
+   "ask": {
+    "en": "C1 is U1's 100 nF decoupling capacitor. U1 takes its supply at pin 8, top right. What is wrong?",
+    "es": "C1 es el capacitor de desacoplo de U1, de 100 nF. U1 se alimenta por el pin 8, arriba a la derecha. ¿Qué está mal?"
+   },
+   "options": [
+    {
+     "en": "C1 is far from pin 8",
+     "es": "C1 está lejos del pin 8"
+    },
+    {
+     "en": "C1 needs a larger value",
+     "es": "A C1 le falta capacidad"
+    },
+    {
+     "en": "The tracks have 45° corners",
+     "es": "Las pistas tienen esquinas de 45°"
+    }
+   ],
+   "answer": 0,
+   "hint": {
+    "en": "The value is right in the schematic. Look at the way between C1 and the pin.",
+    "es": "El valor está bien en el esquemático. Mira el camino entre C1 y el pin."
+   },
+   "wrong": {
+    "after": {
+     "state": "m02-wrong",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      28,
+      18
+     ]
+    },
+    "alt": {
+     "en": "A capacitor in the corner of the board, far from the chip",
+     "es": "Un capacitor en la esquina de la placa, lejos del chip"
+    },
+    "marks": [
+     {
+      "at": [
+       116.2,
+       105.3,
+       2.8,
+       1.6
+      ],
+      "text": {
+       "en": "Pin 8: here the current pulses are born",
+       "es": "Pin 8: aquí nacen los pulsos de corriente"
+      }
+     },
+     {
+      "at": [
+       120.6,
+       112,
+       3.6,
+       2.7
+      ],
+      "text": {
+       "en": "C1, with more than 10 mm of track up to the pin",
+       "es": "C1, con más de 10 mm de pista hasta el pin"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m02-right",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      28,
+      18
+     ]
+    },
+    "alt": {
+     "en": "The capacitor beside the supply pin",
+     "es": "El capacitor junto al pin de alimentación"
+    },
+    "marks": [
+     {
+      "at": [
+       115.9,
+       103.6,
+       5.1,
+       3.6
+      ],
+      "text": {
+       "en": "C1 beside pin 8, and its GND via next to it",
+       "es": "C1 junto al pin 8, con su vía a GND al lado"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "A track has about 1 nH per millimetre (a rule of thumb). 10 nH are 6 Ω at 100 MHz: the capacitor is there, and the pulse does not reach it.",
+    "es": "Una pista tiene cerca de 1 nH por milímetro (regla aproximada). 10 nH son 6 Ω a 100 MHz: el capacitor está, pero el pulso no llega a él."
+   },
+   "check": {
+    "en": "Follow the whole loop: pin, capacitor, via, plane and back to the chip's GND.",
+    "es": "Recorre el lazo completo: pin, capacitor, vía, plano y vuelta al GND del chip."
+   }
+  },
+  "m03": {
+   "unit": "3-high-current-paths-sized-end-to-end",
+   "title": {
+    "en": "High current, end to end",
+    "es": "Corriente alta, de punta a punta"
+   },
+   "ask": {
+    "en": "The load at J2 takes 3 A. The copper is 35 µm thick. Where will this board get hot?",
+    "es": "La carga en J2 consume 3 A. El cobre es de 35 µm. ¿Dónde se va a calentar esta placa?"
+   },
+   "options": [
+    {
+     "en": "At J1, because the terminal is large",
+     "es": "En J1, porque el borne es grande"
+    },
+    {
+     "en": "At the fuse, because it is short",
+     "es": "En el fusible, porque es corto"
+    },
+    {
+     "en": "In the thin stretch of the output track",
+     "es": "En el tramo delgado de la pista de salida"
+    }
+   ],
+   "answer": 2,
+   "hint": {
+    "en": "The current is the same along the whole path. The copper is not.",
+    "es": "La corriente es la misma en todo el camino. El cobre no."
+   },
+   "wrong": {
+    "after": {
+     "state": "m03-wrong",
+     "view": "front",
+     "crop": [
+      99,
+      97,
+      40,
+      17
+     ]
+    },
+    "alt": {
+     "en": "A wide track with a narrow neck in the middle",
+     "es": "Una pista ancha con un cuello angosto en el medio"
+    },
+    "marks": [
+     {
+      "at": [
+       117.4,
+       104.6,
+       10.2,
+       2
+      ],
+      "text": {
+       "en": "10 mm of track 0.25 mm wide",
+       "es": "10 mm de pista de 0,25 mm de ancho"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m03-right",
+     "view": "front",
+     "crop": [
+      99,
+      97,
+      40,
+      17
+     ]
+    },
+    "alt": {
+     "en": "The same track, wide from end to end",
+     "es": "La misma pista, ancha de punta a punta"
+    },
+    "marks": [
+     {
+      "at": [
+       117.4,
+       104,
+       10.2,
+       3.2
+      ],
+      "text": {
+       "en": "2.5 mm wide up to the terminal",
+       "es": "2,5 mm de ancho hasta el borne"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "Those 10 mm have about 20 mΩ: 0.18 W in a hair of copper at 3 A, and more as it heats. The widest part does not make up for the narrowest.",
+    "es": "Esos 10 mm tienen cerca de 20 mΩ: 0,18 W en un hilo de cobre a 3 A, y más cuando se calienta. La parte más ancha no compensa a la más angosta."
+   },
+   "check": {
+    "en": "Follow the current from the source to the load and back: connectors, fuse, vias and necks in zones.",
+    "es": "Sigue la corriente de la fuente a la carga y de vuelta: conectores, fusible, vías y cuellos en las zonas."
+   }
+  },
+  "m04": {
+   "unit": "4-high-speed-return-path-continuity",
+   "title": {
+    "en": "Return path",
+    "es": "Camino de retorno"
+   },
+   "ask": {
+    "en": "Green is the GND plane, In1.Cu. Red is F.Cu, with SDA travelling to the sensor. What breaks the return?",
+    "es": "Lo verde es el plano GND, In1.Cu. Lo rojo es F.Cu, con SDA camino al sensor. ¿Qué rompe el retorno?"
+   },
+   "options": [
+    {
+     "en": "The GND vias along the edge",
+     "es": "Las vías GND del borde"
+    },
+    {
+     "en": "The cut in the plane under SDA",
+     "es": "El corte del plano bajo SDA"
+    },
+    {
+     "en": "The empty zone under the antenna",
+     "es": "La zona vacía bajo la antena"
+    }
+   ],
+   "answer": 1,
+   "hint": {
+    "en": "The return travels in the plane, right under the track.",
+    "es": "El retorno viaja por el plano, justo bajo la pista."
+   },
+   "wrong": {
+    "after": {
+     "state": "m04-wrong",
+     "view": "f-in1",
+     "crop": [
+      99.0,
+      99.0,
+      64.0,
+      47.0
+     ]
+    },
+    "alt": {
+     "en": "The bus crossing a slot in the ground plane",
+     "es": "El bus cruzando una ranura del plano de tierra"
+    },
+    "marks": [
+     {
+      "at": [
+       132.8,
+       135.8,
+       4,
+       3.6
+      ],
+      "text": {
+       "en": "SDA crosses the cut",
+       "es": "SDA cruza el corte"
+      }
+     },
+     {
+      "at": [
+       133.6,
+       127.7,
+       2.4,
+       7.6
+      ],
+      "text": {
+       "en": "The return must go around, over the top",
+       "es": "El retorno tiene que dar la vuelta por arriba"
+      }
+     }
+    ],
+    "phone": [
+     118,
+     124,
+     34,
+     21
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m04-right",
+     "view": "f-in1",
+     "crop": [
+      99.0,
+      99.0,
+      64.0,
+      47.0
+     ]
+    },
+    "alt": {
+     "en": "The bus over a whole ground plane",
+     "es": "El bus sobre un plano de tierra entero"
+    },
+    "marks": [
+     {
+      "at": [
+       132.8,
+       135.8,
+       4,
+       3.6
+      ],
+      "text": {
+       "en": "Whole plane under SDA",
+       "es": "Plano entero bajo SDA"
+      }
+     }
+    ],
+    "phone": [
+     118,
+     124,
+     34,
+     21
+    ]
+   },
+   "why": {
+    "en": "A signal and its return are one loop. The cut makes it larger: more inductance, more emission and more noise coming in. ERC and DRC do not look at this.",
+    "es": "La señal y su retorno son un solo lazo. El corte lo agranda: más inductancia, más emisión y más ruido que entra. El ERC y el DRC no miran esto."
+   },
+   "check": {
+    "en": "Follow each fast track over its reference plane, alone on the screen.",
+    "es": "Recorre cada pista rápida sobre su plano de referencia, con las otras capas apagadas."
+   }
+  },
+  "m05": {
+   "unit": "5-ground-strategy-based-on-current-flow-not-labels",
+   "title": {
+    "en": "Split ground",
+    "es": "Tierra partida"
+   },
+   "ask": {
+    "en": "This is the bottom GND copper. The ADC is on the left, the SPI connector on the right, and SPI travels on top. What is wrong?",
+    "es": "Este es el cobre GND de abajo. El ADC está a la izquierda, el conector SPI a la derecha, y el SPI pasa por arriba. ¿Qué está mal?"
+   },
+   "options": [
+    {
+     "en": "Both grounds are joined only by a thin bridge, and SPI crosses the split",
+     "es": "Las dos tierras se unen solo por un puente angosto, y el SPI cruza la división"
+    },
+    {
+     "en": "There should be one ground per chip",
+     "es": "Debería haber una tierra por chip"
+    },
+    {
+     "en": "There are too many GND vias",
+     "es": "Hay demasiadas vías GND"
+    }
+   ],
+   "answer": 0,
+   "hint": {
+    "en": "Look for the only place where the two halves touch.",
+    "es": "Busca el único lugar donde se tocan las dos mitades."
+   },
+   "wrong": {
+    "after": {
+     "state": "m05-wrong",
+     "view": "back",
+     "crop": [
+      99.0,
+      101.0,
+      44.0,
+      22.0
+     ]
+    },
+    "alt": {
+     "en": "A ground plane split in two with a narrow bridge",
+     "es": "Un plano de tierra partido en dos con un puente angosto"
+    },
+    "marks": [
+     {
+      "at": [
+       127.9,
+       102.2,
+       2,
+       16.6
+      ],
+      "text": {
+       "en": "The split, under the SPI tracks",
+       "es": "La división, bajo las pistas SPI"
+      }
+     },
+     {
+      "at": [
+       127.4,
+       119.1,
+       3,
+       2.6
+      ],
+      "text": {
+       "en": "All the return goes through here",
+       "es": "Todo el retorno pasa por aquí"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m05-right",
+     "view": "back",
+     "crop": [
+      99.0,
+      101.0,
+      44.0,
+      22.0
+     ]
+    },
+    "alt": {
+     "en": "A single whole ground plane",
+     "es": "Un plano de tierra único y entero"
+    },
+    "marks": [
+     {
+      "at": [
+       127.4,
+       102.2,
+       3,
+       19.4
+      ],
+      "text": {
+       "en": "One whole plane",
+       "es": "Un solo plano entero"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "Naming them analog and digital does not separate the currents. The bridge becomes a shared resistance, and each SPI edge goes around the split.",
+    "es": "Llamarlas analógica y digital no separa las corrientes. El puente pasa a ser una resistencia compartida, y cada flanco del SPI rodea la división."
+   },
+   "check": {
+    "en": "Start with one plane and separate by placement. Split only if the chip's data sheet asks for it.",
+    "es": "Parte con un solo plano y separa con la ubicación. Divide solo si la hoja de datos del chip lo pide."
+   }
+  },
+  "m06": {
+   "unit": "6-copper-pours-with-a-defined-electrical-purpose",
+   "title": {
+    "en": "Copper with no purpose",
+    "es": "Cobre sin función"
+   },
+   "ask": {
+    "en": "Somebody filled an empty corner with copper. What is wrong with that copper?",
+    "es": "Alguien rellenó con cobre una esquina vacía. ¿Qué tiene de malo ese cobre?"
+   },
+   "options": [
+    {
+     "en": "It is too close to the edge",
+     "es": "Está muy cerca del borde"
+    },
+    {
+     "en": "It needs a solder mask",
+     "es": "Le falta máscara de soldadura"
+    },
+    {
+     "en": "It is not joined to any net",
+     "es": "No está unido a ninguna red"
+    }
+   ],
+   "answer": 2,
+   "hint": {
+    "en": "Look at the dark line around the bottom left corner.",
+    "es": "Mira la línea oscura alrededor de la esquina de abajo a la izquierda."
+   },
+   "wrong": {
+    "after": {
+     "state": "m06-wrong",
+     "view": "front",
+     "crop": [
+      99.0,
+      99.0,
+      38.0,
+      26.0
+     ]
+    },
+    "alt": {
+     "en": "A copper island separated from the rest",
+     "es": "Una isla de cobre separada del resto"
+    },
+    "marks": [
+     {
+      "at": [
+       100.7,
+       117.7,
+       12,
+       5.5
+      ],
+      "text": {
+       "en": "An island: copper with no net",
+       "es": "Una isla: cobre sin red"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m06-right",
+     "view": "front",
+     "crop": [
+      99.0,
+      99.0,
+      38.0,
+      26.0
+     ]
+    },
+    "alt": {
+     "en": "The corner joined to ground",
+     "es": "La esquina unida a tierra"
+    },
+    "marks": [
+     {
+      "at": [
+       100.7,
+       117.7,
+       12,
+       5.5
+      ],
+      "text": {
+       "en": "The same corner, part of GND with its via",
+       "es": "La misma esquina, parte de GND con su vía"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "Loose copper couples to what it has near and returns the noise somewhere else. This one is found by DRC: isolated copper.",
+    "es": "El cobre suelto se acopla con lo que tiene cerca y devuelve el ruido en otra parte. Esta falla sí la encuentra el DRC: cobre aislado."
+   },
+   "check": {
+    "en": "Fill the zones and look at the result, not at the outline. Each zone must have a purpose you can name.",
+    "es": "Rellena las zonas y mira el resultado, no el contorno. Cada zona debe tener una función que puedas nombrar."
+   }
+  },
+  "m07": {
+   "unit": "7-vias-used-deliberately",
+   "title": {
+    "en": "Changing layer",
+    "es": "Cambio de capa"
+   },
+   "ask": {
+    "en": "Below the module, SCL goes down through a via from F.Cu to B.Cu. What does its return need?",
+    "es": "Bajo el módulo, SCL baja por una vía de F.Cu a B.Cu. ¿Qué le falta a su retorno?"
+   },
+   "options": [
+    {
+     "en": "A GND via beside it, to change plane too",
+     "es": "Una vía GND al lado, para cambiar de plano también"
+    },
+    {
+     "en": "A larger SCL via",
+     "es": "Una vía SCL más grande"
+    },
+    {
+     "en": "Another SCL via in parallel",
+     "es": "Otra vía SCL en paralelo"
+    }
+   ],
+   "answer": 0,
+   "hint": {
+    "en": "On top, the return travels in the plane next to F.Cu. Below, in the copper next to B.Cu. How does it change?",
+    "es": "Arriba, el retorno va por el plano vecino a F.Cu. Abajo, por el cobre vecino a B.Cu. ¿Cómo pasa de uno a otro?"
+   },
+   "wrong": {
+    "after": {
+     "state": "m07-wrong",
+     "view": "front",
+     "crop": [
+      125,
+      120.5,
+      20,
+      14
+     ]
+    },
+    "alt": {
+     "en": "A signal via with no ground via near",
+     "es": "Una vía de señal sin vía de tierra cerca"
+    },
+    "marks": [
+     {
+      "at": [
+       134.5,
+       126.4,
+       1.45,
+       2.1
+      ],
+      "text": {
+       "en": "The SCL via, alone",
+       "es": "La vía de SCL, sola"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m07-right",
+     "view": "front",
+     "crop": [
+      125,
+      120.5,
+      20,
+      14
+     ]
+    },
+    "alt": {
+     "en": "The signal via with a ground via beside it",
+     "es": "La vía de señal con una vía de tierra al lado"
+    },
+    "marks": [
+     {
+      "at": [
+       134.5,
+       126.4,
+       1.45,
+       2.1
+      ],
+      "text": {
+       "en": "The same SCL via",
+       "es": "La misma vía de SCL"
+      }
+     },
+     {
+      "at": [
+       136.05,
+       126.4,
+       1.45,
+       2.1
+      ],
+      "text": {
+       "en": "A GND via, 1 mm away",
+       "es": "Una vía GND, a 1 mm"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "Without it, the return looks for the nearest way between planes, which may be far. For a 400 kHz I²C it matters little; for a fast clock it does. The habit is learned here.",
+    "es": "Sin ella, el retorno busca el paso más cercano entre planos, que puede estar lejos. En un I²C de 400 kHz importa poco; en un reloj rápido, sí. El hábito se aprende aquí."
+   },
+   "check": {
+    "en": "At each layer change of a critical signal, say which plane is its reference before and after.",
+    "es": "En cada cambio de capa de una señal crítica, di cuál es su plano de referencia antes y después."
+   }
+  },
+  "m08": {
+   "unit": "8-switching-regulator-hot-loops-kept-physically-small",
+   "title": {
+    "en": "The regulator's hot loop",
+    "es": "El lazo caliente del regulador"
+   },
+   "ask": {
+    "en": "A 24 V to 12 V regulator. C1 and C2 are its input capacitors; U1 takes 24 V at its left pins. What makes this one worse?",
+    "es": "Un regulador de 24 V a 12 V. C1 y C2 son sus capacitores de entrada; U1 toma los 24 V por los pines de la izquierda. ¿Qué empeora esta placa?"
+   },
+   "options": [
+    {
+     "en": "The output capacitors are in a row",
+     "es": "Los capacitores de salida están en fila"
+    },
+    {
+     "en": "The input capacitors are far from U1",
+     "es": "Los capacitores de entrada están lejos de U1"
+    },
+    {
+     "en": "The inductor is shielded",
+     "es": "El inductor está blindado"
+    }
+   ],
+   "answer": 1,
+   "hint": {
+    "en": "The current that turns on and off goes round U1 and the input capacitors.",
+    "es": "La corriente que se corta y vuelve recorre U1 y los capacitores de entrada."
+   },
+   "wrong": {
+    "after": {
+     "state": "m08-wrong",
+     "view": "front",
+     "crop": [
+      99.0,
+      97.0,
+      52.0,
+      32.0
+     ]
+    },
+    "alt": {
+     "en": "Buck converter with its input capacitors far away",
+     "es": "Convertidor buck con sus capacitores de entrada lejos"
+    },
+    "marks": [
+     {
+      "at": [
+       104.6,
+       119.4,
+       9.2,
+       7.2
+      ],
+      "text": {
+       "en": "C1 and C2, at the end of a thin track",
+       "es": "C1 y C2, al final de una pista delgada"
+      }
+     },
+     {
+      "at": [
+       115.4,
+       112.2,
+       3,
+       3.4
+      ],
+      "text": {
+       "en": "U1's input pins",
+       "es": "Pines de entrada de U1"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m08-right",
+     "view": "front",
+     "crop": [
+      99.0,
+      97.0,
+      52.0,
+      32.0
+     ]
+    },
+    "alt": {
+     "en": "Buck converter with its input capacitors at the pins",
+     "es": "Convertidor buck con sus capacitores de entrada en los pines"
+    },
+    "marks": [
+     {
+      "at": [
+       110.3,
+       109.4,
+       6.6,
+       6.6
+      ],
+      "text": {
+       "en": "C1 and C2 at the pins, in wide copper",
+       "es": "C1 y C2 en los pines, con cobre ancho"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "In that loop the current changes in nanoseconds. Its inductance turns each change into a voltage spike, and the loop radiates. DRC gives 0 on both boards.",
+    "es": "En ese lazo la corriente cambia en nanosegundos. Su inductancia convierte cada cambio en un pico de tensión, y el lazo irradia. El DRC da 0 en las dos placas."
+   },
+   "check": {
+    "en": "Draw the input loop on the board, there and back, before placing anything else.",
+    "es": "Dibuja el lazo de entrada sobre la placa, ida y vuelta, antes de ubicar lo demás."
+   }
+  },
+  "m09": {
+   "unit": "9-sensitive-analog-paths-separated-from-aggressors",
+   "title": {
+    "en": "The sensor and the load",
+    "es": "El sensor y la carga"
+   },
+   "ask": {
+    "en": "J1 brings a sensor of a few millivolts to the ADC, U1. J4 feeds a load switched by PWM. What spoils the reading?",
+    "es": "J1 trae al ADC, U1, un sensor de pocos milivolts. J4 alimenta una carga conmutada por PWM. ¿Qué arruina la lectura?"
+   },
+   "options": [
+    {
+     "en": "The ADC has eight pins",
+     "es": "El ADC tiene ocho pines"
+    },
+    {
+     "en": "The reference is next to the ADC",
+     "es": "La referencia está junto al ADC"
+    },
+    {
+     "en": "The load's track passes by the sensor's filter",
+     "es": "La pista de la carga pasa junto al filtro del sensor"
+    }
+   ],
+   "answer": 2,
+   "hint": {
+    "en": "Look for the widest track and see what it has near.",
+    "es": "Busca la pista más ancha y mira qué tiene cerca."
+   },
+   "wrong": {
+    "after": {
+     "state": "m09-wrong",
+     "view": "front",
+     "crop": [
+      99.0,
+      101.0,
+      58.0,
+      34.0
+     ]
+    },
+    "alt": {
+     "en": "Rev A, with the load's track beside the sensor",
+     "es": "Rev A, con la pista de la carga junto al sensor"
+    },
+    "marks": [
+     {
+      "at": [
+       103.6,
+       122.6,
+       34,
+       10.4
+      ],
+      "text": {
+       "en": "The load's current crosses the board",
+       "es": "La corriente de la carga cruza la placa"
+      }
+     },
+     {
+      "at": [
+       118.6,
+       118,
+       11.4,
+       4.6
+      ],
+      "text": {
+       "en": "The sensor's filter, near it and far from U3",
+       "es": "El filtro del sensor, cerca de ella y lejos de U3"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m09-right",
+     "view": "front",
+     "crop": [
+      99.0,
+      101.0,
+      58.0,
+      34.0
+     ]
+    },
+    "alt": {
+     "en": "Rev B, with the load in another corner",
+     "es": "Rev B, con la carga en otra esquina"
+    },
+    "marks": [
+     {
+      "at": [
+       104.6,
+       111,
+       13.4,
+       4.8
+      ],
+      "text": {
+       "en": "Short sensor track, with its filter on the way",
+       "es": "Pista del sensor corta, con su filtro en el camino"
+      }
+     },
+     {
+      "at": [
+       134,
+       123,
+       21,
+       10.2
+      ],
+      "text": {
+       "en": "The whole load in its own corner",
+       "es": "Toda la carga en su propia esquina"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "The noise enters through the air, between copper that is near, and through the ground they share. Separating them is free while placing; later it costs a new board.",
+    "es": "El ruido entra por el aire, entre cobres cercanos, y por la tierra que comparten. Separarlos es gratis al ubicar; después cuesta otra placa."
+   },
+   "check": {
+    "en": "Name the most sensitive net and the three noisiest ones, and look at where each one passes.",
+    "es": "Nombra la red más sensible y las tres más ruidosas, y mira por dónde pasa cada una."
+   }
+  },
+  "m10": {
+   "unit": "10-controlled-impedance-and-timing-only-where-physics-requires",
+   "title": {
+    "en": "50 Ω line",
+    "es": "Línea de 50 Ω"
+   },
+   "ask": {
+    "en": "The antenna connector J1 and the load R1 are 50 Ω. The line goes over GND, 0.18 mm below. What is wrong?",
+    "es": "El conector J1 y la carga R1 son de 50 Ω. La línea va sobre GND, a 0,18 mm. ¿Qué está mal?"
+   },
+   "options": [
+    {
+     "en": "The line is too short",
+     "es": "La línea es muy corta"
+    },
+    {
+     "en": "The line is too thin for 50 Ω",
+     "es": "La línea es muy delgada para 50 Ω"
+    },
+    {
+     "en": "There are vias on both sides",
+     "es": "Hay vías a los dos lados"
+    }
+   ],
+   "answer": 1,
+   "hint": {
+    "en": "On this stackup KiCad calculates 0.35 mm for 50 Ω.",
+    "es": "Con este apilado, KiCad calcula 0,35 mm para 50 Ω."
+   },
+   "wrong": {
+    "after": {
+     "state": "m10-wrong",
+     "view": "front",
+     "crop": [
+      99.0,
+      99.0,
+      28.0,
+      18.0
+     ]
+    },
+    "alt": {
+     "en": "RF line that is too thin",
+     "es": "Línea de RF demasiado delgada"
+    },
+    "marks": [
+     {
+      "at": [
+       105.6,
+       107.2,
+       11.6,
+       1.6
+      ],
+      "text": {
+       "en": "0.15 mm: about 80 Ω",
+       "es": "0,15 mm: unos 80 Ω"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m10-right",
+     "view": "front",
+     "crop": [
+      99.0,
+      99.0,
+      28.0,
+      18.0
+     ]
+    },
+    "alt": {
+     "en": "RF line with its calculated width",
+     "es": "Línea de RF con el ancho calculado"
+    },
+    "marks": [
+     {
+      "at": [
+       105.6,
+       107.2,
+       11.6,
+       1.6
+      ],
+      "text": {
+       "en": "0.35 mm: about 50 Ω",
+       "es": "0,35 mm: unos 50 Ω"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "From 50 to 80 Ω about 23 % of the wave's voltage is reflected. The impedances are calculated, not measured: the maker confirms them with its own stackup.",
+    "es": "Al pasar de 50 a 80 Ω se refleja cerca del 23 % de la tensión de la onda. Las impedancias son calculadas, no medidas: la fábrica las confirma con su apilado."
+   },
+   "check": {
+    "en": "For each controlled line write its impedance, its reference layer and the stackup used.",
+    "es": "Por cada línea controlada anota su impedancia, su capa de referencia y el apilado usado."
+   }
+  },
+  "m11": {
+   "unit": "11-protection-placed-on-the-transient-current-path",
+   "title": {
+    "en": "Protection on the way",
+    "es": "Protección en el camino"
+   },
+   "ask": {
+    "en": "D1 is a TVS: it clamps the spikes that come in through the cable at J1. Why does it not protect U1 here?",
+    "es": "D1 es un TVS: recorta los picos que entran por el cable de J1. ¿Por qué aquí no protege a U1?"
+   },
+   "options": [
+    {
+     "en": "The spike reaches U1 before D1",
+     "es": "El pico llega a U1 antes que a D1"
+    },
+    {
+     "en": "D1 should go after U1's output",
+     "es": "D1 debería ir a la salida de U1"
+    },
+    {
+     "en": "D1 is upside down",
+     "es": "D1 está al revés"
+    }
+   ],
+   "answer": 0,
+   "hint": {
+    "en": "Walk with the spike: enter through J1 and see what you meet first.",
+    "es": "Camina con el pico: entra por J1 y mira qué encuentras primero."
+   },
+   "wrong": {
+    "after": {
+     "state": "m11-wrong",
+     "view": "front",
+     "crop": [
+      99,
+      97,
+      36,
+      21
+     ]
+    },
+    "alt": {
+     "en": "A protection diode at the end of a branch",
+     "es": "Un diodo de protección al final de una rama"
+    },
+    "marks": [
+     {
+      "at": [
+       115.2,
+       104,
+       7.4,
+       4.2
+      ],
+      "text": {
+       "en": "C1 and U1: the spike arrives here first",
+       "es": "C1 y U1: el pico llega aquí primero"
+      }
+     },
+     {
+      "at": [
+       113.8,
+       111,
+       11.6,
+       4
+      ],
+      "text": {
+       "en": "D1, at the end of a thin branch",
+       "es": "D1, al final de una rama delgada"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m11-right",
+     "view": "front",
+     "crop": [
+      99,
+      97,
+      36,
+      21
+     ]
+    },
+    "alt": {
+     "en": "The protection diode between the connector and the regulator",
+     "es": "El diodo de protección entre el conector y el regulador"
+    },
+    "marks": [
+     {
+      "at": [
+       109.4,
+       102.6,
+       4.4,
+       8.8
+      ],
+      "text": {
+       "en": "D1 on the way, with three vias to GND",
+       "es": "D1 en el camino, con tres vías a GND"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "The branch's inductance holds the current back, and meanwhile the voltage rises at U1. The protector goes first, with a short way to GND.",
+    "es": "La inductancia de la rama frena la corriente, y mientras tanto la tensión sube en U1. El protector va primero, con un camino corto a GND."
+   },
+   "check": {
+    "en": "At each connector that leaves the box, draw the way of the spike up to GND.",
+    "es": "En cada conector que sale de la caja, dibuja el camino del pico hasta GND."
+   }
+  },
+  "m12": {
+   "unit": "12-thermal-design-follows-the-heat-path",
+   "title": {
+    "en": "The way out of the heat",
+    "es": "La salida del calor"
+   },
+   "ask": {
+    "en": "U1 drives two motors and gets hot. Its heat goes out through the large pad underneath. What is missing?",
+    "es": "U1 maneja dos motores y se calienta. Su calor sale por el pad grande de abajo. ¿Qué falta?"
+   },
+   "options": [
+    {
+     "en": "A larger J1",
+     "es": "Un J1 más grande"
+    },
+    {
+     "en": "Thinner motor tracks",
+     "es": "Pistas de motor más delgadas"
+    },
+    {
+     "en": "Vias that take the heat to the copper below",
+     "es": "Vías que lleven el calor al cobre de abajo"
+    }
+   ],
+   "answer": 2,
+   "hint": {
+    "en": "On top, the pins leave very little copper around that pad.",
+    "es": "Arriba, los pines dejan muy poco cobre alrededor de ese pad."
+   },
+   "wrong": {
+    "after": {
+     "state": "m12-wrong",
+     "view": "front",
+     "crop": [
+      99.0,
+      99.0,
+      43.0,
+      28.0
+     ]
+    },
+    "alt": {
+     "en": "Motor driver with its thermal pad without vias",
+     "es": "Controlador de motor con su pad térmico sin vías"
+    },
+    "marks": [
+     {
+      "at": [
+       114.9,
+       109.9,
+       4.2,
+       6.2
+      ],
+      "text": {
+       "en": "The pad, with no way down",
+       "es": "El pad, sin camino hacia abajo"
+      }
+     }
+    ],
+    "phone": [
+     106,
+     103,
+     24,
+     20
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m12-right",
+     "view": "front",
+     "crop": [
+      99.0,
+      99.0,
+      43.0,
+      28.0
+     ]
+    },
+    "alt": {
+     "en": "The same driver with sixteen thermal vias",
+     "es": "El mismo controlador con dieciséis vías térmicas"
+    },
+    "marks": [
+     {
+      "at": [
+       114.9,
+       109.9,
+       4.2,
+       6.2
+      ],
+      "text": {
+       "en": "Sixteen 0.3 mm vias, outside the solder",
+       "es": "Dieciséis vías de 0,3 mm, fuera de la soldadura"
+      }
+     }
+    ],
+    "phone": [
+     106,
+     103,
+     24,
+     20
+    ]
+   },
+   "why": {
+    "en": "The bottom plane is the largest radiator of the board, and FR-4 conducts heat about a thousand times worse than copper. How many degrees it drops must be measured.",
+    "es": "El plano de abajo es el mayor disipador de la placa, y el FR-4 conduce el calor unas mil veces peor que el cobre. Cuántos grados baja hay que medirlo."
+   },
+   "check": {
+    "en": "Follow the heat as if it were current: chip, pad, vias, plane, air. Note where you will measure.",
+    "es": "Sigue el calor como si fuera corriente: chip, pad, vías, plano, aire. Anota dónde vas a medir."
+   }
+  },
+  "m13": {
+   "unit": "13-manufacturing-and-assembly-constraints-reviewed-explicitly",
+   "title": {
+    "en": "Even heat when soldering",
+    "es": "Calor parejo al soldar"
+   },
+   "ask": {
+    "en": "C1 is tiny, a 0402. In the oven its two pads must melt together. What prevents it?",
+    "es": "C1 es muy chico, un 0402. En el horno sus dos pads tienen que fundirse a la vez. ¿Qué lo impide?"
+   },
+   "options": [
+    {
+     "en": "Its bottom pad is merged with all the GND copper",
+     "es": "Su pad de abajo está fundido con todo el cobre GND"
+    },
+    {
+     "en": "Its top pad has a track",
+     "es": "Su pad de arriba tiene una pista"
+    },
+    {
+     "en": "It is close to U1",
+     "es": "Está cerca de U1"
+    }
+   ],
+   "answer": 0,
+   "hint": {
+    "en": "Compare how much copper touches each pad of C1.",
+    "es": "Compara cuánto cobre toca cada pad de C1."
+   },
+   "wrong": {
+    "after": {
+     "state": "m13-wrong",
+     "view": "front",
+     "crop": [
+      112.4,
+      101,
+      12.4,
+      9.4
+     ]
+    },
+    "alt": {
+     "en": "A small capacitor with a pad joined whole to the zone",
+     "es": "Un capacitor chico con un pad unido entero a la zona"
+    },
+    "marks": [
+     {
+      "at": [
+       118.8,
+       105.3,
+       1.6,
+       1.2
+      ],
+      "text": {
+       "en": "The pad gives its heat to the whole zone",
+       "es": "El pad entrega su calor a toda la zona"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m13-right",
+     "view": "front",
+     "crop": [
+      112.4,
+      101,
+      12.4,
+      9.4
+     ]
+    },
+    "alt": {
+     "en": "The same pad joined through thermal spokes",
+     "es": "El mismo pad unido por radios térmicos"
+    },
+    "marks": [
+     {
+      "at": [
+       118.6,
+       105.2,
+       2,
+       1.6
+      ],
+      "text": {
+       "en": "Thin spokes: thermal relief",
+       "es": "Radios delgados: alivio térmico"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "The pad that melts first pulls the part, and it can end standing up: a tombstone. DRC accepts both boards; whoever assembles it does not.",
+    "es": "El pad que se funde primero tira de la pieza, que puede quedar parada: el efecto lápida. El DRC acepta las dos placas; quien la arma, no."
+   },
+   "check": {
+    "en": "Review the assembly apart from DRC: thermal relief, paste, mask and orientation.",
+    "es": "Revisa el armado aparte del DRC: alivios térmicos, pasta, máscara y orientación."
+   }
+  },
+  "m14": {
+   "unit": "14-test-points-and-debug-access-planned-before-the-board-arrives",
+   "title": {
+    "en": "Where to measure",
+    "es": "Dónde medir"
+   },
+   "ask": {
+    "en": "The board arrives and the sensor does not answer. You have a two-channel oscilloscope. What did we forget?",
+    "es": "Llega la placa y el sensor no responde. Tienes un osciloscopio de dos canales. ¿Qué se nos olvidó?"
+   },
+   "options": [
+    {
+     "en": "A power LED for each chip",
+     "es": "Un LED de encendido por chip"
+    },
+    {
+     "en": "A place to touch SDA, SCL and GND",
+     "es": "Un lugar para tocar SDA, SCL y GND"
+    },
+    {
+     "en": "A second I²C connector",
+     "es": "Un segundo conector I²C"
+    }
+   ],
+   "answer": 1,
+   "hint": {
+    "en": "Where would you put the probe's tip?",
+    "es": "¿Dónde pondrías la punta de la sonda?"
+   },
+   "wrong": {
+    "after": {
+     "state": "m14-wrong",
+     "view": "front",
+     "crop": [
+      99.0,
+      99.0,
+      38.0,
+      26.0
+     ]
+    },
+    "alt": {
+     "en": "A board without test points",
+     "es": "Una placa sin puntos de prueba"
+    },
+    "marks": [
+     {
+      "at": [
+       121.4,
+       111.2,
+       4.2,
+       3.8
+      ],
+      "text": {
+       "en": "The sensor's pins: 0.5 mm from one to the next",
+       "es": "Los pines del sensor: a 0,5 mm uno del otro"
+      }
+     }
+    ],
+    "phone": [
+     112,
+     104,
+     24,
+     19
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m14-right",
+     "view": "front",
+     "crop": [
+      99.0,
+      99.0,
+      38.0,
+      26.0
+     ]
+    },
+    "alt": {
+     "en": "The same board with three test points",
+     "es": "La misma placa con tres puntos de prueba"
+    },
+    "marks": [
+     {
+      "at": [
+       118.2,
+       107,
+       3.6,
+       3.3
+      ],
+      "text": {
+       "en": "TP1: SDA",
+       "es": "TP1: SDA"
+      }
+     },
+     {
+      "at": [
+       118.2,
+       115.8,
+       3.6,
+       3.3
+      ],
+      "text": {
+       "en": "TP2: SCL",
+       "es": "TP2: SCL"
+      }
+     },
+     {
+      "at": [
+       123.2,
+       117,
+       3.6,
+       3.3
+      ],
+      "text": {
+       "en": "TP3: GND, beside them",
+       "es": "TP3: GND, al lado"
+      }
+     }
+    ],
+    "phone": [
+     112,
+     104,
+     24,
+     19
+    ]
+   },
+   "why": {
+    "en": "Holding a probe on a 0.5 mm pin ends in a short circuit. Three 1.5 mm pads cost nothing before ordering.",
+    "es": "Sostener una punta sobre un pin de 0,5 mm termina en cortocircuito. Tres pads de 1,5 mm no cuestan nada antes de pedir la placa."
+   },
+   "check": {
+    "en": "Write the bring-up sheet first, and mark on the board where each measurement is taken.",
+    "es": "Escribe antes la hoja de primera puesta en marcha y marca en la placa dónde se toma cada medida."
+   }
+  },
+  "m15": {
+   "unit": "15-final-review-includes-the-actual-release-outputs",
+   "title": {
+    "en": "What goes to the factory",
+    "es": "Lo que se envía a la fábrica"
+   },
+   "ask": {
+    "en": "This is the front of the Gerber files in the folder release/RevB. What tells you not to send them?",
+    "es": "Este es el frente de los Gerber de la carpeta release/RevB. ¿Qué te dice que no los envíes?"
+   },
+   "options": [
+    {
+     "en": "C1 has no value printed",
+     "es": "C1 no tiene el valor impreso"
+    },
+    {
+     "en": "The connector has a square pin",
+     "es": "El conector tiene un pin cuadrado"
+    },
+    {
+     "en": "The board says Rev A",
+     "es": "La placa dice Rev A"
+    }
+   ],
+   "answer": 2,
+   "hint": {
+    "en": "Read everything that is printed on the board.",
+    "es": "Lee todo lo que está impreso en la placa."
+   },
+   "wrong": {
+    "after": {
+     "state": "m15-wrong",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      28,
+      18
+     ]
+    },
+    "alt": {
+     "en": "Files of revision B whose board says Rev A",
+     "es": "Archivos de la revisión B cuya placa dice Rev A"
+    },
+    "marks": [
+     {
+      "at": [
+       118.8,
+       113,
+       5.6,
+       2.4
+      ],
+      "text": {
+       "en": "Rev A in a folder called RevB",
+       "es": "Rev A en una carpeta llamada RevB"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "m15-right",
+     "view": "front",
+     "crop": [
+      99,
+      99,
+      28,
+      18
+     ]
+    },
+    "alt": {
+     "en": "Files and board with the same revision",
+     "es": "Archivos y placa con la misma revisión"
+    },
+    "marks": [
+     {
+      "at": [
+       118.8,
+       113,
+       5.6,
+       2.4
+      ],
+      "text": {
+       "en": "The board and its folder say the same",
+       "es": "La placa y su carpeta dicen lo mismo"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "Either the text was not updated, or these are the old files. From outside nobody can know, and the boards arrive just the same.",
+    "es": "O no se actualizó el texto, o son los archivos viejos. Desde afuera nadie puede saberlo, y las placas llegan igual."
+   },
+   "check": {
+    "en": "Open the exported files, not the editor. Have somebody else compare them with the schematic, the BOM and the revision.",
+    "es": "Abre los archivos exportados, no el editor. Que otra persona los compare con el esquemático, la BOM y la revisión."
+   }
+  },
+  "c01": {
+   "unit": "case-1-mcu-resets-when-the-motor-starts",
+   "title": {
+    "en": "The MCU resets when the motor starts",
+    "es": "El micro se reinicia al arrancar el motor"
+   },
+   "ask": {
+    "en": "J2 is a 2 A motor, switched by Q1. When it starts, U1 resets. What do you see on the board?",
+    "es": "J2 es un motor de 2 A que conmuta Q1. Al arrancar, U1 se reinicia. ¿Qué ves en la placa?"
+   },
+   "options": [
+    {
+     "en": "The motor returns through the thin GND track of U1",
+     "es": "El motor vuelve por la pista GND delgada de U1"
+    },
+    {
+     "en": "C2 is too large",
+     "es": "C2 es demasiado grande"
+    },
+    {
+     "en": "Q1 is too close to J2",
+     "es": "Q1 está muy cerca de J2"
+    }
+   ],
+   "answer": 0,
+   "hint": {
+    "en": "Follow the motor's current back from Q1 to J1.",
+    "es": "Sigue la corriente del motor de vuelta, de Q1 a J1."
+   },
+   "wrong": {
+    "after": {
+     "state": "c01-wrong",
+     "view": "front",
+     "crop": [
+      99,
+      97,
+      42,
+      26
+     ]
+    },
+    "alt": {
+     "en": "The motor's return through the microcontroller's ground",
+     "es": "El retorno del motor por la tierra del microcontrolador"
+    },
+    "marks": [
+     {
+      "at": [
+       104.4,
+       110.6,
+       2.4,
+       8.2
+      ],
+      "text": {
+       "en": "0.3 mm for 2 A",
+       "es": "0,3 mm para 2 A"
+      }
+     },
+     {
+      "at": [
+       110.4,
+       116.2,
+       16.6,
+       4.2
+      ],
+      "text": {
+       "en": "The motor's return passes through U1's GND",
+       "es": "El retorno del motor pasa por el GND de U1"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "c01-right",
+     "view": "front",
+     "crop": [
+      99,
+      97,
+      42,
+      26
+     ]
+    },
+    "alt": {
+     "en": "The motor's return apart and wide",
+     "es": "El retorno del motor aparte y ancho"
+    },
+    "marks": [
+     {
+      "at": [
+       104.2,
+       119,
+       23.2,
+       2.4
+      ],
+      "text": {
+       "en": "1 mm wide return, straight to J1",
+       "es": "Retorno de 1 mm de ancho, directo a J1"
+      }
+     },
+     {
+      "at": [
+       110.6,
+       116.8,
+       1.8,
+       2.2
+      ],
+      "text": {
+       "en": "U1's own branch",
+       "es": "La rama propia de U1"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "When the motor starts, that track rises above 0 V and U1 sees less supply. Changing the code does not fix it.",
+    "es": "Cuando arranca el motor, esa pista sube sobre 0 V y U1 ve menos alimentación. Cambiar el código no lo arregla."
+   },
+   "check": {
+    "en": "Measure the supply at U1's pins, between VCC and its own GND, while the motor starts.",
+    "es": "Mide la alimentación en los pines de U1, entre VCC y su propio GND, mientras arranca el motor."
+   }
+  },
+  "c02": {
+   "unit": "case-2-adc-becomes-noisy-when-pwm-is-enabled",
+   "title": {
+    "en": "The ADC gets noisy with PWM",
+    "es": "El ADC se ensucia con el PWM"
+   },
+   "ask": {
+    "en": "PWM only passes by, from J3 to J4. When it is on, the sensor's reading at IN trembles. Where does it enter?",
+    "es": "El PWM solo va de paso, de J3 a J4. Al encenderlo, la lectura del sensor en IN tiembla. ¿Por dónde entra?"
+   },
+   "options": [
+    {
+     "en": "Through the SPI connector",
+     "es": "Por el conector SPI"
+    },
+    {
+     "en": "Where PWM runs beside IN",
+     "es": "Donde el PWM corre junto a IN"
+    },
+    {
+     "en": "Through the voltage reference",
+     "es": "Por la referencia de tensión"
+    }
+   ],
+   "answer": 1,
+   "hint": {
+    "en": "Look between J1 and R1.",
+    "es": "Mira entre J1 y R1."
+   },
+   "wrong": {
+    "after": {
+     "state": "c02-wrong",
+     "view": "front",
+     "crop": [
+      99.0,
+      101.0,
+      44.0,
+      22.0
+     ]
+    },
+    "alt": {
+     "en": "A PWM track beside the sensor's input",
+     "es": "Una pista PWM junto a la entrada del sensor"
+    },
+    "marks": [
+     {
+      "at": [
+       104.9,
+       111.7,
+       7.2,
+       1.8
+      ],
+      "text": {
+       "en": "PWM and IN, 0.3 mm apart along 6 mm",
+       "es": "PWM e IN, a 0,3 mm durante 6 mm"
+      }
+     }
+    ],
+    "phone": [
+     99,
+     104,
+     26,
+     18
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "c02-right",
+     "view": "front",
+     "crop": [
+      99.0,
+      101.0,
+      44.0,
+      22.0
+     ]
+    },
+    "alt": {
+     "en": "The PWM track along the edge of the board",
+     "es": "La pista PWM por el borde de la placa"
+    },
+    "marks": [
+     {
+      "at": [
+       102.4,
+       118.2,
+       30.6,
+       2.6
+      ],
+      "text": {
+       "en": "PWM along the edge, with GND in between",
+       "es": "El PWM por el borde, con GND de por medio"
+      }
+     },
+     {
+      "at": [
+       104.9,
+       111.7,
+       7.2,
+       1.8
+      ],
+      "text": {
+       "en": "IN alone",
+       "es": "IN sin compañía"
+      }
+     }
+    ],
+    "phone": [
+     99,
+     104,
+     26,
+     18
+    ]
+   },
+   "why": {
+    "en": "Each PWM edge pushes charge through the capacitance between both tracks. It enters before the filter's capacitor, where the sensor is weak.",
+    "es": "Cada flanco del PWM empuja carga por la capacidad que hay entre las dos pistas. Entra antes del capacitor del filtro, donde el sensor es débil."
+   },
+   "check": {
+    "en": "Compare the reading with PWM on and off. If it changes, look at who runs beside the sensor.",
+    "es": "Compara la lectura con el PWM encendido y apagado. Si cambia, mira quién corre junto al sensor."
+   }
+  },
+  "c03": {
+   "unit": "case-3-i-2c-works-on-the-bench-but-fails-with-a-longer-cable",
+   "title": {
+    "en": "I²C fails with a longer cable",
+    "es": "El I²C falla con un cable más largo"
+   },
+   "ask": {
+    "en": "On the bench it worked. With 2 m of cable at J1, 400 kHz fails. The notes give the capacitance. What do you change?",
+    "es": "En la mesa funcionaba. Con 2 m de cable en J1, a 400 kHz falla. Las notas dan la capacidad. ¿Qué cambias?"
+   },
+   "options": [
+    {
+     "en": "The sensor's address",
+     "es": "La dirección del sensor"
+    },
+    {
+     "en": "C1, for a larger one",
+     "es": "C1, por uno más grande"
+    },
+    {
+     "en": "R1 and R2: 10 kΩ is too much for that bus",
+     "es": "R1 y R2: 10 kΩ es mucho para ese bus"
+    }
+   ],
+   "answer": 2,
+   "hint": {
+    "en": "The rise time is 0.85 × R × C, and at 400 kHz it cannot be above 300 ns.",
+    "es": "El tiempo de subida es 0,85 × R × C, y a 400 kHz no puede pasar de 300 ns."
+   },
+   "wrong": {
+    "after": {
+     "state": "c03-wrong",
+     "view": "schematic",
+     "crop": [
+      15,
+      32,
+      122,
+      100
+     ]
+    },
+    "alt": {
+     "en": "I²C bus with 10 kΩ pull-ups",
+     "es": "Bus I²C con pull-ups de 10 kΩ"
+    },
+    "marks": [
+     {
+      "at": [
+       34.5,
+       111,
+       13,
+       12
+      ],
+      "text": {
+       "en": "10k with 250 pF: 2.1 µs",
+       "es": "10k con 250 pF: 2,1 µs"
+      }
+     },
+     {
+      "at": [
+       52.5,
+       111,
+       13,
+       12
+      ],
+      "text": {
+       "en": "The same in SCL",
+       "es": "Lo mismo en SCL"
+      }
+     }
+    ],
+    "phone": [
+     20,
+     100,
+     50,
+     30
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "c03-right",
+     "view": "schematic",
+     "crop": [
+      15,
+      32,
+      122,
+      100
+     ]
+    },
+    "alt": {
+     "en": "The same bus with 1.2 kΩ pull-ups",
+     "es": "El mismo bus con pull-ups de 1,2 kΩ"
+    },
+    "marks": [
+     {
+      "at": [
+       34.5,
+       111,
+       13,
+       12
+      ],
+      "text": {
+       "en": "1k2 with 250 pF: 254 ns",
+       "es": "1k2 con 250 pF: 254 ns"
+      }
+     },
+     {
+      "at": [
+       52.5,
+       111,
+       13,
+       12
+      ],
+      "text": {
+       "en": "Each chip sinks 2.4 mA, below its 3 mA",
+       "es": "Cada chip absorbe 2,4 mA, bajo sus 3 mA"
+      }
+     }
+    ],
+    "phone": [
+     20,
+     100,
+     50,
+     30
+    ]
+   },
+   "why": {
+    "en": "The cable adds capacitance, and the pull-up charges it. There is also a floor: below 967 Ω the chips cannot pull the line low. For more metres, use another bus.",
+    "es": "El cable suma capacidad, y el pull-up la carga. También hay un mínimo: bajo 967 Ω los chips no pueden bajar la línea. Para más metros, usa otro bus."
+   },
+   "check": {
+    "en": "Measure the rise time, from 30 to 70 %, at the far end of the cable. 100 pF per metre is an assumption.",
+    "es": "Mide el tiempo de subida, de 30 a 70 %, en la punta lejana del cable. 100 pF por metro es una suposición."
+   }
+  },
+  "c04": {
+   "unit": "case-4-board-draws-excessive-current-at-first-power",
+   "title": {
+    "en": "Too much current at first power",
+    "es": "Demasiada corriente al encender"
+   },
+   "ask": {
+    "en": "At first power the supply goes to its current limit. C1 is an electrolytic capacitor. What do you see?",
+    "es": "Al encender por primera vez, la fuente llega a su límite de corriente. C1 es un capacitor electrolítico. ¿Qué ves?"
+   },
+   "options": [
+    {
+     "en": "C1 is reversed: its + goes to GND",
+     "es": "C1 está al revés: su + va a GND"
+    },
+    {
+     "en": "The 5 V track is short",
+     "es": "La pista de 5 V es corta"
+    },
+    {
+     "en": "J2 has no fuse",
+     "es": "J2 no tiene fusible"
+    }
+   ],
+   "answer": 0,
+   "hint": {
+    "en": "Look for the + sign and see where that pad goes.",
+    "es": "Busca el signo + y mira a dónde va ese pad."
+   },
+   "wrong": {
+    "after": {
+     "state": "c04-wrong",
+     "view": "front",
+     "crop": [
+      99,
+      97,
+      32,
+      18
+     ]
+    },
+    "alt": {
+     "en": "An electrolytic capacitor with its polarity reversed",
+     "es": "Un capacitor electrolítico con la polaridad invertida"
+    },
+    "marks": [
+     {
+      "at": [
+       113.4,
+       103.6,
+       5,
+       4.4
+      ],
+      "text": {
+       "en": "The + side, with its via to GND",
+       "es": "El lado +, con su vía a GND"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "c04-right",
+     "view": "front",
+     "crop": [
+      99,
+      97,
+      32,
+      18
+     ]
+    },
+    "alt": {
+     "en": "The same capacitor with the right polarity",
+     "es": "El mismo capacitor con la polaridad correcta"
+    },
+    "marks": [
+     {
+      "at": [
+       113.4,
+       103.6,
+       5,
+       4.4
+      ],
+      "text": {
+       "en": "The + side, joined to 5 V",
+       "es": "El lado +, unido a 5 V"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "In the schematic its two pins were swapped. ERC and DRC give 0: for them a capacitor has no sides. A reversed electrolytic heats up and can burst.",
+    "es": "En el esquemático se cambiaron sus dos pines. El ERC y el DRC dan 0: para ellos un capacitor no tiene lados. Un electrolítico al revés se calienta y puede reventar."
+   },
+   "check": {
+    "en": "Do not insist with the power. Limit the current, measure the resistance to GND with it off, and check the polarities.",
+    "es": "No insistas con el encendido. Limita la corriente, mide la resistencia a GND sin energía y revisa las polaridades."
+   }
+  },
+  "c05": {
+   "unit": "case-5-usb-differential-link-is-intermittent",
+   "title": {
+    "en": "USB fails now and then",
+    "es": "El USB falla a ratos"
+   },
+   "ask": {
+    "en": "The computer sees the board, loses it and finds it again. This is the USB pair, from the protector U1 to U2. What is wrong?",
+    "es": "El computador ve la placa, la pierde y la vuelve a encontrar. Este es el par USB, del protector U1 a U2. ¿Qué está mal?"
+   },
+   "options": [
+    {
+     "en": "U1 is in the middle of the pair",
+     "es": "U1 está en medio del par"
+    },
+    {
+     "en": "The two tracks separate on the way",
+     "es": "Las dos pistas se separan en el camino"
+    },
+    {
+     "en": "The pair has GND on both sides",
+     "es": "El par tiene GND a los dos lados"
+    }
+   ],
+   "answer": 1,
+   "hint": {
+    "en": "The two tracks should look like a railway.",
+    "es": "Las dos pistas deberían verse como una vía de tren."
+   },
+   "wrong": {
+    "after": {
+     "state": "c05-wrong",
+     "view": "front",
+     "crop": [
+      108,
+      103,
+      20,
+      14
+     ]
+    },
+    "alt": {
+     "en": "A USB pair whose tracks separate",
+     "es": "Un par USB cuyas pistas se separan"
+    },
+    "marks": [
+     {
+      "at": [
+       116.2,
+       110,
+       6.6,
+       4.2
+      ],
+      "text": {
+       "en": "D− leaves D+ and comes back",
+       "es": "D− se aleja de D+ y vuelve"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "c05-right",
+     "view": "front",
+     "crop": [
+      108,
+      103,
+      20,
+      14
+     ]
+    },
+    "alt": {
+     "en": "The USB pair together from end to end",
+     "es": "El par USB junto de punta a punta"
+    },
+    "marks": [
+     {
+      "at": [
+       116.2,
+       109.8,
+       6.6,
+       2.4
+      ],
+      "text": {
+       "en": "Together all the way",
+       "es": "Juntas todo el camino"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "Where they separate, the 90 Ω of the pair change and D− is longer. At 12 Mbit/s it is often forgiven; at 480 Mbit/s it is not. That is why it fails now and then.",
+    "es": "Donde se separan cambian los 90 Ω del par, y D− queda más larga. A 12 Mbit/s muchas veces se perdona; a 480 Mbit/s, no. Por eso falla a ratos."
+   },
+   "check": {
+    "en": "Route the pair with the tool for pairs, and look at it alone, from end to end, over its plane.",
+    "es": "Traza el par con la herramienta de pares y míralo solo, de punta a punta, sobre su plano."
+   }
+  },
+  "c06": {
+   "unit": "case-6-regulator-rings-strongly",
+   "title": {
+    "en": "The regulator rings",
+    "es": "El regulador oscila en cada flanco"
+   },
+   "ask": {
+    "en": "The capacitors are well placed, and even so the regulator radiates. SW is the net between U1 and L1. What is wrong?",
+    "es": "Los capacitores están bien puestos y aun así el regulador irradia. SW es la red entre U1 y L1. ¿Qué está mal?"
+   },
+   "options": [
+    {
+     "en": "L1 is on top of the copper",
+     "es": "L1 está sobre el cobre"
+    },
+    {
+     "en": "The output capacitors share GND",
+     "es": "Los capacitores de salida comparten GND"
+    },
+    {
+     "en": "SW has far more copper than it needs",
+     "es": "SW tiene mucho más cobre del que necesita"
+    }
+   ],
+   "answer": 2,
+   "hint": {
+    "en": "Look at the size of the copper that reaches L1's left pad.",
+    "es": "Mira el tamaño del cobre que llega al pad izquierdo de L1."
+   },
+   "wrong": {
+    "after": {
+     "state": "c06-wrong",
+     "view": "front",
+     "crop": [
+      99.0,
+      97.0,
+      52.0,
+      32.0
+     ]
+    },
+    "alt": {
+     "en": "Regulator with a huge switching node",
+     "es": "Regulador con un nodo de conmutación enorme"
+    },
+    "marks": [
+     {
+      "at": [
+       109.6,
+       98.7,
+       18.2,
+       13
+      ],
+      "text": {
+       "en": "SW: 24 V up and down in nanoseconds, in 2 cm²",
+       "es": "SW: 24 V que suben y bajan en nanosegundos, en 2 cm²"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "c06-right",
+     "view": "front",
+     "crop": [
+      99.0,
+      97.0,
+      52.0,
+      32.0
+     ]
+    },
+    "alt": {
+     "en": "Regulator with a small switching node",
+     "es": "Regulador con un nodo de conmutación chico"
+    },
+    "marks": [
+     {
+      "at": [
+       121.3,
+       103.4,
+       5,
+       9.2
+      ],
+      "text": {
+       "en": "SW: only from U1 to L1",
+       "es": "SW: solo de U1 a L1"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "That copper is a plate of a capacitor towards everything near it. The heat goes out through GND and VIN, which do not move, not through SW.",
+    "es": "Ese cobre es la placa de un capacitor hacia todo lo que tiene cerca. El calor sale por GND y VIN, que no se mueven, no por SW."
+   },
+   "check": {
+    "en": "First measure with a short ground spring: a long probe lead rings by itself.",
+    "es": "Mide primero con un resorte de tierra corto: una sonda con cable largo oscila sola."
+   }
+  },
+  "c07": {
+   "unit": "case-7-assembly-house-reports-rotated-parts",
+   "title": {
+    "en": "Rotated parts",
+    "es": "Piezas giradas"
+   },
+   "ask": {
+    "en": "The assembler sends this preview. The thick box is U1 as your position file places it; the dot is its pin 1. What do you answer?",
+    "es": "La armaduría manda esta vista previa. El recuadro grueso es U1 según tu archivo de posiciones; el punto es su pin 1. ¿Qué respondes?"
+   },
+   "options": [
+    {
+     "en": "Stop: U1 is turned 90°",
+     "es": "Alto: U1 está girado 90°"
+    },
+    {
+     "en": "Go on: the centre matches",
+     "es": "Sigan: el centro coincide"
+    },
+    {
+     "en": "Stop: U1 is on the wrong side",
+     "es": "Alto: U1 está en la cara equivocada"
+    }
+   ],
+   "answer": 0,
+   "hint": {
+    "en": "In the thin drawing, the cut corner marks pin 1. Compare it with the dot.",
+    "es": "En el dibujo delgado, la esquina cortada marca el pin 1. Compárala con el punto."
+   },
+   "wrong": {
+    "after": {
+     "state": "c07-wrong",
+     "view": "notes",
+     "crop": [
+      107.6,
+      102.6,
+      12.8,
+      10.8
+     ]
+    },
+    "alt": {
+     "en": "Preview with the chip turned",
+     "es": "Vista previa con el chip girado"
+    },
+    "marks": [
+     {
+      "at": [
+       111.1,
+       104.7,
+       1.8,
+       1.8
+      ],
+      "text": {
+       "en": "Pin 1 on the board",
+       "es": "Pin 1 en la placa"
+      }
+     },
+     {
+      "at": [
+       111,
+       108.9,
+       1.8,
+       1.8
+      ],
+      "text": {
+       "en": "Pin 1 in the file: turned 90°",
+       "es": "Pin 1 en el archivo: girado 90°"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "c07-right",
+     "view": "notes",
+     "crop": [
+      107.6,
+      102.6,
+      12.8,
+      10.8
+     ]
+    },
+    "alt": {
+     "en": "Preview with the chip in its place",
+     "es": "Vista previa con el chip en su lugar"
+    },
+    "marks": [
+     {
+      "at": [
+       111.2,
+       104.7,
+       2.2,
+       2.2
+      ],
+      "text": {
+       "en": "Both pin 1 match",
+       "es": "Los dos pines 1 coinciden"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "Each library decides which way is 0°. The board is fine; the file assembly/positions.csv is not. The preview is drawn from that file.",
+    "es": "Cada librería decide hacia dónde es 0°. La placa está bien; el archivo assembly/positions.csv no. La vista previa se dibuja con ese archivo."
+   },
+   "check": {
+    "en": "Ask for the preview and check pin 1 of each chip, diode and connector before approving.",
+    "es": "Pide la vista previa y revisa el pin 1 de cada chip, diodo y conector antes de aprobar."
+   }
+  },
+  "c08": {
+   "unit": "case-8-board-passes-drc-but-cannot-be-assembled",
+   "title": {
+    "en": "DRC 0, and it does not work",
+    "es": "DRC 0, y no sirve"
+   },
+   "ask": {
+    "en": "ERC 0, DRC 0. The board goes into a box and the USB-C plug comes through its wall. What is wrong?",
+    "es": "ERC 0, DRC 0. La placa va dentro de una caja y el conector USB-C entra por la pared. ¿Qué está mal?"
+   },
+   "options": [
+    {
+     "en": "The connector needs more pins",
+     "es": "Al conector le faltan pines"
+    },
+    {
+     "en": "The mouth of the connector looks into the board",
+     "es": "La boca del conector mira hacia adentro de la placa"
+    },
+    {
+     "en": "The two resistors are too far apart",
+     "es": "Las dos resistencias están muy separadas"
+    }
+   ],
+   "answer": 1,
+   "hint": {
+    "en": "Try to plug in the cable with your eyes.",
+    "es": "Trata de enchufar el cable con la mirada."
+   },
+   "wrong": {
+    "after": {
+     "state": "c08-wrong",
+     "view": "3d"
+    },
+    "alt": {
+     "en": "3D view of a USB-C connector facing inwards",
+     "es": "Vista 3D de un conector USB-C que mira hacia adentro"
+    },
+    "marks": [
+     {
+      "at": [
+       590,
+       350,
+       210,
+       270
+      ],
+      "text": {
+       "en": "The mouth, towards R1 and R2",
+       "es": "La boca, hacia R1 y R2"
+      }
+     }
+    ]
+   },
+   "right": {
+    "after": {
+     "state": "c08-right",
+     "view": "3d"
+    },
+    "alt": {
+     "en": "3D view of the USB-C connector at the board edge",
+     "es": "Vista 3D del conector USB-C en el borde de la placa"
+    },
+    "marks": [
+     {
+      "at": [
+       310,
+       440,
+       220,
+       290
+      ],
+      "text": {
+       "en": "The mouth, at the edge of the board",
+       "es": "La boca, en el borde de la placa"
+      }
+     }
+    ]
+   },
+   "why": {
+    "en": "DRC only checks the rules somebody wrote. That a cable has to get in is not one of them.",
+    "es": "El DRC solo revisa las reglas que alguien escribió. Que un cable tenga que entrar no es una de ellas."
+   },
+   "check": {
+    "en": "Open the 3D viewer and turn the board: connectors, height, screws and the wall of the box.",
+    "es": "Abre el visor 3D y gira la placa: conectores, altura, tornillos y la pared de la caja."
+   }
+  }
+ }
+}

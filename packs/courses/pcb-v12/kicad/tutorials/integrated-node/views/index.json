@@ -33,7 +33,7 @@
   },
   "c4-routed": {
    "zip": "c4-routed.zip",
-   "bytes": 226331,
+   "bytes": 226215,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -41,7 +41,7 @@
   },
   "c5-release": {
    "zip": "c5-release.zip",
-   "bytes": 392674,
+   "bytes": 392517,
    "erc": 0,
    "drc": 0,
    "board": true,
@@ -412,7 +412,7 @@
       "src": "s0-6-after.webp",
       "w": 1034,
       "h": 633,
-      "bytes": 83822
+      "bytes": 84838
      }
     },
     "marks": [
@@ -470,7 +470,7 @@
       "src": "s0-6-after.webp",
       "w": 1034,
       "h": 633,
-      "bytes": 83822
+      "bytes": 84838
      }
     },
     "marks": [

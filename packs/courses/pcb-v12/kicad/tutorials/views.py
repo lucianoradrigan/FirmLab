@@ -157,7 +157,9 @@ def pair(tutorial: str, pic: dict, views: Path, stem: str, work: Path, cache: di
 
 def build(tutorial: str) -> None:
     folder = HERE / tutorial
-    spec = json.loads((folder / "steps.json").read_text(encoding="utf-8"))
+    spec = stepkit.read_spec(folder)
+    # A tutorial has steps, each with one or two pictures; find-the-fault has cases, each wrong and right.
+    kind, parts = ("cases", ("wrong", "right")) if "cases" in spec else ("steps", ("picture", "also"))
     views = folder / "views"
     shutil.rmtree(views, ignore_errors=True)
     views.mkdir()
@@ -175,11 +177,11 @@ def build(tutorial: str) -> None:
                         "board": (source / f"{name}.kicad_pcb").exists(), "schematic": (source / f"{name}.kicad_sch").exists()}
     cache: dict = {}
     steps = {}
-    for key, step in spec["steps"].items():
-        steps[key] = {part: pair(tutorial, step[part], views, f"{key}{'' if part == 'picture' else '-also'}", work, cache)
-                      for part in ("picture", "also") if part in step}
+    for key, step in spec[kind].items():
+        steps[key] = {part: pair(tutorial, step[part], views, f"{key}{'' if part == 'picture' else f'-{part}'}", work, cache)
+                      for part in parts if part in step}
     shutil.rmtree(work)
     version = subprocess.run(["kicad-cli", "version"], capture_output=True, text=True, check=True).stdout.strip()
-    (views / "index.json").write_text(json.dumps({"kicad": version, "states": states, "steps": steps}, indent=1) + "\n")
+    (views / "index.json").write_text(json.dumps({"kicad": version, "states": states, kind: steps}, indent=1) + "\n")
     total = sum(p.stat().st_size for p in views.iterdir())
-    print(f"{tutorial}: {len(states)} states, {len(steps)} steps, {total / 1024:.0f} KB")
+    print(f"{tutorial}: {len(states)} states, {len(steps)} {kind}, {total / 1024:.0f} KB")

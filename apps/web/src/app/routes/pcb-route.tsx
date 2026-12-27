@@ -5,6 +5,8 @@ import { CALCULATORS } from "@/features/pcb/calculators";
 import { CalculatorPage, CalculatorsPage } from "@/features/pcb/CalculatorsPage";
 import { CheckPage } from "@/features/pcb/CheckPage";
 import { ExercisesPage } from "@/features/pcb/ExercisesPage";
+import { FaultsPage } from "@/features/pcb/FaultsPage";
+import { faultCasesQuery } from "@/features/pcb/fault-cases";
 import { PartWizard } from "@/features/pcb/PartWizard";
 import { PcbHome } from "@/features/pcb/PcbHome";
 import { ReferencePage } from "@/features/pcb/ReferencePage";
@@ -56,6 +58,20 @@ export function ExercisesComponent() {
     <>
       <Title page="exercises.title" />
       <ExercisesPage />
+    </>
+  );
+}
+
+export async function faultsLoader() {
+  await queryClient.ensureQueryData(faultCasesQuery);
+  return null;
+}
+
+export function FaultsComponent() {
+  return (
+    <>
+      <Title page="faults.title" />
+      <FaultsPage />
     </>
   );
 }

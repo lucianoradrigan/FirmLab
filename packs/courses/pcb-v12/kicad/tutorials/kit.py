@@ -662,6 +662,11 @@ class _Router:
                     s = pcbnew.SHAPE_POLY_SET()
                     it.TransformShapeToPolygon(s, LIB[lay], MM(grow), MM(0.01), pcbnew.ERROR_OUTSIDE)
                     self._fill(m, s)
+            if holes and it.GetClass() == "PAD" and it.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and min(it.GetSizeX(), it.GetSizeY()) < MM(1.6):
+                # A via on a solder pad takes its solder away. A thermal pad is another matter: there it is wanted.
+                s = pcbnew.SHAPE_POLY_SET()
+                it.TransformShapeToPolygon(s, LIB["F" if it.IsOnLayer(LIB["F"]) else "B"], MM(self.d.via_size[0] / 2 + 0.05), MM(0.01), pcbnew.ERROR_OUTSIDE)
+                self._fill(m, s)
             if it.HasHole() and (holes or not own):
                 hole = max(it.GetDrillSizeX(), it.GetDrillSizeY()) if it.GetClass() == "PAD" else it.GetDrillValue()
                 extra = (0.26 + self.d.via_size[1] / 2) if holes else grow + 0.05

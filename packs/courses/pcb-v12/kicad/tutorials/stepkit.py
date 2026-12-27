@@ -128,6 +128,14 @@ def zip_state(target: Path, folder: Path, name: str, files: list[Path]) -> None:
             z.writestr(info, f.read_bytes())
 
 
+def read_spec(folder: Path) -> dict:
+    """What a folder shows: a tutorial's steps.json, or the pairs of find-the-fault/cases.json."""
+    for name in ("steps.json", "cases.json"):
+        if (folder / name).exists():
+            return json.loads((folder / name).read_text(encoding="utf-8"))
+    return {"states": {}}
+
+
 def cli(*args: str) -> None:
     subprocess.run(["kicad-cli", *args], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
