@@ -566,6 +566,21 @@
       "Each satellite says its time. With the differences between four of them the receiver works out its latitude, its longitude, its height and its own clock's error.",
       "The numbers come as degrees and minutes stuck together: 5128.67 is 51 degrees and 28.67 minutes, not 51.2867 degrees. Taking them as decimals moves you tens of kilometres.",
       "Each line ends with a check. A single letter lost in the serial port moves the point to another city, and the check notices."
+    ],
+    "max30102": [
+      "With each beat a little more blood reaches the finger and absorbs light: what comes back dips by 1 or 2 %. The program follows the slow level, takes it away and looks for that dip.",
+      "The chip keeps up to 32 samples by itself, so the board can do other things and read several together. At 50 a second it fills in 0.64 s: after that, samples are lost.",
+      "This example gives no oxygen level on purpose. It comes from comparing red with infrared through a curve measured on people, and the chip's sheet has none: a number without it would look serious and would not be."
+    ],
+    "tmc2209": [
+      "It fits in the A4988's socket, but the same jumpers mean something else: with MS1 and MS2 low the A4988 makes whole steps and this one 1/8. If the motor turns eight times less than it should, look there.",
+      "The board sends 1600 pulses for each turn and the chip draws a smooth current between one and the next, up to 256 microsteps. That is why it is quiet without asking the board for more pulses.",
+      "The current is set with VREF and the module's own resistor, and it is an RMS value: with 0.11 Ω and 1.25 V, 0.88 A. The formula of the A4988 or the DRV8825 gives another number."
+    ],
+    "hy2213": [
+      "It does not compare cells: each chip looks only at its own. The one that fills first reaches 4.20 V, drains a little while the others go on, and that is how they meet at the top.",
+      "It takes 68 mA with 62 Ω. If the charger pushes 1 A, the cell keeps rising: it only levels when the current has dropped, at the end of the charge.",
+      "Different from the BQ76920, no program decides here, and it cannot tell you what it is doing. It is small and cheap, and it does one thing."
     ]
   },
   "connect": {

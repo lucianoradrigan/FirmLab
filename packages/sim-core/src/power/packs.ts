@@ -9,6 +9,9 @@ export const bleedWatts = (volts: number, ohms: number): number => (volts * volt
 /** Minutes to take `mah` off a cell at `amps`. */
 export const balanceMinutes = (mah: number, amps: number): number => (mah / 1000 / amps) * 60;
 
+/** HYCON's HY2213-BB3A: connects its resistor at 4.200 V and lets go at 4.190 V (table 1, p. 6). */
+export const HY2213 = { onV: 4.2, offV: 4.19 } as const;
+
 export interface Balancer {
   readonly ohms: number;
   /** Drains a cell above `fromV` that is `deltaV` over the lowest. */
@@ -16,6 +19,8 @@ export interface Balancer {
   readonly deltaV: number;
   /** How close they are when it stops; a tenth of `deltaV` if not given. */
   readonly endV?: number;
+  /** One chip for each cell, that compares it with nothing (HY2213): drains from `fromV` at its terminals down to this. */
+  readonly aloneToV?: number;
 }
 export interface PackOptions {
   readonly cells: readonly { readonly spec: CellSpec; readonly start: CellState }[];
@@ -47,6 +52,8 @@ export interface PackState {
   readonly cells: readonly CellState[];
   readonly bleeding: readonly boolean[];
   readonly done: boolean;
+  /** At the cells' terminals in the last step. */
+  readonly volts?: readonly number[];
 }
 export type PackStepOptions = Pick<PackOptions, "fastA" | "termA" | "watch" | "balance"> & {
   readonly specs: readonly CellSpec[];
@@ -69,7 +76,8 @@ export function packStep(o: PackStepOptions, was: PackState, dt: number): PackSt
   const lowest = Math.min(...open);
   const b = o.balance;
   // Once on, until it is level: a tenth of the threshold, or what the balancer says.
-  const bleeding = open.map((v, k) => b !== null && v >= b.fromV && v - lowest > (was.bleeding[k] ? (b.endV ?? b.deltaV / 10) : b.deltaV));
+  const alone = b?.aloneToV;
+  const bleeding = open.map((v, k) => b !== null && (alone !== undefined ? (was.volts?.[k] ?? v) >= (was.bleeding[k] ? alone : b.fromV) - 1e-9 : v >= b.fromV && v - lowest > (was.bleeding[k] ? (b.endV ?? b.deltaV / 10) : b.deltaV)));
   const bleed = open.map((v, k) => (b && bleeding[k] ? bleedAmps(v, b.ohms) : 0));
   let { done } = was;
   let amps = 0;
@@ -79,14 +87,15 @@ export function packStep(o: PackStepOptions, was: PackState, dt: number): PackSt
         ? (open.length * full - open.reduce((a, v, k) => a + v - bleed[k]! * r[k]!, 0)) / r.reduce((a, v) => a + v, 0)
         : Math.min(...open.map((v, k) => (full - v) / r[k]! + bleed[k]!));
     amps = Math.max(0, Math.min(o.fastA, limit));
-    if (amps < o.fastA && amps <= o.termA && (!bleeding.some(Boolean) || o.watch === "pack")) {
+    if (amps < o.fastA && amps <= o.termA && (!bleeding.some(Boolean) || o.watch === "pack" || alone !== undefined)) {
       done = true;
       amps = 0;
     }
   }
+  const volts = open.map((v, k) => v + (amps - bleed[k]!) * r[k]!);
   return {
-    state: { cells: was.cells.map((c, k) => stepCell(o.specs[k]!, c, amps - bleed[k]!, dt, o.ambientC).cell), bleeding, done },
-    volts: open.map((v, k) => v + (amps - bleed[k]!) * r[k]!),
+    state: { cells: was.cells.map((c, k) => stepCell(o.specs[k]!, c, amps - bleed[k]!, dt, o.ambientC).cell), bleeding, done, volts },
+    volts,
     amps,
     bleed,
   };

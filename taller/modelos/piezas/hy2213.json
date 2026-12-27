@@ -1,0 +1,477 @@
+{
+ "id": "hy2213",
+ "nombre": "Balanceador HY2213 de una celda",
+ "version": 1,
+ "modulo": "hy2213",
+ "netlist": [
+  "CELL",
+  "GND"
+ ],
+ "fisicos": [],
+ "protoboard": true,
+ "fuentes": [
+  {
+   "doc": "HYCON, HY2213, hoja de datos (DS-HY2213-V05_EN)",
+   "pagina": "12.1, p. 11",
+   "que": "SOT-23-6"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 16 × 18 mm con su transistor y una resistencia de potencia"
+  }
+ ],
+ "estado": "medidas habituales",
+ "por_verificar": [
+  "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+ ],
+ "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts.",
+ "cuerpo": [
+  "pcb"
+ ],
+ "base_y_cuerpo": 2.54,
+ "presupuesto": {
+  "kb": 150
+ },
+ "extras": {},
+ "generado": "scripts/breakout.py",
+ "texturas": {
+  "cara": {
+   "tam": [
+    384,
+    432
+   ],
+   "mm": [
+    16,
+    18
+   ],
+   "fondo": "#a3262a",
+   "dibujos": [
+    {
+     "texto": "CELL",
+     "en": [
+      6.73,
+      4.1
+     ],
+     "alto": 0.6,
+     "color": "#efeee6"
+    },
+    {
+     "texto": "GND",
+     "en": [
+      9.27,
+      4.1
+     ],
+     "alto": 0.75,
+     "color": "#efeee6"
+    },
+    {
+     "circulo": [
+      6.73,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "circulo": [
+      9.27,
+      1.7,
+      0.95
+     ],
+     "color": "#e9c46a"
+    },
+    {
+     "texto": "HY2213",
+     "en": [
+      8,
+      16.4
+     ],
+     "alto": 0.9,
+     "color": "#efeee6"
+    }
+   ]
+  }
+ },
+ "materiales": {
+  "marca": {
+   "base": "#8d9096",
+   "metalico": 0,
+   "rugosidad": 0.8
+  },
+  "pcb": {
+   "textura": "cara",
+   "metalico": 0,
+   "rugosidad": 0.55
+  }
+ },
+ "formas": [
+  {
+   "tipo": "placa",
+   "nombre": "pcb",
+   "material": "pcb",
+   "tam": [
+    16,
+    1.6,
+    18
+   ],
+   "en": [
+    0,
+    2.54,
+    0
+   ],
+   "radio": 1.0,
+   "agujeros": []
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cabezal",
+   "material": "plastico_negro",
+   "tam": [
+    5.08,
+    2.5,
+    2.5
+   ],
+   "en": [
+    0.0,
+    0.02,
+    -7.3
+   ],
+   "bisel": 0.2
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_epoxi",
+   "material": "epoxi",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      2.9,
+      1.0,
+      1.6
+     ],
+     "en": [
+      -3.4,
+      4.24,
+      0.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      2.9,
+      1.0,
+      1.6
+     ],
+     "en": [
+      1.4,
+      4.24,
+      0.0
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.5,
+      0.816
+     ],
+     "en": [
+      5.4,
+      4.14,
+      -1.4
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      6.3,
+      0.6,
+      3.2
+     ],
+     "en": [
+      0.0,
+      4.14,
+      4.0
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_metal_claro",
+   "material": "metal_claro",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -4.35,
+      4.14,
+      -1.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -4.35,
+      4.14,
+      1.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -3.4,
+      4.14,
+      -1.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -3.4,
+      4.14,
+      1.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -2.45,
+      4.14,
+      -1.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.38,
+      0.2,
+      0.6
+     ],
+     "en": [
+      -2.45,
+      4.14,
+      1.1
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.76,
+      0.2,
+      0.5
+     ],
+     "en": [
+      0.45,
+      4.14,
+      -1.05
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.76,
+      0.2,
+      0.5
+     ],
+     "en": [
+      0.45,
+      4.14,
+      1.05
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.76,
+      0.2,
+      0.5
+     ],
+     "en": [
+      2.35,
+      4.14,
+      -1.05
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      0.76,
+      0.2,
+      0.5
+     ],
+     "en": [
+      2.35,
+      4.14,
+      1.05
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      5.4,
+      4.14,
+      -1.4
+     ],
+     "giro": 0
+    },
+    {
+     "tipo": "caja",
+     "tam": [
+      1.6,
+      0.45,
+      0.8
+     ],
+     "en": [
+      5.4,
+      4.14,
+      1.2
+     ],
+     "giro": 0
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_marca",
+   "material": "marca",
+   "partes": [
+    {
+     "tipo": "cilindro",
+     "r": 0.11200000000000002,
+     "h": 0.02,
+     "en": [
+      -4.56,
+      5.24,
+      0.48
+     ],
+     "seg": 8
+    },
+    {
+     "tipo": "cilindro",
+     "r": 0.11200000000000002,
+     "h": 0.02,
+     "en": [
+      0.24,
+      5.24,
+      0.48
+     ],
+     "seg": 8
+    }
+   ]
+  },
+  {
+   "tipo": "grupo",
+   "nombre": "en_ceramico",
+   "material": "ceramico",
+   "partes": [
+    {
+     "tipo": "caja",
+     "tam": [
+      0.96,
+      0.55,
+      0.816
+     ],
+     "en": [
+      5.4,
+      4.14,
+      1.2
+     ],
+     "giro": 0
+    }
+   ]
+  }
+ ],
+ "pines": [
+  {
+   "nombre": "CELL",
+   "x": -1.27,
+   "z": -7.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      -1.27,
+      5.54,
+      -7.3
+     ],
+     [
+      -1.27,
+      -6.0,
+      -7.3
+     ]
+    ]
+   }
+  },
+  {
+   "nombre": "GND",
+   "x": 1.27,
+   "z": -7.3,
+   "y": -6.0,
+   "patita": {
+    "r": 0.32,
+    "seccion": "cuadrada",
+    "puntos": [
+     [
+      1.27,
+      5.54,
+      -7.3
+     ],
+     [
+      1.27,
+      -6.0,
+      -7.3
+     ]
+    ]
+   }
+  }
+ ]
+}

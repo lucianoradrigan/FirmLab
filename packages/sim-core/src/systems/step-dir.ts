@@ -1,6 +1,7 @@
 // Línea T, T2c.6: a NEMA 17 behind a STEP/DIR driver. The driver's figures are from its sheets: the
 // A4988 (Allegro, Table "timing": STEP high and low 1 µs each at least; supply 8–35 V; ITripMAX =
-// VREF / (8 × RS)) and the DRV8825 (TI SLVSA73: 1.9 µs each; 8.2–45 V; ICHOP = VREF / (5 × RISENSE)).
+// VREF / (8 × RS)), the DRV8825 (TI SLVSA73: 1.9 µs each; 8.2–45 V; ICHOP = VREF / (5 × RISENSE)) and
+// the TMC2209 (Trinamic, Rev. 1.09: 100 ns each, p. 63; 5.5–29 V, p. 75; 1/8 to 1/64 by MS1 and MS2, p. 14).
 // What the rotor follows is ILLUSTRATIVE: it starts by itself up to a rate, goes faster only if the
 // rate rises little by little, and beyond that it loses its steps. All in full steps per second.
 import type { DeviceState, PinDevice, PinIo } from "../parts/devices.ts";
@@ -11,14 +12,16 @@ export interface StepDriver {
   readonly minPulseUs: number;
   readonly microsteps: readonly number[];
   readonly supply: { readonly min: number; readonly max: number };
-  /** Current limit = VREF / (divider × sense resistor). */
-  readonly divider: number;
+  /** Current limit, A: from the reference voltage and the sense resistor. */
+  readonly amps: (vref: number, senseOhm: number) => number;
 }
-export const STEP_DRIVERS: Readonly<Record<"a4988" | "drv8825", StepDriver>> = {
-  a4988: { minPulseUs: 1, microsteps: [1, 2, 4, 8, 16], supply: { min: 8, max: 35 }, divider: 8 },
-  drv8825: { minPulseUs: 1.9, microsteps: [1, 2, 4, 8, 16, 32], supply: { min: 8.2, max: 45 }, divider: 5 },
+export const STEP_DRIVERS: Readonly<Record<"a4988" | "drv8825" | "tmc2209", StepDriver>> = {
+  a4988: { minPulseUs: 1, microsteps: [1, 2, 4, 8, 16], supply: { min: 8, max: 35 }, amps: (vref, ohm) => vref / (8 * ohm) },
+  drv8825: { minPulseUs: 1.9, microsteps: [1, 2, 4, 8, 16, 32], supply: { min: 8.2, max: 45 }, amps: (vref, ohm) => vref / (5 * ohm) },
+  // RMS, not peak (p. 53): 325 mV over the resistor and 20 mΩ of its own; 2.5 V or more is the whole of it.
+  tmc2209: { minPulseUs: 0.1, microsteps: [8, 16, 32, 64], supply: { min: 5.5, max: 29 }, amps: (vref, ohm) => ((0.325 / (ohm + 0.02)) * Math.SQRT1_2 * Math.min(vref, 2.5)) / 2.5 },
 };
-export const currentLimit = (d: StepDriver, vref: number, senseOhm: number): number => vref / (d.divider * senseOhm);
+export const currentLimit = (d: StepDriver, vref: number, senseOhm: number): number => d.amps(vref, senseOhm);
 /** Time between pulses for a speed, µs. */
 export const pulsePeriodUs = (rpm: number, microsteps: number): number => 60e6 / (rpm * STEPS_PER_TURN * microsteps);
 
@@ -80,7 +83,7 @@ export function trapezoid(steps: number, cruise: number, accel: number): number[
 export function stepDirMotor(pins: Readonly<Record<string, string>>, io: PinIo, options: Readonly<Record<string, number>>): PinDevice | null {
   const step = pins["STEP"];
   if (!step || !pins["DIR"]) return null;
-  const driver = options["drv8825"] ? STEP_DRIVERS.drv8825 : STEP_DRIVERS.a4988;
+  const driver = options["tmc2209"] ? STEP_DRIVERS.tmc2209 : options["drv8825"] ? STEP_DRIVERS.drv8825 : STEP_DRIVERS.a4988;
   let micro = options["microsteps"] ?? 16;
   let rotor = ROTOR_START;
   let short = 0;

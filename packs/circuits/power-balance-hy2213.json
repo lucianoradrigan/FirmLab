@@ -1,0 +1,175 @@
+{
+  "$schema": "../../packages/pack-schema/schema/circuit.schema.json",
+  "id": "power-balance-hy2213",
+  "title": {
+    "en": "A balancer for each cell (HY2213)",
+    "es": "Un balanceador por celda (HY2213)"
+  },
+  "rails": {
+    "PACK": 7.4
+  },
+  "groups": [
+    {
+      "id": "cells",
+      "title": {
+        "en": "Two cells and their fuse",
+        "es": "Dos celdas y su fusible"
+      },
+      "note": {
+        "en": "The same model, age and charge.",
+        "es": "Mismo modelo, edad y carga."
+      },
+      "parts": [
+        {
+          "ref": "BT1",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL",
+          "b": "CELL_MID"
+        },
+        {
+          "ref": "BT2",
+          "kind": "BT",
+          "value": "18650",
+          "a": "CELL_MID",
+          "b": "GND"
+        },
+        {
+          "ref": "F1",
+          "kind": "F",
+          "value": "3A",
+          "a": "CELL",
+          "b": "PACK"
+        }
+      ]
+    },
+    {
+      "id": "bal2",
+      "title": {
+        "en": "Balancer of the top cell",
+        "es": "Balanceador de la celda de arriba"
+      },
+      "note": {
+        "en": "Over 4.20 V, OUT rises and the transistor connects 62 Ω: 68 mA.",
+        "es": "Sobre 4,20 V, OUT sube y el transistor conecta 62 Ω: 68 mA."
+      },
+      "source": "HY2213, p. 6 and 8",
+      "parts": [
+        {
+          "ref": "U1",
+          "chip": "hy2213",
+          "nets": {
+            "VDD": "VDD2",
+            "VSS": "CELL_MID",
+            "OUT": "OUT2"
+          }
+        },
+        {
+          "ref": "Q1",
+          "chip": "ao3400a",
+          "nets": {
+            "G": "OUT2",
+            "S": "CELL_MID",
+            "D": "BAL2"
+          }
+        },
+        {
+          "ref": "R1",
+          "kind": "R",
+          "value": "100",
+          "a": "CELL",
+          "b": "VDD2"
+        },
+        {
+          "ref": "C1",
+          "kind": "C",
+          "value": "100n",
+          "a": "VDD2",
+          "b": "CELL_MID"
+        },
+        {
+          "ref": "R2",
+          "kind": "R",
+          "value": "62",
+          "a": "CELL",
+          "b": "BAL2",
+          "footprint": "Resistor_SMD:R_2512_6332Metric"
+        }
+      ]
+    },
+    {
+      "id": "bal1",
+      "title": {
+        "en": "Balancer of the bottom cell",
+        "es": "Balanceador de la celda de abajo"
+      },
+      "note": {
+        "en": "Over 4.20 V, OUT rises and the transistor connects 62 Ω: 68 mA.",
+        "es": "Sobre 4,20 V, OUT sube y el transistor conecta 62 Ω: 68 mA."
+      },
+      "source": "HY2213, p. 6 and 8",
+      "parts": [
+        {
+          "ref": "U2",
+          "chip": "hy2213",
+          "nets": {
+            "VDD": "VDD1",
+            "VSS": "GND",
+            "OUT": "OUT1"
+          }
+        },
+        {
+          "ref": "Q2",
+          "chip": "ao3400a",
+          "nets": {
+            "G": "OUT1",
+            "S": "GND",
+            "D": "BAL1"
+          }
+        },
+        {
+          "ref": "R3",
+          "kind": "R",
+          "value": "100",
+          "a": "CELL_MID",
+          "b": "VDD1"
+        },
+        {
+          "ref": "C2",
+          "kind": "C",
+          "value": "100n",
+          "a": "VDD1",
+          "b": "GND"
+        },
+        {
+          "ref": "R4",
+          "kind": "R",
+          "value": "62",
+          "a": "CELL_MID",
+          "b": "BAL1",
+          "footprint": "Resistor_SMD:R_2512_6332Metric"
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "title": {
+        "en": "To the charger and the protection",
+        "es": "Hacia el cargador y la protección"
+      },
+      "parts": [
+        {
+          "ref": "J1",
+          "chip": "header-6",
+          "nets": {
+            "1": "PACK",
+            "2": "PACK",
+            "3": "CELL_MID",
+            "5": "GND",
+            "6": "GND"
+          }
+        }
+      ]
+    }
+  ]
+}

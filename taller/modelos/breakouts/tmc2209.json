@@ -1,0 +1,370 @@
+{
+ "id": "tmc2209",
+ "nombre": "Motor NEMA 17 con driver TMC2209",
+ "modulo": "tmc2209",
+ "placa": {
+  "tam": [
+   15.24,
+   20.3
+  ],
+  "color": "#17191d"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "ENABLE",
+   "MS1",
+   "MS2",
+   "STEP",
+   "DIR"
+  ],
+  "x": 2.54
+ },
+ "chips": [
+  {
+   "tipo": "qfn",
+   "en": [
+    7.6,
+    9.4
+   ],
+   "tam": [
+    5,
+    5,
+    0.9
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    7.6,
+    9.4
+   ],
+   "tam": [
+    8.5,
+    8.5,
+    5
+   ],
+   "material": "acero",
+   "h0": 1.0
+  },
+  {
+   "tipo": "redondo",
+   "en": [
+    12.6,
+    16.6
+   ],
+   "r": 1.6,
+   "h": 1.4,
+   "material": "acero"
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     9,
+     16.4,
+     0,
+     "r"
+    ],
+    [
+     4,
+     16.4,
+     0,
+     "r"
+    ]
+   ]
+  }
+ ],
+ "textos": [],
+ "fuentes": [
+  {
+   "doc": "Trinamic, TMC2209, hoja de datos (Rev. 1.09)",
+   "pagina": "«Package mechanical data», p. 83",
+   "que": "QFN de 28 contactos, 5 × 5 mm"
+  },
+  {
+   "doc": "Handson Technology, 17HS4401S",
+   "pagina": "1",
+   "que": "motor de 40 mm de largo, eje de 5 mm"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 15 × 20 mm con disipador; cada fabricante la dibuja distinto"
+  }
+ ],
+ "protoboard": false,
+ "patas": [
+  [
+   "VMOT",
+   2.54,
+   16.94
+  ],
+  [
+   "GND",
+   5.08,
+   16.94
+  ],
+  [
+   "VCC",
+   12.7,
+   16.94
+  ]
+ ],
+ "netlist": [
+  "VMOT",
+  "VCC",
+  "GND"
+ ],
+ "fisicos": [
+  "MS1",
+  "MS2"
+ ],
+ "formas": [
+  {
+   "tipo": "caja",
+   "nombre": "tapa_abajo",
+   "material": "acero",
+   "tam": [
+    42.3,
+    8,
+    42.3
+   ],
+   "en": [
+    50,
+    0,
+    4
+   ],
+   "bisel": 2
+  },
+  {
+   "tipo": "caja",
+   "nombre": "cuerpo_motor",
+   "material": "metal",
+   "tam": [
+    42.3,
+    24,
+    42.3
+   ],
+   "en": [
+    50,
+    8,
+    4
+   ],
+   "bisel": 2
+  },
+  {
+   "tipo": "caja",
+   "nombre": "tapa_arriba",
+   "material": "acero",
+   "tam": [
+    42.3,
+    8,
+    42.3
+   ],
+   "en": [
+    50,
+    32,
+    4
+   ],
+   "bisel": 2
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "resalte",
+   "material": "acero",
+   "r": 11,
+   "h": 2,
+   "en": [
+    50,
+    40,
+    4
+   ],
+   "seg": 28
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "eje",
+   "material": "metal_claro",
+   "r": 2.5,
+   "h": 22,
+   "en": [
+    50,
+    40,
+    4
+   ],
+   "seg": 20
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "tornillo-1-1",
+   "material": "hueco",
+   "r": 1.6,
+   "h": 0.1,
+   "en": [
+    34.5,
+    40.01,
+    -11.5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "tornillo-11",
+   "material": "hueco",
+   "r": 1.6,
+   "h": 0.1,
+   "en": [
+    34.5,
+    40.01,
+    19.5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "tornillo1-1",
+   "material": "hueco",
+   "r": 1.6,
+   "h": 0.1,
+   "en": [
+    65.5,
+    40.01,
+    -11.5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "tornillo11",
+   "material": "hueco",
+   "r": 1.6,
+   "h": 0.1,
+   "en": [
+    65.5,
+    40.01,
+    19.5
+   ],
+   "seg": 12
+  },
+  {
+   "tipo": "caja",
+   "nombre": "enchufe",
+   "material": "plastico_blanco",
+   "tam": [
+    6,
+    6,
+    16
+   ],
+   "en": [
+    27,
+    1,
+    4
+   ]
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo0",
+   "material": "cable_negro",
+   "r": 0.6,
+   "puntos": [
+    [
+     25,
+     4,
+     1.0
+    ],
+    [
+     16.4,
+     1.6,
+     -1.0
+    ],
+    [
+     7.8,
+     4.6,
+     -3.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo1",
+   "material": "verde",
+   "r": 0.6,
+   "puntos": [
+    [
+     25,
+     4,
+     3.0
+    ],
+    [
+     16.4,
+     1.6,
+     1.0
+    ],
+    [
+     7.8,
+     4.6,
+     -1.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo2",
+   "material": "cable_rojo",
+   "r": 0.6,
+   "puntos": [
+    [
+     25,
+     4,
+     5.0
+    ],
+    [
+     16.4,
+     1.6,
+     3.0
+    ],
+    [
+     7.8,
+     4.6,
+     1.0
+    ]
+   ],
+   "seg": 8
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "hilo3",
+   "material": "azul",
+   "r": 0.6,
+   "puntos": [
+    [
+     25,
+     4,
+     7.0
+    ],
+    [
+     16.4,
+     1.6,
+     5.0
+    ],
+    [
+     7.8,
+     4.6,
+     3.0
+    ]
+   ],
+   "seg": 8
+  }
+ ],
+ "cuerpo": [
+  "pcb",
+  "cuerpo_motor"
+ ],
+ "centro": [
+  31.76,
+  4
+ ]
+}

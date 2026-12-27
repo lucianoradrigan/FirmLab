@@ -2323,6 +2323,53 @@
     }
    ]
   },
+  "hy2213": {
+   "base": "hy2213",
+   "module": "hy2213",
+   "name": "Balanceador HY2213 de una celda",
+   "version": 1,
+   "breadboard": true,
+   "size": [
+    16,
+    11.54,
+    18
+   ],
+   "triangles": 404,
+   "bytes": 36780,
+   "pins": {
+    "CELL": [
+     -1.27,
+     -6,
+     -7.3
+    ],
+    "GND": [
+     1.27,
+     -6,
+     -7.3
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "hy2213",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "HYCON, HY2213, hoja de datos (DS-HY2213-V05_EN)",
+     "pagina": "12.1, p. 11",
+     "que": "SOT-23-6"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 16 × 18 mm con su transistor y una resistencia de potencia"
+    }
+   ]
+  },
   "ili9341": {
    "base": "ili9341",
    "module": "ili9341",
@@ -3964,6 +4011,68 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "placa de 18 × 20 mm con conector JST PH para la celda con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ]
+  },
+  "max30102": {
+   "base": "max30102",
+   "module": "max30102",
+   "name": "Sensor de pulso MAX30102",
+   "version": 1,
+   "breadboard": true,
+   "size": [
+    15.2,
+    11.69,
+    20.4
+   ],
+   "triangles": 516,
+   "bytes": 50804,
+   "pins": {
+    "GND": [
+     5.08,
+     -6,
+     -8.5
+    ],
+    "INT": [
+     2.54,
+     -6,
+     -8.5
+    ],
+    "SCL": [
+     -2.54,
+     -6,
+     -8.5
+    ],
+    "SDA": [
+     0,
+     -6,
+     -8.5
+    ],
+    "VCC": [
+     -5.08,
+     -6,
+     -8.5
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "max30102",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Maxim Integrated, MAX30102, hoja de datos (19-7740, Rev 1)",
+     "pagina": "p. 1 y 32",
+     "que": "módulo óptico de 5,6 × 3,3 × 1,55 mm, 14 patas"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 20 mm con un cabezal macho; cada fabricante la dibuja distinto"
     }
    ]
   },
@@ -6225,6 +6334,88 @@
      "doc": "Medidas habituales de esta clase de módulo",
      "pagina": "-",
      "que": "placa de unos 42 × 24 mm con un display de 30 × 14 mm"
+    }
+   ]
+  },
+  "tmc2209": {
+   "base": "tmc2209",
+   "module": "tmc2209",
+   "name": "Motor NEMA 17 con driver TMC2209",
+   "version": 1,
+   "breadboard": false,
+   "size": [
+    78.77,
+    62,
+    42.3
+   ],
+   "triangles": 1100,
+   "bytes": 75768,
+   "pins": {
+    "DIR": [
+     -26.68,
+     11,
+     -12.45
+    ],
+    "ENABLE": [
+     -36.84,
+     11,
+     -12.45
+    ],
+    "GND": [
+     -34.3,
+     11,
+     2.79
+    ],
+    "MS1": [
+     -34.3,
+     11,
+     -12.45
+    ],
+    "MS2": [
+     -31.76,
+     11,
+     -12.45
+    ],
+    "STEP": [
+     -29.22,
+     11,
+     -12.45
+    ],
+    "VCC": [
+     -26.68,
+     11,
+     2.79
+    ],
+    "VMOT": [
+     -36.84,
+     11,
+     2.79
+    ]
+   },
+   "emit": {},
+   "anim": {},
+   "screen": [],
+   "extras": {
+    "pieza": "tmc2209",
+    "version": 1,
+    "licencia": "MIT"
+   },
+   "status": "medidas habituales",
+   "sources": [
+    {
+     "doc": "Trinamic, TMC2209, hoja de datos (Rev. 1.09)",
+     "pagina": "«Package mechanical data», p. 83",
+     "que": "QFN de 28 contactos, 5 × 5 mm"
+    },
+    {
+     "doc": "Handson Technology, 17HS4401S",
+     "pagina": "1",
+     "que": "motor de 40 mm de largo, eje de 5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 20 mm con disipador; cada fabricante la dibuja distinto"
     }
    ]
   },

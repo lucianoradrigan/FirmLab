@@ -59,6 +59,14 @@ describe("the drive parts' programs in the Uno", () => {
     expect(p.last()).toBe("una vuelta a la izquierda");
     expect(p.state()["position"]).toBe(0);
   });
+  it("TMC2209: 1600 pulses each way, none lost, and none too short for its 100 ns", () => {
+    const p = bootPart("tmc2209");
+    let s = p.run(1700);
+    expect([s["position"], s["lost"], s["short"]]).toEqual([1600, 0, 0]);
+    s = p.run(1900);
+    expect([s["position"], s["asked"], s["lost"], s["enabled"]]).toEqual([0, 0, 0, false]);
+    expect(p.lines()).toEqual(["tmc2209: una vuelta por lado", "una vuelta a la derecha", "una vuelta a la izquierda"]);
+  });
   it("DRV8825: with the current too low it loses steps", () => {
     expect(Number(bootPart("drv8825", { current: 0.1 }).run(1500)["lost"])).toBeGreaterThan(0);
   });

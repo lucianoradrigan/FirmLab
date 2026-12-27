@@ -174,7 +174,7 @@ const ModuleShape = z.strictObject({
   kind: z.enum(["input", "sensor", "actuator", "display", "peripheral", "power"]),
   description: Text,
   bus: z.enum(MODULE_BUSES),
-  /** What goes to a board pin: at least one, except for a source of energy. */
+  /** What goes to a board pin: at least one, except for a source of energy or a part no board drives. */
   signals: z.array(z.strictObject({ name: Text, needs: z.enum(SIGNAL_NEEDS), note: z.optional(Text) })),
   /** 7-bit addresses it can answer on; `default` is the usual strap, `select` says how to change it. */
   i2c: z.optional(
@@ -288,9 +288,9 @@ const ModuleShape = z.strictObject({
   ),
 });
 
-/** Only a source has no signals, and every source is of the kind "power". */
+/** Only a source has no signals, or a part fed by its own cell that no board drives (a balancer). Every source is of the kind "power". */
 export const ModulePackSchema = ModuleShape.check(
-  z.refine((m) => m.signals.length > 0 || m.source !== undefined, { path: ["signals"], message: "a part with no source needs a signal" }),
+  z.refine((m) => m.signals.length > 0 || m.source !== undefined || m.load?.motor?.logic === "none", { path: ["signals"], message: "a part with no source needs a signal" }),
   z.refine((m) => (m.kind === "power") === (m.source !== undefined), { path: ["kind"], message: "a source is of the kind power" }),
   z.refine((m) => !m.forms || m.signals.every((s) => m.forms?.chip.pins.some((p) => p.signal === s.name)), { path: ["forms"], message: "every signal needs a pin of the chip" }),
   z.refine((m) => !m.forms || m.forms.chip.pins.every((p) => p.signal === undefined || m.signals.some((s) => s.name === p.signal)), { path: ["forms"], message: "a pin of the chip names a signal the part does not have" }),

@@ -1,0 +1,103 @@
+{
+ "id": "hy2213",
+ "nombre": "Balanceador HY2213 de una celda",
+ "modulo": "hy2213",
+ "placa": {
+  "tam": [
+   16,
+   18
+  ],
+  "color": "#a3262a"
+ },
+ "agujeros": [],
+ "cabezal": {
+  "pines": [
+   "CELL",
+   "GND"
+  ]
+ },
+ "chips": [
+  {
+   "tipo": "so",
+   "en": [
+    4.6,
+    9
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 3,
+   "paso": 0.95,
+   "pata": 0.6
+  },
+  {
+   "tipo": "so",
+   "en": [
+    9.4,
+    9
+   ],
+   "tam": [
+    2.9,
+    1.6,
+    1.1
+   ],
+   "n": 2,
+   "paso": 1.9,
+   "pata": 0.5
+  },
+  {
+   "tipo": "pasivos",
+   "en": [
+    [
+     13.4,
+     7.6,
+     0,
+     "r"
+    ],
+    [
+     13.4,
+     10.2
+    ]
+   ]
+  },
+  {
+   "tipo": "bloque",
+   "en": [
+    8,
+    13
+   ],
+   "tam": [
+    6.3,
+    3.2,
+    0.6
+   ],
+   "material": "epoxi"
+  }
+ ],
+ "textos": [
+  [
+   "HY2213",
+   8,
+   16.4,
+   0.9
+  ]
+ ],
+ "fuentes": [
+  {
+   "doc": "HYCON, HY2213, hoja de datos (DS-HY2213-V05_EN)",
+   "pagina": "12.1, p. 11",
+   "que": "SOT-23-6"
+  },
+  {
+   "doc": "Medidas habituales de esta clase de módulo",
+   "pagina": "-",
+   "que": "placa de 16 × 18 mm con su transistor y una resistencia de potencia"
+  }
+ ],
+ "netlist": [
+  "CELL",
+  "GND"
+ ]
+}

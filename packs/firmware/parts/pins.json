@@ -136,6 +136,10 @@
       "SDA": "PC4",
       "SCL": "PC5"
     },
+    "max30102": {
+      "SDA": "PC4",
+      "SCL": "PC5"
+    },
     "max485": {
       "RO": "PB2",
       "DI": "PB3",
@@ -215,6 +219,11 @@
     "tm1637": {
       "CLK": "PD2",
       "DIO": "PD3"
+    },
+    "tmc2209": {
+      "STEP": "PD3",
+      "DIR": "PD4",
+      "ENABLE": "PD5"
     },
     "tmp102": {
       "SDA": "PC4",
@@ -374,6 +383,10 @@
       "SDA": "8",
       "SCL": "9"
     },
+    "max30102": {
+      "SDA": "8",
+      "SCL": "9"
+    },
     "max485": {
       "RO": "18",
       "DI": "17",
@@ -462,6 +475,11 @@
     "tm1637": {
       "CLK": "4",
       "DIO": "5"
+    },
+    "tmc2209": {
+      "STEP": "4",
+      "DIR": "5",
+      "ENABLE": "6"
     },
     "tmp102": {
       "SDA": "8",
@@ -621,6 +639,10 @@
       "SDA": "PB9",
       "SCL": "PB8"
     },
+    "max30102": {
+      "SDA": "PB9",
+      "SCL": "PB8"
+    },
     "max485": {
       "RO": "PA10",
       "DI": "PA9",
@@ -709,6 +731,11 @@
     "tm1637": {
       "CLK": "PA10",
       "DIO": "PB3"
+    },
+    "tmc2209": {
+      "STEP": "PB3",
+      "DIR": "PB5",
+      "ENABLE": "PB4"
     },
     "tmp102": {
       "SDA": "PB9",
@@ -868,6 +895,10 @@
       "SDA": "GPIO2",
       "SCL": "GPIO3"
     },
+    "max30102": {
+      "SDA": "GPIO2",
+      "SCL": "GPIO3"
+    },
     "max485": {
       "RO": "GPIO15",
       "DI": "GPIO14",
@@ -952,6 +983,11 @@
     "tm1637": {
       "CLK": "GPIO23",
       "DIO": "GPIO24"
+    },
+    "tmc2209": {
+      "STEP": "GPIO17",
+      "DIR": "GPIO27",
+      "ENABLE": "GPIO22"
     },
     "tmp102": {
       "SDA": "GPIO2",

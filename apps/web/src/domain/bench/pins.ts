@@ -18,6 +18,7 @@ export const DRIVERS: Readonly<Record<string, { readonly pin: string; readonly l
   drv8833: { pin: "VM", logic: false },
   l298n: { pin: "VM", logic: false },
   drv8825: { pin: "VMOT", logic: false },
+  tmc2209: { pin: "VMOT", logic: true },
   "solenoid-5v": { pin: "VM", logic: false },
   "water-pump-5v": { pin: "VM", logic: false },
   "fan-4wire": { pin: "VM", logic: false },
@@ -29,9 +30,10 @@ export const DRIVERS: Readonly<Record<string, { readonly pin: string; readonly l
   bq25887: { pin: "BAT", logic: false },
   bq76920: { pin: "BAT", logic: false },
   max17048: { pin: "CELL", logic: false },
+  hy2213: { pin: "CELL", logic: false },
 };
 /** P5: the ones whose leg only goes to a lithium cell or pack, never to another source. */
-export const NEEDS_CELL: ReadonlySet<string> = new Set(["mcp73831", "tp4056", "bq24074", "bq25895", "bq25887", "bq76920", "max17048"]);
+export const NEEDS_CELL: ReadonlySet<string> = new Set(["mcp73831", "tp4056", "bq24074", "bq25895", "bq25887", "bq76920", "max17048", "hy2213"]);
 
 /** The supply legs that go to ground, by the name they carry. */
 export const GROUND_LEGS: ReadonlySet<string> = new Set(["GND", "K", "2", "3", "COM"]);
@@ -116,6 +118,8 @@ export const EXTRA_LEGS: Readonly<Record<string, readonly string[]>> = {
   "mq-2": ["DO"],
   inmp441: ["L/R"],
   "apds-9960": ["INT"],
+  max30102: ["INT"],
+  tmc2209: ["MS1", "MS2"],
   max98357a: ["GAIN", "SD"],
   ili9341: ["LED", "MISO"],
   rfm95w: ["DIO0"],

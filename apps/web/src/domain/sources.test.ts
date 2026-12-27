@@ -88,6 +88,7 @@ describe("cells, chargers and other sources", () => {
     ["bq25887", bus, "lipo-2s"],
     ["bq76920", bus, "lipo-3s"],
     ["max17048", bus, "cell-18650"],
+    ["hy2213", {}, "cell-18650"],
   ];
 
   it("each charger with the cells it is for: right in the netlist and on the bench", () => {
@@ -96,7 +97,7 @@ describe("cells, chargers and other sources", () => {
       const state = project(part("c", cells), usb, chip);
       expect(source(state).filter((w) => severityOf(w) === "error"), module).toEqual([]);
       const at = net(state);
-      const leg = module === "max17048" ? "CELL" : "BAT";
+      const leg = module === "max17048" || module === "hy2213" ? "CELL" : "BAT";
       const plus = cells === "dw01a-protection" ? "P+" : "PLUS";
       expect(at("x", leg), module).toBe(at("c", plus));
       expect(at("x", leg), module).not.toBe(at("u", "VBUS"));

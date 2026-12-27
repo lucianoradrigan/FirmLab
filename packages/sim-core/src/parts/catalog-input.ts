@@ -1,6 +1,7 @@
 // Línea P, P3, batch 2: the parts a person, a magnet, a line on the floor or the air moves. A knob that
 // bounces, a stick, a switch; five that give a voltage; one chip on the I²C bus.
 import { Apds9960, SWIPES } from "../sensors/apds9960.ts";
+import { Max30102 } from "../sensors/max30102.ts";
 import { type DeviceMaker, knobs, limit, onBus, partDevice, round, seconds } from "./catalog-kit.ts";
 
 /** A quarter of a detent turned by hand, and how a contact bounces (the sheet's most is 2 ms). */
@@ -236,4 +237,14 @@ const apds9960: DeviceMaker = (_pins, io, options) => {
   );
 };
 
-export const INPUT_DEVICES = { encoder, joystick, pir, fsr, "limit-switch": limitSwitch, a3144, tcrt5000, soil, mq2, apds9960 } as const satisfies Readonly<Record<string, DeviceMaker>>;
+const max30102: DeviceMaker = (_pins, io, options) => {
+  const chip = new Max30102(() => seconds(io));
+  return onBus(
+    io,
+    chip,
+    knobs({ finger: 1, bpm: 72 }, options, (v) => chip.set(v.finger === 1, limit(v.bpm, 40, 180))),
+    () => ({ measuring: chip.measuring, rate: chip.measuring ? chip.rate : 0, lost: chip.lost }),
+  );
+};
+
+export const INPUT_DEVICES = { encoder, joystick, pir, fsr, "limit-switch": limitSwitch, a3144, tcrt5000, soil, mq2, apds9960, max30102 } as const satisfies Readonly<Record<string, DeviceMaker>>;

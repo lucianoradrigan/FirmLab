@@ -66,6 +66,10 @@
   TM1637, el 74HC595 con 8 LED, el SN65HVD230 (CAN), el MAX485 (RS-485), la RFM95W (LoRa) y el NEO-6M (GPS). «Pruébalo» dibuja lo
   que manda el programa, le contesta como un termómetro Modbus, le da una posición o pone otro nodo LoRa en el aire; nada se
   envía por radio. El CAN no está simulado y su ficha lo dice.
+- **Tres piezas más, con tabla y página de su hoja:** el sensor de pulso MAX30102, que encuentra los latidos de un dedo simulado y
+  no da nivel de oxígeno (**no es un equipo médico**, y lo dice en su ficha, su programa y su seguridad); el driver TMC2209 para
+  paso a paso, cuyos puentes no significan lo mismo que en el A4988; y el balanceador HY2213, uno por celda, con su
+  circuito y una opción nueva en el lab de balance. MAX30102 y HY2213, solo en Universidad.
 - **El SPI del Uno corre en el emulador** (como maestro), con la biblioteca de Arduino.
 - **Tu chip I²C** (Piezas → Crear tu chip I²C): escribe su tabla de registros en JSON, sin código, y el Uno y la ESP32-S3 simulados lo
   encuentran en su bus. La página dice qué falla en la tabla, mueve sus valores y escribe su programa. El explorador en el Uno no

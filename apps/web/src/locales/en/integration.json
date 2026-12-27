@@ -815,6 +815,18 @@
     "neo-6m": {
       "name": "NEO-6M GPS receiver",
       "description": "Says where it is and what time it is, once a second, in lines of text. Under a roof it says nothing."
+    },
+    "max30102": {
+      "name": "MAX30102 pulse sensor",
+      "description": "Lights a fingertip in red and infrared and measures what comes back: each beat dims it a little. It is not a medical device."
+    },
+    "tmc2209": {
+      "name": "NEMA 17 stepper with a TMC2209 driver",
+      "description": "The quiet driver of 3D printers: it fills in 256 microsteps by itself between the ones the board sends."
+    },
+    "hy2213": {
+      "name": "HY2213 balancer for one cell",
+      "description": "One for each cell of a pack in series: over 4.20 V it connects a resistor that takes a little charge off that cell. It needs no program."
     }
   },
   "iot": {

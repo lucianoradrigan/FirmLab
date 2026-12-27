@@ -819,6 +819,18 @@
     "neo-6m": {
       "name": "Receptor GPS NEO-6M",
       "description": "Dice dónde está y qué hora es, una vez por segundo, en líneas de texto. Bajo techo no dice nada."
+    },
+    "max30102": {
+      "name": "Sensor de pulso MAX30102",
+      "description": "Alumbra la yema del dedo en rojo e infrarrojo y mide lo que vuelve: cada latido lo oscurece un poco. No es un equipo médico."
+    },
+    "tmc2209": {
+      "name": "Paso a paso NEMA 17 con driver TMC2209",
+      "description": "El driver silencioso de las impresoras 3D: completa solo hasta 256 micropasos entre los que manda la placa."
+    },
+    "hy2213": {
+      "name": "Balanceador HY2213 para una celda",
+      "description": "Uno por cada celda de un pack en serie: sobre 4,20 V conecta una resistencia que le quita un poco de carga a esa celda. No necesita programa."
     }
   },
   "iot": {

@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "hy2213",
+  "name": "HY2213 balancer for one cell",
+  "kind": "peripheral",
+  "description": "One for each cell of a pack in series: over 4.20 V it connects a resistor that takes a little charge off that cell. It needs no program.",
+  "bus": "gpio",
+  "signals": [],
+  "power": [
+    {
+      "mode": "watching",
+      "currentMa": {
+        "typ": 0.002,
+        "max": 0.0035
+      },
+      "where": "Table 5, p. 7"
+    },
+    {
+      "mode": "asleep, under 2.7 V",
+      "currentMa": {
+        "max": 0.0005
+      },
+      "where": "Table 5, p. 7"
+    }
+  ],
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "CELL goes to the positive of one cell: the chip watches it, feeds on it and takes charge off it.",
+      "es": "CELL va al positivo de una celda: el chip la vigila, se alimenta de ella y le quita carga."
+    },
+    "motor": {
+      "pin": "CELL",
+      "min": 1.5,
+      "max": 8,
+      "logic": "none"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "HY2213 one-cell Li-ion/polymer battery charge balance IC (HYCON, DS-HY2213-V05_EN)",
+    "url": "https://www.hycontek.com/wp-content/uploads/DS-HY2213_EN.pdf",
+    "cite": [
+      {
+        "what": "HY2213-BB3A: connects at 4.200 V ± 25 mV and lets go at 4.190 V ± 35 mV",
+        "where": "Table 1, p. 6"
+      },
+      {
+        "what": "it waits 200 to 300 ms before connecting",
+        "where": "Table 5, p. 7"
+      },
+      {
+        "what": "works from 1.5 to 8 V; 10 V breaks it",
+        "where": "Tables 4 and 5, p. 7"
+      },
+      {
+        "what": "asleep under 2.7 V: 0.5 µA at most",
+        "where": "Table 5, p. 7"
+      },
+      {
+        "what": "100 Ω and 0.1 µF at its supply; the balancing resistor is up to you, and one too small trips the charger",
+        "where": "Example circuit, p. 8"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "It neither charges nor protects: with a charger that keeps pushing, the cell goes past 4.20 V all the same. A pack needs its charger for that many cells and its protection.",
+      "es": "No carga ni protege: con un cargador que sigue empujando, la celda pasa de 4,20 V igual. Un pack necesita su cargador para esa cantidad de celdas y su protección."
+    },
+    {
+      "en": "Its resistor heats up: with 62 Ω at 4.20 V, 0.28 W. Use one of half a watt or more, away from the cell.",
+      "es": "Su resistencia calienta: con 62 Ω a 4,20 V, 0,28 W. Usa una de medio watt o más, lejos de la celda."
+    },
+    {
+      "en": "To build it: a cell with protection, a fuse, its thermistor, a surface that does not burn, and never charging unattended.",
+      "es": "Para montarlo: celda con protección, fusible, su termistor, una superficie que no arda y nunca cargar sin supervisión."
+    },
+    {
+      "en": "Never a cell that is swollen, dented or hot, and never solder on one: it catches fire.",
+      "es": "Nunca una celda hinchada, golpeada o caliente, y nunca sueldes sobre una: se incendia."
+    }
+  ],
+  "verify": {
+    "en": "62 Ω is an example: the sheet leaves the resistor up to you. Read the letters on the chip: BB3A balances at 4.20 V, CB3A at 4.18 V, and AB3B is for the other kind of transistor.",
+    "es": "62 Ω es un ejemplo: la hoja te deja elegir la resistencia. Lee las letras del chip: el BB3A balancea a 4,20 V, el CB3A a 4,18 V y el AB3B es para el otro tipo de transistor."
+  },
+  "simulation": {
+    "model": "none",
+    "engines": [],
+    "note": "no program runs it; its curves are in PCB › Circuits › Power"
+  },
+  "nivel": "universidad"
+}

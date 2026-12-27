@@ -1857,6 +1857,53 @@
    "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "hy2213": {
+   "id": "hy2213",
+   "variante_de": "hy2213",
+   "modulo": "hy2213",
+   "variante": null,
+   "nombre": "Balanceador HY2213 de una celda",
+   "version": 1,
+   "archivo": "hy2213.glb",
+   "imagen": "hy2213.png",
+   "bytes": 36780,
+   "sha256": "1157243e9e2530b19a3a9a02930e02fef79ba2256feea0961fae06ed8bd6dd30",
+   "tamano_mm": [
+    16.0,
+    11.54,
+    18.0
+   ],
+   "triangulos": 404,
+   "texturas": [
+    "384x432"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "HYCON, HY2213, hoja de datos (DS-HY2213-V05_EN)",
+     "pagina": "12.1, p. 11",
+     "que": "SOT-23-6"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 16 × 18 mm con su transistor y una resistencia de potencia"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "CELL",
+    "GND"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "ili9341": {
    "id": "ili9341",
    "variante_de": "ili9341",
@@ -2962,6 +3009,56 @@
     "GND",
     "SCL",
     "SDA"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": true,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
+  "max30102": {
+   "id": "max30102",
+   "variante_de": "max30102",
+   "modulo": "max30102",
+   "variante": null,
+   "nombre": "Sensor de pulso MAX30102",
+   "version": 1,
+   "archivo": "max30102.glb",
+   "imagen": "max30102.png",
+   "bytes": 50804,
+   "sha256": "8b44ba62dbad17f01c52c4ddc22253aa3fa7c80cf8c14d198a8440bf1b7a8ce4",
+   "tamano_mm": [
+    15.2,
+    11.69,
+    20.4
+   ],
+   "triangulos": 516,
+   "texturas": [
+    "364x489"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Maxim Integrated, MAX30102, hoja de datos (19-7740, Rev 1)",
+     "pagina": "p. 1 y 32",
+     "que": "módulo óptico de 5,6 × 3,3 × 1,55 mm, 14 patas"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 20 mm con un cabezal macho; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "GND",
+    "INT",
+    "SCL",
+    "SDA",
+    "VCC"
    ],
    "emit": [],
    "anim": [],
@@ -4787,6 +4884,64 @@
    "protoboard": false,
    "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
   },
+  "tmc2209": {
+   "id": "tmc2209",
+   "variante_de": "tmc2209",
+   "modulo": "tmc2209",
+   "variante": null,
+   "nombre": "Motor NEMA 17 con driver TMC2209",
+   "version": 1,
+   "archivo": "tmc2209.glb",
+   "imagen": "tmc2209.png",
+   "bytes": 75768,
+   "sha256": "2e98cc92dff9cbdb192809ca5249a3d4edcbd3768586e24fb19b8336b8aeaddd",
+   "tamano_mm": [
+    78.77,
+    62.0,
+    42.3
+   ],
+   "triangulos": 1100,
+   "texturas": [
+    "365x487"
+   ],
+   "licencia": "MIT",
+   "fuentes": [
+    {
+     "doc": "Trinamic, TMC2209, hoja de datos (Rev. 1.09)",
+     "pagina": "«Package mechanical data», p. 83",
+     "que": "QFN de 28 contactos, 5 × 5 mm"
+    },
+    {
+     "doc": "Handson Technology, 17HS4401S",
+     "pagina": "1",
+     "que": "motor de 40 mm de largo, eje de 5 mm"
+    },
+    {
+     "doc": "Medidas habituales de esta clase de módulo",
+     "pagina": "-",
+     "que": "placa de 15 × 20 mm con disipador; cada fabricante la dibuja distinto"
+    }
+   ],
+   "estado": "medidas habituales",
+   "por_verificar": [
+    "Placa ilustrativa: el tamaño y la posición de lo soldado cambian según quién la fabrica; mide la tuya."
+   ],
+   "pin": [
+    "DIR",
+    "ENABLE",
+    "GND",
+    "MS1",
+    "MS2",
+    "STEP",
+    "VCC",
+    "VMOT"
+   ],
+   "emit": [],
+   "anim": [],
+   "screen": [],
+   "protoboard": false,
+   "nota_netlist": "Las señales son las de module.json; VCC y GND los agrega netlist.ts."
+  },
   "tmp102": {
    "id": "tmp102",
    "variante_de": "tmp102",
@@ -5187,5 +5342,5 @@
  },
  "contrato": "FirmLab Etapa 28A/28B §2: glTF 2.0 binario, metros, Y arriba, frente +Z; origen en el centro de la base; nodos pin:/emit:/anim:/screen:; la rejilla de la protoboard en los extras del nodo raíz.",
  "licencia": "MIT (modelos propios de FirmLab contributors, hechos en Blender con scripts del taller)",
- "actualizado": "2026-12-26"
+ "actualizado": "2026-12-27"
 }

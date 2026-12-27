@@ -350,15 +350,15 @@ export interface BoxSides {
 
 /**
  * A box with its pins: left and right from the top, 20 u apart (null leaves a gap between groups);
- * top and bottom 40 u apart (60 in a package), centred. Pin names inside the box; with `numbers` (a package's), each
+ * top and bottom 40 u apart (60 in a package, more with `apart`, for long supply names), centred. Pin names inside the box; with `numbers` (a package's), each
  * one over its pin line.
  */
-export function box(id: string, sides: BoxSides, minW = 80, numbers = false): { def: SymbolDef; w: number; h: number } {
+export function box(id: string, sides: BoxSides, minW = 80, numbers = false, apart = 0): { def: SymbolDef; w: number; h: number } {
   // The name, then (smaller) its position on the board's header: "GPIO8  J1-12".
   const name = (p: BoxPin | null) => (p ? textWidth(p.name) + (p.label ? textWidth(p.label, 7) + 6 : 0) : 0);
   const sideW = Math.max(0, ...sides.left.map(name)) + Math.max(0, ...sides.right.map(name)) + (numbers && sides.left.length ? 50 : 30);
   // A package's rails say their name over each pin: room for "VBUS" beside "VBUS".
-  const step = numbers ? 60 : 40;
+  const step = Math.max(numbers ? 60 : 40, snapUp(apart));
   const topW = Math.max(sides.top.length, sides.bottom.length) * step + 20;
   const w = snapUp(Math.max(minW, sideW, topW) / 2) * 2;
   const rows = Math.max(sides.left.length, sides.right.length, 1);

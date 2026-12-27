@@ -781,6 +781,7 @@ def test_the_oled_and_the_lcd_draw_inside_qemu():
         ("ina219", {"volts": 12, "ma": 250}, "tension: 12.00 V corriente: 250.0 mA", lambda s: s["calibrated"]),
         ("ina226", {"volts": 12, "ma": 250}, "tension: 12.00 V corriente: 250.0 mA", lambda s: s["calibrated"]),
         # Batch 2.
+        ("max30102", {"finger": 1, "bpm": 72}, "pulso: 7", lambda s: s["measuring"]),
         ("apds-9960", {"mm": 100, "lux": 500}, "proximidad: 240 luz: 4", lambda s: s["gestures"]),
     ],
 )

@@ -534,6 +534,21 @@
       "Cada satélite dice su hora. Con las diferencias entre cuatro, el receptor calcula su latitud, su longitud, su altura y el error de su propio reloj.",
       "Los números vienen como grados y minutos pegados: 5128.67 son 51 grados y 28,67 minutos, no 51,2867 grados. Tomarlos como decimales te mueve decenas de kilómetros.",
       "Cada línea termina con una comprobación. Una sola letra perdida en el puerto serie mueve el punto a otra ciudad, y la comprobación lo nota."
+    ],
+    "max30102": [
+      "Con cada latido llega un poco más de sangre al dedo y absorbe luz: lo que vuelve baja entre 1 y 2 %. El programa sigue el nivel lento, lo resta y busca esa baja.",
+      "El chip guarda solo hasta 32 muestras, así la placa puede hacer otras cosas y leer varias juntas. A 50 por segundo se llena en 0,64 s: después se pierden muestras.",
+      "Este ejemplo no da nivel de oxígeno, a propósito. Sale de comparar el rojo con el infrarrojo mediante una curva medida en personas, y la hoja del chip no trae ninguna: un número sin ella parecería serio y no lo sería."
+    ],
+    "tmc2209": [
+      "Calza en el zócalo del A4988, pero los mismos puentes significan otra cosa: con MS1 y MS2 en bajo, el A4988 da pasos enteros y este, 1/8. Si el motor gira ocho veces menos de lo que debe, mira ahí.",
+      "La placa manda 1600 pulsos por vuelta y el chip dibuja una corriente suave entre uno y otro, hasta 256 micropasos. Por eso es silencioso sin pedirle más pulsos a la placa.",
+      "La corriente se fija con VREF y la resistencia del propio módulo, y es un valor eficaz (RMS): con 0,11 Ω y 1,25 V, 0,88 A. La fórmula del A4988 o del DRV8825 da otro número."
+    ],
+    "hy2213": [
+      "No compara celdas: cada chip mira solo la suya. La que se llena primero llega a 4,20 V, se descarga un poco mientras las otras siguen, y así se juntan arriba.",
+      "Quita 68 mA con 62 Ω. Si el cargador empuja 1 A, la celda sigue subiendo: solo empareja cuando la corriente ya bajó, al final de la carga.",
+      "A diferencia del BQ76920, aquí no decide un programa, ni te puede contar qué está haciendo. Es pequeño, barato y hace una sola cosa."
     ]
   },
   "connect": {

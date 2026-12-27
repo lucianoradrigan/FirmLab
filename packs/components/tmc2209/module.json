@@ -1,0 +1,145 @@
+{
+  "$schema": "../../../packages/pack-schema/schema/module.schema.json",
+  "id": "tmc2209",
+  "name": "NEMA 17 stepper with a TMC2209 driver",
+  "kind": "actuator",
+  "description": "The quiet driver of 3D printers: it fills in 256 microsteps by itself between the ones the board sends.",
+  "bus": "gpio",
+  "signals": [
+    {
+      "name": "STEP",
+      "needs": "gpio-out",
+      "note": "one pulse, one microstep: 100 ns high and 100 ns low at least"
+    },
+    {
+      "name": "DIR",
+      "needs": "gpio-out"
+    },
+    {
+      "name": "ENABLE",
+      "needs": "gpio-out",
+      "note": "ENN: low holds the motor, high lets it go"
+    }
+  ],
+  "supply": {
+    "min": 3.0,
+    "max": 5.25,
+    "note": "VCC_IO, the level of its signals; the motor goes to VMOT"
+  },
+  "load": {
+    "supply": "separate",
+    "why": {
+      "en": "Each coil takes around an ampere at 5.5 V or more: it is far beyond a board.",
+      "es": "Cada bobina toma alrededor de un ampere, a 5,5 V o más: está muy lejos de lo que da una placa."
+    },
+    "motor": {
+      "pin": "VMOT",
+      "min": 5.5,
+      "max": 29,
+      "logic": "board"
+    }
+  },
+  "generic": false,
+  "datasheet": {
+    "title": "TMC2209 step/dir driver for two-phase stepper motors (Trinamic, Rev. 1.09, 2023-02-16)",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/tmc2209_datasheet_rev1.09.pdf",
+    "cite": [
+      {
+        "what": "5.5–29 V for the motor and 3.00–5.25 V for its signals",
+        "where": "20.1 Operational range, p. 75"
+      },
+      {
+        "what": "1.4 A RMS for each coil, and 2.0 A only for short times",
+        "where": "20.1 Operational range, p. 75"
+      },
+      {
+        "what": "STEP high and low 100 ns each at least; DIR 20 ns before",
+        "where": "13.1 Timing, p. 63"
+      },
+      {
+        "what": "MS1 and MS2: 1/8, 1/32, 1/64 or 1/16",
+        "where": "3.4 Configuration pins, p. 14"
+      },
+      {
+        "what": "I RMS = 325 mV / (R + 20 mΩ) / √2 × VREF / 2.5 V",
+        "where": "9 Motor current control, p. 53"
+      }
+    ]
+  },
+  "safety": [
+    {
+      "en": "29 V is its limit, not 35 or 45 V as in other drivers of the same socket: a 24 V supply is fine, a 36 V one breaks it.",
+      "es": "Su límite es 29 V, no 35 ni 45 V como en otros drivers del mismo zócalo: una fuente de 24 V va bien, una de 36 V lo rompe."
+    },
+    {
+      "en": "Set the current limit before connecting the motor, and put 100 µF next to VMOT.",
+      "es": "Ajusta el límite de corriente antes de conectar el motor, y pon 100 µF al lado de VMOT."
+    },
+    {
+      "en": "Never disconnect the motor with the supply on: the driver breaks.",
+      "es": "Nunca desconectes el motor con la fuente puesta: el driver se rompe."
+    },
+    {
+      "en": "The GND of the motor's supply and that of the board go together, or the signals have no reference.",
+      "es": "El GND de la fuente del motor y el de la placa van unidos, o las señales no tienen referencia."
+    }
+  ],
+  "verify": {
+    "en": "What the rotor follows without losing steps is illustrative, for a NEMA 17 of 1.7 A. The simulation does not hear the noise, does not fill in the 256 microsteps and does not use its serial line. MS1 and MS2 unconnected: 1/8.",
+    "es": "Lo que el rotor sigue sin perder pasos es ilustrativo, para un NEMA 17 de 1,7 A. La simulación no oye el ruido, no completa los 256 micropasos ni usa su línea serie. MS1 y MS2 sueltos: 1/8."
+  },
+  "simulation": {
+    "model": "digital-out",
+    "engines": [
+      "avr8js"
+    ],
+    "note": "runs next to the CPU, pulse by pulse",
+    "run": {
+      "device": "step-dir",
+      "options": {
+        "tmc2209": 1,
+        "microsteps": 8
+      },
+      "controls": [
+        {
+          "id": "current",
+          "label": {
+            "en": "Current limit, share of the motor's rated",
+            "es": "Límite de corriente, parte de la nominal del motor"
+          },
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "value": 1,
+          "unit": "×"
+        }
+      ],
+      "shows": [
+        {
+          "id": "position",
+          "label": {
+            "en": "Microsteps the rotor made",
+            "es": "Micropasos que dio el rotor"
+          },
+          "digits": 0
+        },
+        {
+          "id": "lost",
+          "label": {
+            "en": "Lost",
+            "es": "Perdidos"
+          },
+          "digits": 0
+        },
+        {
+          "id": "short",
+          "label": {
+            "en": "Pulses too short for the driver",
+            "es": "Pulsos demasiado cortos para el driver"
+          },
+          "digits": 0
+        }
+      ]
+    }
+  }
+}

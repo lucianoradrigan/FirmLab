@@ -170,7 +170,7 @@ export function BalanceLabView() {
       <Controls>
         <Range label={t("power.balance.ahead")} min={0} max={20} step={1} value={Math.round(c.ahead * 100)} unit="%" onChange={(pc) => set({ ...c, ahead: pc / 100 })} />
         <Pick at="balance.watch" of={["pack", "cells"] as const} value={c.watch} onChange={(watch) => set({ ...c, watch })} />
-        <Pick at="balance.balancer" of={["none", "resistor", "chip"] as const} value={c.balancer} onChange={(balancer) => set({ ...c, balancer })} />
+        <Pick at="balance.balancer" of={["none", "resistor", "hy2213", "chip"] as const} value={c.balancer} onChange={(balancer) => set({ ...c, balancer })} />
       </Controls>
       <Verdicts block="balance" of={lab.findings} />
       <Figures

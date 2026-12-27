@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Apds9960, SWIPES } from "../sensors/apds9960.ts";
+import { ledMa, Max30102 } from "../sensors/max30102.ts";
 import { A3144, fsrOhms, mq2Ratio, reflected } from "./catalog-input.ts";
 import { bootPart } from "./catalog-testkit.ts";
 
@@ -17,6 +18,63 @@ const get = (c: Apds9960, reg: number, n = 1) => {
   c.begin(false);
   return Array.from({ length: n }, () => c.read());
 };
+
+const poke = (c: Max30102, reg: number, ...v: number[]) => {
+  c.begin(true);
+  c.write(reg);
+  for (const x of v) c.write(x);
+  c.end();
+};
+const peek = (c: Max30102, reg: number, n = 1) => {
+  c.begin(true);
+  c.write(reg);
+  c.begin(false);
+  return Array.from({ length: n }, () => c.read());
+};
+
+describe("the MAX30102, by its data sheet (19-7740, Rev 1)", () => {
+  const boot = () => {
+    const clock = { t: 0 };
+    return { clock, c: new Max30102(() => clock.t) };
+  };
+  it("its part ID, 65,536 counts at 2.4 mA in the first range, and the current of each step (p. 3, 11 and 20)", () => {
+    const { clock, c } = boot();
+    expect(c.address).toBe(0xae >> 1);
+    expect(peek(c, 0xff)).toEqual([0x15]);
+    for (const [pa, ma] of [[0x0f, 3], [0x1f, 6.2], [0x3f, 12.6], [0x7f, 25.4], [0xff, 51]] as const) expect(ledMa(pa)).toBeCloseTo(ma, 6);
+    poke(c, 0x0a, 0x07);
+    poke(c, 0x0c, 0x0c, 0x0c);
+    poke(c, 0x09, 0x03);
+    clock.t = 0.0101;
+    const [a, b, d] = peek(c, 0x07, 6);
+    expect(Math.abs((((a! & 3) << 16) | (b! << 8) | d!) - 65_536) / 65_536).toBeLessThan(0.01);
+  });
+  it("keeps 32 samples; full, it stops or rolls over, and counts what was lost (p. 13 and 17)", () => {
+    for (const roll of [0, 0x10]) {
+      const { clock, c } = boot();
+      poke(c, 0x08, roll);
+      poke(c, 0x0a, 0x07);
+      poke(c, 0x0c, 0x24, 0x24);
+      poke(c, 0x09, 0x03);
+      clock.t = 0.4001;
+      const [write, over, read] = peek(c, 0x04, 3);
+      expect(over).toBe(8);
+      expect([write, read]).toEqual(roll ? [8, 8] : [0, 0]);
+      peek(c, 0x07, 6);
+      expect(peek(c, 0x05)).toEqual([0]);
+    }
+  });
+  it("18 bits only up to 400 samples a second with both LEDs, and 1000 with one (tables 11 and 12, p. 23)", () => {
+    const { c } = boot();
+    poke(c, 0x0a, 0x1f);
+    poke(c, 0x09, 0x03);
+    expect(c.rate).toBe(400);
+    poke(c, 0x09, 0x02);
+    expect(c.rate).toBe(1000);
+    poke(c, 0x09, 0x83);
+    expect(c.measuring).toBe(false);
+  });
+});
 
 describe("the input parts, by their data sheets", () => {
   it("FSR 402: the resistance axis of figures 3 and 4", () => {
@@ -163,6 +221,15 @@ describe("the input parts' programs in the Uno", () => {
     b.dev.input({ heater: 0 });
     b.run(1100);
     expect(b.last()).not.toMatch(/GAS/);
+  });
+  it.each([48, 72, 150])("MAX30102: finds a pulse of %i, and says when there is no finger", (bpm) => {
+    const b = bootPart("max30102", { finger: 0, bpm });
+    b.run(1200);
+    expect(b.text()).toContain("listo. No es un equipo medico");
+    expect(b.last()).toBe("pon el dedo, quieto");
+    b.dev.input({ finger: 1 });
+    expect(b.run(10_000)["lost"]).toBe(0);
+    expect(Math.abs(Number(/^pulso: (\d+) por minuto$/.exec(b.last())?.[1]) - bpm)).toBeLessThanOrEqual(4);
   });
   it("APDS-9960: the four gestures, how near and how much light", () => {
     const b = bootPart("apds-9960", { mm: 100, lux: 500 });

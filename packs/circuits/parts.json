@@ -1104,6 +1104,51 @@
       }
     ]
   },
+  "hy2213": {
+    "value": "HY2213-BB3A",
+    "kind": "ic",
+    "prefix": "U",
+    "symbol": null,
+    "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+    "datasheet": {
+      "title": "HY2213, DS-HY2213-V05_EN (HYCON)",
+      "url": "https://www.hycontek.com/wp-content/uploads/DS-HY2213_EN.pdf"
+    },
+    "pins": [
+      {
+        "num": "1",
+        "name": "NC",
+        "type": "passive"
+      },
+      {
+        "num": "2",
+        "name": "VDD",
+        "type": "power_in",
+        "side": "top"
+      },
+      {
+        "num": "3",
+        "name": "VSS",
+        "type": "power_in",
+        "side": "bottom"
+      },
+      {
+        "num": "4",
+        "name": "NC",
+        "type": "passive"
+      },
+      {
+        "num": "5",
+        "name": "NC",
+        "type": "passive"
+      },
+      {
+        "num": "6",
+        "name": "OUT",
+        "type": "output"
+      }
+    ]
+  },
   "dw01a": {
     "value": "DW01A",
     "kind": "ic",

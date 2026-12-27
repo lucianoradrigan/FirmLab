@@ -98,6 +98,9 @@ describe("a STEP/DIR driver (T2c.6)", () => {
   it("the current limit comes from the reference voltage", () => {
     expect(currentLimit(STEP_DRIVERS.a4988, 0.544, 0.068)).toBeCloseTo(1, 9);
     expect(currentLimit(STEP_DRIVERS.drv8825, 0.5, 0.1)).toBeCloseTo(1, 9);
+    // The TMC2209's sheet, page 52: RMS amps with VREF at 2.5 V or more.
+    for (const [ohm, amps] of [[0.33, 0.66], [0.22, 0.96], [0.15, 1.35], [0.1, 1.92]] as const) expect(Math.abs(currentLimit(STEP_DRIVERS.tmc2209, 2.5, ohm) - amps)).toBeLessThan(0.011);
+    expect(currentLimit(STEP_DRIVERS.tmc2209, 5, 0.1)).toBe(currentLimit(STEP_DRIVERS.tmc2209, 2.5, 0.1));
   });
   const go = (times: readonly number[]) => times.reduce((s, t) => pulse(s, t, 1, 1), ROTOR_START);
   it("above the starting rate, without a ramp it loses steps; with one it does not", () => {

@@ -65,6 +65,10 @@
   the 74HC595 with 8 LEDs, the SN65HVD230 (CAN), the MAX485 (RS-485), the RFM95W (LoRa) and the NEO-6M (GPS). “Try it” draws what
   the program sends, answers it as a Modbus thermometer, gives it a position or puts another LoRa node in the air; nothing is
   sent by radio. CAN is not simulated and its page says so.
+- **Three more parts, with the table and page of their sheets:** the MAX30102 pulse sensor, which finds the beats of a simulated finger
+  and gives no oxygen level (**it is not a medical device**, and its page, its program and its safety notes say so); the TMC2209 stepper
+  driver, whose jumpers do not mean the same as the A4988's; and the HY2213 balancer, one for each cell, with its
+  circuit and a new option in the balancing lab. MAX30102 and HY2213, only in Universidad.
 - **The Uno's SPI runs in the emulator** (as a master), with Arduino's own library.
 - **Your own I²C chip** (Parts → Make your own I²C chip): write its table of registers in JSON, with no code, and the simulated Uno
   and ESP32-S3 find it on their bus. The page says what is wrong with the table, moves its values and writes its program. The

@@ -560,7 +560,10 @@ function icBlock(c: Component, extras: readonly Component[], ctx: Ctx, b: Block,
   const left = sideRows(sig.filter(isLeft), all, ctx);
   const top = c.pins.filter((p) => p.fn === "VCC").map((p) => ({ num: p.num, name: p.name, type: p.type }));
   const bottom = c.pins.filter((p) => p.fn === "GND").map((p) => ({ num: p.num, name: p.name, type: p.type }));
-  const { def, w, h } = box(c.ref, { left: left.list, right: right.list, top, bottom }, 80, c.numbered);
+  // Two supplies side by side, each with its name over it: "U2_EXT_VMOT" needs more room than "+3V3".
+  const names = top.map((p) => c.pins.find((x) => x.num === p.num)?.net ?? "").filter((net) => ctx.power(net)).map((net) => textWidth(net, 9));
+  const apart = Math.max(0, ...names.slice(1).map((n, i) => ((names[i] ?? 0) + n) / 2 + 4));
+  const { def, w, h } = box(c.ref, { left: left.list, right: right.list, top, bottom }, 80, c.numbered, apart);
   b.sym(def, 0, at, c.ref, c.value);
   for (const p of def.pins) {
     const pin = c.pins.find((x) => x.num === p.num);

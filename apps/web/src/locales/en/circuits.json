@@ -426,13 +426,15 @@
       "power-balance-3s": "The BQ76920 measures each cell and balances it. Its two pack transistors are missing here: figure 9-1 of its sheet has them.",
       "power-protect": "The DW01A decides and the FS8205A opens, on the negative side of the cell.",
       "power-qi": "The BQ51013B turns the coil's current into 5 V; an ordinary charger follows it.",
-      "power-node": "3.3 V from a converter that raises or lowers, and 5 V that are on only when asked for."
+      "power-node": "3.3 V from a converter that raises or lowers, and 5 V that are on only when asked for.",
+      "power-balance-hy2213": "One HY2213 for each cell, with its transistor and its resistor. No program: it goes beside a charger for two cells and a protection, which are missing here."
     },
     "sheetNames": {
       "power-balance-2s": "2 cells, charger",
       "power-balance-3s": "3 cells, monitor",
       "power-protect": "Protector",
-      "power-charge": "Charger with power path"
+      "power-charge": "Charger with power path",
+      "power-balance-hy2213": "2 cells, HY2213"
     },
     "adc": {
       "title": "Read the battery with the ADC",
@@ -612,7 +614,7 @@
       "title": "Balance cells in series",
       "card": "A pack can show the right total with one cell past full.",
       "lead": "In series, the same current goes through every cell. If one starts ahead, it fills first, and the total does not show it.",
-      "model": "Two NCR18650B cells at 25 °C and 1 A. 33 Ω is an example value; its balancing starts at 3.7 V.",
+      "model": "Two NCR18650B cells at 25 °C and 1 A. 33 Ω and 62 Ω are example values. The resistor and the BQ25887 compare the cells from 3.7 V; the HY2213 looks only at its own, from 4.20 V.",
       "program": "Turns on the BQ25887's automatic balancing and prints the two cells apart, not only the sum. The BQ76920 has its example on its part's page.",
       "idea1": "8.40 V can be 4.20 + 4.20 or 4.10 + 4.30. The second case is dangerous, and only measuring each cell shows it.",
       "idea2": "Balancing takes charge off the fuller cell. With a resistor it is slow and heats; the BQ25887 does it with its own transistors, at up to 400 mA.",
@@ -627,6 +629,7 @@
         "label": "Balancing",
         "none": "None",
         "resistor": "Resistor, 33 Ω",
+        "hy2213": "HY2213 on each cell, 62 Ω",
         "chip": "BQ25887, 0.4 A"
       },
       "pack": "The pack shows",

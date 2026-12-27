@@ -4,7 +4,7 @@ import { AP2112K, cellFuse, runtime, TPS63020 } from "./budget.ts";
 import { type CellSpec, type CellState, INR18650P28A, NCR18650B, ocv, packVolts, resistance, socAt, stepCell } from "./cells.ts";
 import { bq24074, bq25895, chargerAmps, type ChargeOptions, JEITA, linearWatts, mcp73831, mcp73831Amps, runCharge } from "./charger.ts";
 import { batteryError, dividerAmps, pinVolts, reviewDivider, settling, tau } from "./divider.ts";
-import { balanceMinutes, bleedAmps, bleedWatts, runPack } from "./packs.ts";
+import { balanceMinutes, bleedAmps, bleedWatts, HY2213, runPack } from "./packs.ts";
 import { DW01A, PROTECTED, protect, runFault, tripAmps } from "./protection.ts";
 import { linkFactor, qiChain, RECEIVER_PEAK, systemEfficiency } from "./wireless.ts";
 
@@ -154,6 +154,17 @@ describe("cells in series (P5.5)", () => {
     expect(blind.maxCellV).toBeGreaterThan(4.22);
     const seen = runPack({ cells: two(0.5, 0.4), fastA: 1.6, termA: 0.1, watch: "cells", balance: null });
     expect(seen.maxCellV).toBeLessThanOrEqual(4.2 + 1e-6);
+  });
+  it("a HY2213 on each cell levels them at the end of the charge, but does not stop a charger that pushes", () => {
+    const own = { ohms: 62, fromV: HY2213.onV, deltaV: 0, aloneToV: HY2213.offV };
+    const run = (ahead: number, balance: typeof own | null) => runPack({ cells: two(0.3, 0.3 + ahead), fastA: 1, termA: 0.1, watch: "pack", balance, maxS: 6 * 3600 });
+    const [bare, small, big] = [run(0.02, null), run(0.02, own), run(0.1, own)];
+    expect(small.spreadV).toBeLessThan(bare.spreadV);
+    // It drains the fuller one no further than 4.190 V.
+    expect(Math.max(...small.samples.at(-1)!.cells.map((c) => c.volts))).toBeGreaterThan(4.18);
+    expect(big.maxCellV).toBeGreaterThan(4.22);
+    // It compares nothing: under 4.20 V, no cell drains.
+    expect(big.samples.filter((s) => s.cells.some((c) => c.bleeding)).every((s) => Math.max(...s.cells.map((c) => c.volts)) > 4.15)).toBe(true);
   });
   it("balancing levels them, faster at 400 mA than through 33 Ω", () => {
     const run = (ohms: number) => runPack({ cells: two(0.5, 0.35), fastA: 1.6, termA: 0.1, watch: "cells", balance: { ohms, fromV: 3.7, deltaV: 0.02 }, maxS: 10 * 3600 });

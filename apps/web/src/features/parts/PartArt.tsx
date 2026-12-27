@@ -262,6 +262,14 @@ const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
       <path d="M36 66 h48 M42 60 l-6 6 l6 6 M78 60 l6 6 l-6 6" className={styles.zig} />
     </>,
   ),
+  max30102: board(
+    <>
+      {chip(42, 32, 36, 22)}
+      <circle cx="51" cy="43" r="4.5" className={styles.accent} />
+      <rect x="60" y="37" width="12" height="12" rx="1" className={styles.soft} />
+      <path d="M26 70 h20 l5 -8 l7 14 l5 -6 h31" className={styles.zig} />
+    </>,
+  ),
   // Línea P, P3, lote 4
   ili9341: (
     <>
@@ -361,6 +369,16 @@ const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
     </>
   ),
   drv8825: motor(
+    <>
+      <rect x="56" y="16" width="58" height="58" rx="8" className={styles.fill} />
+      <circle cx="85" cy="45" r="16" className={styles.soft} />
+      {Array.from({ length: 12 }, (_, i) => (
+        <rect key={i} x="84" y="24" width="2" height="5" className={styles.ink} transform={`rotate(${i * 30} 85 45)`} />
+      ))}
+      <circle cx="85" cy="45" r="5" className={styles.accent} />
+    </>,
+  ),
+  tmc2209: motor(
     <>
       <rect x="56" y="16" width="58" height="58" rx="8" className={styles.fill} />
       <circle cx="85" cy="45" r="16" className={styles.soft} />
@@ -554,6 +572,7 @@ const DRAWINGS: Readonly<Record<string, React.ReactNode>> = {
   "dw01a-protection": powerBoard(<><rect x="22" y="66" width="24" height="12" className={styles.soft} /><rect x="74" y="66" width="24" height="12" className={styles.soft} /></>),
   bq76920: powerBoard(<rect x="34" y="62" width="52" height="16" rx="2" className={styles.ring} />),
   max17048: powerBoard(cellPlug(51)),
+  hy2213: powerBoard(<rect x="34" y="64" width="52" height="13" rx="2" className={styles.soft} />),
   ap2112k: powerBoard(null),
   tps63020: powerBoard(coil),
   tps61023: powerBoard(coil),

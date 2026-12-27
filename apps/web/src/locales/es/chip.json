@@ -674,6 +674,14 @@
       "neo-6m": [
         "buscando satélites",
         "siguiéndolos"
+      ],
+      "max30102": [
+        "midiendo, sin contar sus LED",
+        "dormido"
+      ],
+      "hy2213": [
+        "vigilando",
+        "dormido, bajo 2,7 V"
       ]
     }
   },

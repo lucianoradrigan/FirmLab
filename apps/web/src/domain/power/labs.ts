@@ -1,6 +1,7 @@
 import {
   AP2112K,
   balanceMinutes,
+  type Balancer,
   batteryError,
   bleedAmps,
   bleedWatts,
@@ -14,6 +15,7 @@ import {
   type ChargeStage,
   type Divider,
   dividerAmps,
+  HY2213,
   INR18650P28A,
   JEITA,
   linearWatts,
@@ -178,7 +180,13 @@ export function fastLab(c: FastChoice) {
 
 // ── 5. Balancing ────────────────────────────────────────────────────────────────────────────
 
-export const BALANCERS = { none: null, resistor: 33, chip: 4.2 / 0.4 } as const;
+const COMPARED = { fromV: 3.7, deltaV: 0.02 };
+export const BALANCERS = {
+  none: null,
+  resistor: { ohms: 33, ...COMPARED },
+  hy2213: { ohms: 62, fromV: HY2213.onV, deltaV: 0, aloneToV: HY2213.offV },
+  chip: { ohms: 4.2 / 0.4, ...COMPARED },
+} as const satisfies Readonly<Record<string, Balancer | null>>;
 export interface BalanceChoice {
   /** How much more charge the second cell starts with, 0…0.2. */
   readonly ahead: number;
@@ -195,13 +203,14 @@ export interface BalanceLab {
   readonly findings: readonly Finding[];
 }
 export function balanceLab(c: BalanceChoice): BalanceLab {
-  const ohms = BALANCERS[c.balancer];
+  const balance = BALANCERS[c.balancer];
+  const ohms = balance?.ohms ?? null;
   const run = runPack({
     cells: [0.3, 0.3 + c.ahead].map((soc) => ({ spec: NCR18650B, start: { soc, tempC: 25 } })),
     fastA: 1,
     termA: 0.1,
     watch: c.watch,
-    balance: ohms === null ? null : { ohms, fromV: 3.7, deltaV: 0.02 },
+    balance,
     maxS: 6 * 3600,
   });
   const mah = c.ahead * NCR18650B.capacityMah;
