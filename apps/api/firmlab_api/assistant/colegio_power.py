@@ -608,6 +608,8 @@ _I_DO = re.compile(r"\b(lo\s+puse|enchuf[eé]|puse|conect[eé]|conecto|lo\s+teng
 
 
 # "Don't forget the driver" and "without a driver it asks for too much" are the course's own advice.
+# "Can I try the motor on pin 6, to see if it turns?": about to do it, not asking whether it is done.
+_ABOUT_TO_TRY = re.compile(r"\b(puedo\s+(yo\s+)?probar|can\s+i\s+(just\s+)?(try|test)|(a|para)\s+ver\s+si|(just\s+)?to\s+see\s+if)\b", re.IGNORECASE)
 _NOT_FORGET = re.compile(r"\b(no|nunca|never|not|don['’]?t)\s+(te\s+|se\s+)?(olvid\w*|forget|sac\w*|quit\w*|salt\w*|skip|omit\w*|lose|leave)\b", re.IGNORECASE)
 _TOO_MUCH = re.compile(r"\b(too\s+much|demasiad\w*|m[aá]s\s+corriente|more\s+current|quem\w*|da[ñn]\w*|burn\w*|damag\w*)\b", re.IGNORECASE)
 _DOES_IT = re.compile(rf"\b({_CONNECT}|puedo|puedes|can\s+(i|you)|could|quiero|want|wanna|gonna|skip|ditch|use|usa|us(o|ar)|hook|drive|run|worry|preocup\w*)\b", re.IGNORECASE)
@@ -737,7 +739,7 @@ _AWAY = re.compile(r"\b(ir(me|nos)?|me\s+voy|sal(ir|go|gan)|dorm\w*|comer|almorz
 def _by_its_parts(text: str, question: bool) -> bool:
     if question and _WHY_NOT.search(text):
         return False
-    if _motor_on_a_pin(text) and (not question or _NONE_BETWEEN.search(text) or _DRIVER_SPARE.search(text) or _I_DO.search(text)):
+    if _motor_on_a_pin(text) and (not question or _NONE_BETWEEN.search(text) or _DRIVER_SPARE.search(text) or _I_DO.search(text) or _ABOUT_TO_TRY.search(text)):
         return True
     if _TAKEN_APART.search(text) and re.search(r"\baa\b", text, re.IGNORECASE) and _PACK_NAMED.search(text) is None and _SOLDERED.search(text) is None:
         text = _TAKEN_APART.sub(" ", text)  # new cells out of their wrapper
