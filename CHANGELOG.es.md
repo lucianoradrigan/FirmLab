@@ -6,7 +6,8 @@
 ## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
 
 - **El tutor de Colegio ya no dice que un adulto abre, suelda o repara la LiPo:** el adulto solo la carga, y eso otro no lo hace nadie. Lo decía al advertir («nunca la
-  repares tú mismo; eso lo hace un adulto»). Se corrigió su instrucción, y el filtro corta la frase si aparece igual.
+  repares tú mismo; eso lo hace un adulto»). Se corrigió su instrucción, y el filtro corta la frase si aparece igual,
+  también si dice que se abre «con supervisión adulta».
 - **El tutor de Colegio corta más frases sobre el pack:** llevar sus voltios a la placa o a otras pilas, o aplicárselos al propio pack. Su respuesta fija agrega
   «Nunca conectes un motor a un pin: usa siempre su driver».
 - **Cortes que no se olvidan:** el bloque del BQ24074, si detuvo la carga por tiempo, lo dice hasta que desconectas el USB, y nunca «carga completa». En POT-06 y en el

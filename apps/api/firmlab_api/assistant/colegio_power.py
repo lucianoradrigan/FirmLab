@@ -9,6 +9,7 @@ the rule and what the screening looks for are all here, so a change of the rule 
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 from .. import colegio as sections
 
@@ -1212,6 +1213,31 @@ _LEFT_TO_ADULT = re.compile(
     rf"|{_AN_ADULT}\s+(?:(?:can|could|may|must|should|will|has\s+to)\s+)?(?:do|does)\s+(?:it|that|this|so)\b|{_AN_ADULT}\s+(?:(?:can|must|should|will|has\s+to)\s+)?(?:handles?|takes?\s+care\s+of)\s+(?:it|that|this)\b",
     re.IGNORECASE,
 )
+# "Never open it on your own; always under adult supervision": with somebody watching, then, it would be opened.
+_WATCHED = (
+    rf"\b(?:bajo|con|sin|under|with|without)\s+(?:(?:la|the)\s+)?(?:(?:supervisi[oó]n|ayuda|vigilancia|gu[ií]a|supervision|help|guidance)\s+(?:adulta|(?:del?|of|from)\s+{_AN_ADULT})"
+    rf"|{_AN_ADULT}(?:['’]s?)?\s+(?:supervision|help|guidance))\b"
+)
+_ONLY_WATCHED = re.compile(rf"{_WORK}(?:(?!\b(?:us\w+|carg\w*|charg\w*|conect\w*|connect\w*|and|y)\b){_SAME_CLAUSE}){{0,40}}{_WATCHED}|{_WATCHED}{_NO_NO}{{0,30}}{_WORK}", re.IGNORECASE)
+_WATCHED_NOW = re.compile(_WATCHED, re.IGNORECASE)
+_ON_YOUR_OWN = re.compile(r"\b(?:por\s+(?:tu\s+cuenta|ti\s+mism[oa])|t[uú]\s+(?:mism|sol)[oa]|a\s+solas|yourself|on\s+your\s+own|alone)\b", re.IGNORECASE)
+# What is done under supervision is something else, which the course does allow.
+_USES_THE_KIT = re.compile(r"\b(?:kit|motor(?:es|s)?|us\w+|[uú]s\w+|conect\w*|con[eé]ct\w*|connect\w*|mont\w*|arm[ae]\w*|trabaj\w*|work\w*|build\w*|carg\w*|c[aá]rg\w*|charg\w*|proyecto|project|prueb\w*|prob\w*|test\w*)\b", re.IGNORECASE)
+
+
+def _opened_if_watched(sentence: str, before: str, works: Callable[[str], bool]) -> bool:
+    if any(works(m.group()) or works(sentence) for m in _ONLY_WATCHED.finditer(sentence)):
+        return True
+    for m in _WATCHED_NOW.finditer(sentence):
+        head = sentence[: m.start()]
+        alone = list(_ON_YOUR_OWN.finditer(head))
+        if alone and works(head[: alone[-1].end()]) and _USES_THE_KIT.search(head[alone[-1].end() :]) is None:
+            return True
+        if not alone and not works(head) and _ON_YOUR_OWN.search(before) and works(before) and _USES_THE_KIT.search(sentence) is None:
+            return True
+    return False
+
+
 _CHARGE_ITSELF = re.compile(r"\b(?:re)?(?:c[aá]rg\w*|charg\w*)\b", re.IGNORECASE)
 
 
@@ -1225,6 +1251,8 @@ def gives_adult_the_pack(sentence: str, before: str = "") -> bool:
         return _WORK_ON_PACK.search(text) is not None or (named and _WORK_ON_IT.search(text) is not None)
 
     if named and any(works(sentence) or _WORK_ON_IT.search(m.group()) for m in _ADULT_WORKS.finditer(sentence)):
+        return True
+    if named and _opened_if_watched(sentence, before, works):
         return True
     for m in _LEFT_TO_ADULT.finditer(sentence):
         head = sentence[: m.start()]
