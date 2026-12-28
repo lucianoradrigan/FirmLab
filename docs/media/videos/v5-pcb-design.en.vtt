@@ -1,0 +1,45 @@
+WEBVTT
+
+1
+00:00:00.311 --> 00:00:07.911
+FirmLab also teaches you to design the board itself, in KiCad 10, from the schematic to the files for the factory.
+
+2
+00:00:08.412 --> 00:00:14.462
+Six topics in order, with sixteen guided tutorials, and tools you use right on the page.
+
+3
+00:00:15.366 --> 00:00:20.666
+Each step says what to do in KiCad, and shows how it must look before and after.
+
+4
+00:00:21.611 --> 00:00:28.186
+What you must see, the usual mistake, and that step's project, to open in KiCad or look at right here.
+
+5
+00:00:31.498 --> 00:00:37.598
+Then practise. Drag the capacitor to its pin, and the current loop is measured as you move it.
+
+6
+00:00:40.309 --> 00:00:47.284
+Or find the fault: twenty-three teaching boards, each with one mistake. Here, a regulator that makes noise.
+
+7
+00:00:48.610 --> 00:00:52.435
+Choose what is wrong, and compare it with the corrected board.
+
+8
+00:00:54.340 --> 00:01:00.265
+The calculators use the handbook's formulas: change the current, and the trace width follows.
+
+9
+00:01:01.769 --> 00:01:09.019
+When your project is ready, upload it: KiCad itself runs the electrical and design rule checks on the server.
+
+10
+00:01:09.518 --> 00:01:15.793
+This sample has two tracks too close. Each message is explained, with its page in the handbook.
+
+11
+00:01:20.285 --> 00:01:27.610
+And the finished board in 3D, before you order it. You draw it in KiCad; FirmLab guides you and checks it.

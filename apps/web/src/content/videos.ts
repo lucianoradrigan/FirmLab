@@ -22,10 +22,12 @@ export const VIDEO_IDS = [
   "v2-drivers-and-debugging",
   "v3-multi-board-systems",
   "v4-stm32-renode-and-pi",
+  "v5-pcb-design",
+  "v6-code-and-ai-tutor",
 ] as const;
 
-/** The videos as published on the author's YouTube channel (Etapa 28.2). */
-export const YOUTUBE: Readonly<Record<(typeof VIDEO_IDS)[number], string>> = {
+/** The videos as published on the author's YouTube channel (Etapa 28.2); one not there yet plays from the app. */
+export const YOUTUBE: Readonly<Partial<Record<(typeof VIDEO_IDS)[number], string>>> = {
   "v1-overview": "sTPrFMqBXa0",
   "v2-drivers-and-debugging": "Vw0pg_S07UQ",
   "v3-multi-board-systems": "SV78RlFM15c",
@@ -53,6 +55,7 @@ export function videosFor(lang: string): readonly Video[] {
   const other: "es" | "en" = first === "es" ? "en" : "es";
   const out: Video[] = [];
   for (const id of VIDEO_IDS) {
+    const youtube = YOUTUBE[id];
     const src = file(`${id}.mp4`);
     const poster = file(`${id}.webp`);
     const main = file(`${id}.${first}.vtt`);
@@ -64,7 +67,7 @@ export function videosFor(lang: string): readonly Video[] {
       poster,
       captions: { lang: first, label: LABELS[first], src: main },
       tracks: alt ? [{ lang: other, label: LABELS[other], src: alt }] : [],
-      youtube: YOUTUBE[id],
+      ...(youtube ? { youtube } : {}),
     });
   }
   return out;

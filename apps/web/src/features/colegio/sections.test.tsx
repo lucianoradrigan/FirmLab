@@ -43,15 +43,17 @@ describe("the two sections", () => {
     // The front page stands alone: no section tabs, no section menu, and its own footer.
     expect(screen.queryByRole("navigation", { name: "University or School" })).toBeNull();
     expect(screen.getByRole("link", { name: "Code on GitHub" }).getAttribute("href")).toBe("https://github.com/lucianoradrigan/FirmLab");
-    // Etapa 28.1.9: the four demo videos of the University labs (an English voice), captions in the page's language by default and the other
+    // Etapa 28.1.9: the demo videos of the University labs (an English voice), captions in the page's language by default and the other
     // language to choose; their files come with the app (no Internet). Etapa 28.2: each is a still until played (on YouTube when online),
     // and its local copy is a click away.
     const videos = screen.getByRole("heading", { name: "See FirmLab in video" }).closest("section")!;
     expect(within(videos).getAllByRole("button", { name: /^Play «/ })).toHaveLength(4);
-    expect(videos.querySelectorAll("video, iframe")).toHaveLength(0);
+    // V5 and V6 are not on YouTube yet: those two are their local copy from the start.
+    expect(videos.querySelectorAll("iframe")).toHaveLength(0);
+    expect(videos.querySelectorAll("video")).toHaveLength(2);
     for (const b of within(videos).getAllByRole("button", { name: "Watch the local copy (offline)" })) await userEvent.click(b);
     const players = videos.querySelectorAll("video");
-    expect(players).toHaveLength(4);
+    expect(players).toHaveLength(6);
     for (const v of players) {
       expect(v.querySelector("source")?.getAttribute("src")).toMatch(/v\d-[a-z0-9-]+\.mp4$/);
       expect(v.hasAttribute("muted")).toBe(false);

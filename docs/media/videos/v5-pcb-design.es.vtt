@@ -1,0 +1,45 @@
+WEBVTT
+
+1
+00:00:00.311 --> 00:00:07.911
+FirmLab también enseña a diseñar la placa misma, en KiCad 10, desde el esquemático hasta los archivos para la fábrica.
+
+2
+00:00:08.412 --> 00:00:14.462
+Seis temas en orden, con dieciséis tutoriales guiados, y herramientas que usas en la misma página.
+
+3
+00:00:15.366 --> 00:00:20.666
+Cada paso dice qué hacer en KiCad, y muestra cómo debe verse antes y después.
+
+4
+00:00:21.611 --> 00:00:28.186
+Lo que debes ver, el error típico, y el proyecto de ese paso, para abrirlo en KiCad o mirarlo aquí mismo.
+
+5
+00:00:31.498 --> 00:00:37.598
+Después, practica. Arrastra el condensador hasta su pin, y el lazo de corriente se mide mientras lo mueves.
+
+6
+00:00:40.309 --> 00:00:47.284
+O encuentra la falla: veintitrés placas de estudio, cada una con un error. Aquí, un regulador que hace ruido.
+
+7
+00:00:48.610 --> 00:00:52.435
+Elige qué está mal y compárala con la placa corregida.
+
+8
+00:00:54.340 --> 00:01:00.265
+Las calculadoras usan las fórmulas del libro: cambia la corriente, y el ancho de la pista la sigue.
+
+9
+00:01:01.769 --> 00:01:09.019
+Cuando tu proyecto está listo, súbelo: el propio KiCad corre en el servidor las revisiones eléctricas y de reglas de diseño.
+
+10
+00:01:09.518 --> 00:01:15.793
+Este ejemplo tiene dos pistas demasiado juntas. Cada aviso se explica, con su página del libro.
+
+11
+00:01:20.285 --> 00:01:27.610
+Y la placa terminada en 3D, antes de pedirla. Tú la dibujas en KiCad; FirmLab te guía y la revisa.

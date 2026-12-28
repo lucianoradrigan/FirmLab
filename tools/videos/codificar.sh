@@ -7,9 +7,9 @@
 # Runs inside the ffmpeg image (make videos); from the repo root: tools/videos/codificar.sh [id …]
 set -eu
 crudo=.cache/videos
-out=docs/media/videos
-# 1080p, CRF 29 with the slow preset: text stays sharp (tools/videos/README.md, size)
-crf=${VIDEOS_CRF:-29}
+out=${VIDEOS_SALIDA:-docs/media/videos}  # somewhere else for a copy in high quality (YouTube)
+# 1080p, CRF 33 with the slow preset: text stays sharp (tools/videos/README.md, size)
+crf=${VIDEOS_CRF:-33}
 x264="-c:v libx264 -preset slow -crf $crf -pix_fmt yuv420p -movflags +faststart"
 # each argument is the start of an id (v1, v2-…); none means every recording
 ids=$(for p in ${*:-v}; do for d in "$crudo/$p"*/; do [ -d "$d" ] && basename "$d"; done; done | grep '^v[0-9]-' | sort -u)

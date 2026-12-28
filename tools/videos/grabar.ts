@@ -4,7 +4,7 @@
 // VIDEOS_URL is the platform to record (default http://127.0.0.1:5180, the local install running
 // with `make up`: the 3D bench needs the development server). The voice server (tools/videos/voz)
 // must be running: grabar.sh starts it.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -80,5 +80,7 @@ const portadas = Object.fromEntries(
     }),
   ),
 );
-writeFileSync(join(crudo, "portadas.json"), JSON.stringify(portadas, null, 2));
+// kept from earlier recordings: codificar.sh may encode those again
+const antes = existsSync(join(crudo, "portadas.json")) ? (JSON.parse(readFileSync(join(crudo, "portadas.json"), "utf8")) as Record<string, number>) : {};
+writeFileSync(join(crudo, "portadas.json"), JSON.stringify({ ...antes, ...portadas }, null, 2));
 process.exit(fallos ? 1 : 0);

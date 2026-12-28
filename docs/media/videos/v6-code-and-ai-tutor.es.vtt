@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.304 --> 00:00:06.504
+Empieza un proyecto en blanco, elige una placa y agrega un sensor. FirmLab escoge los pines y lo conecta.
+
+2
+00:00:20.419 --> 00:00:28.619
+Con ese cableado escribe un programa completo: pines, bus, driver del sensor y lazo principal, para Arduino o ESP-IDF.
+
+3
+00:00:29.518 --> 00:00:33.568
+Agrega un LED, y el código se escribe de nuevo con su pin nuevo.
+
+4
+00:00:35.771 --> 00:00:42.871
+Compílalo en el servidor del curso. Tu propio programa nunca cambia solo: comparas y decides qué tomar.
+
+5
+00:00:46.095 --> 00:00:52.945
+Después, simúlalo. El firmware de la ESP32 corre en el emulador y lee el modelo del sensor.
+
+6
+00:00:56.651 --> 00:01:04.276
+Si tienes una duda, pregúntale a PhD Radrigan, el tutor de IA. El modelo corre en tu computador o en el servidor del curso.
+
+7
+00:01:07.057 --> 00:01:13.182
+Sabe en qué laboratorio estás. Como tutor, explica, da una pista y te devuelve una pregunta.
+
+8
+00:01:15.169 --> 00:01:22.219
+Sus fuentes son enlaces a los laboratorios y a los libros, para que lo compruebes. Es un modelo pequeño y se puede equivocar.
+
+9
+00:01:22.718 --> 00:01:27.018
+El modo directo responde de inmediato. Pero no hace el laboratorio por ti.
+
+10
+00:01:34.793 --> 00:01:40.543
+Del cableado a un programa que corre, con un tutor al lado, y aprendiendo tú.

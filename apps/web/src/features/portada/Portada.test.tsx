@@ -55,6 +55,8 @@ describe("the front page", () => {
     expect(within(videos).queryAllByTitle(/FirmLab/).filter((e) => e.tagName === "IFRAME")).toHaveLength(0);
     const plays = within(videos).getAllByRole("button", { name: /^Play «/ });
     expect(plays).toHaveLength(4);
+    // the two not on YouTube yet play from the app
+    expect(videos.querySelectorAll("video")).toHaveLength(2);
     const watch = within(videos).getAllByRole("link", { name: /Watch on YouTube/ });
     expect(watch[0]?.getAttribute("href")).toBe("https://www.youtube.com/watch?v=sTPrFMqBXa0");
 
@@ -66,7 +68,7 @@ describe("the front page", () => {
     // offline: the copy bundled with the app
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     await user.click(within(videos).getAllByRole("button", { name: /^Play «/ })[0]!);
-    expect(videos.querySelectorAll("video")).toHaveLength(1);
+    expect(videos.querySelectorAll("video")).toHaveLength(3);
     expect(videos.querySelectorAll("iframe")).toHaveLength(1);
   });
 

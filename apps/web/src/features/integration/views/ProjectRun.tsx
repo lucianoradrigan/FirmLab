@@ -1,4 +1,3 @@
-import { I2C_MODELS, type I2cModelName } from "@firmlab/sim-core/sensors";
 import type { Playback } from "@firmlab/sim-core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +12,7 @@ import { RunTime } from "@/features/emulator/RunTime";
 import { useEmulator } from "@/features/emulator/use-emulator";
 import { useLiveView } from "@/features/emulator/use-live-view";
 import { DEFAULT_LEDS } from "@/domain/project-wiring";
+import { busSensors } from "@/domain/parts/bus-sensors";
 import { deviceOf, lightVolts, liveOf, type WiredPart } from "@/domain/parts/live";
 import { sceneParts, Shafts } from "@/domain/parts/scene-live";
 import { useLoads, useOff, useShafts } from "@/features/parts/sim/use-shafts";
@@ -38,12 +38,6 @@ import styles from "./Views.module.css";
 // first. Línea T, T2.7: the ESP32-S3's sketch of Arduino-ESP32 too, and it runs in QEMU, which has no
 // Wi-Fi or BLE: what the project uses of those is said before compiling. A project in ESP-IDF
 // does not run here (the course server does not build it): the page offers the change of framework.
-
-const STARTING: Readonly<Record<string, Record<string, number>>> = {
-  bme688: { celsius: 22.5, hpa: 1013.25, rh: 45 },
-  bme280: { celsius: 22.5, hpa: 1013.25, rh: 45 },
-  tmp102: { celsius: 22.5 },
-};
 
 export const runsHere = (board: Board | undefined): boolean =>
   !!board && (board.toolchains.includes("raspberry-pi-os") || board.id === "arduino-uno-r3" || board.id === "nucleo-g474re" || ESP32_RUNS.has(board.id));
@@ -100,11 +94,7 @@ function BoardRun(props: { readonly hex?: string; readonly name: string; readonl
       for (const w of wired) if (w.module.simulation.part === "ldr" && w.pins["DIVIDER"]) adapter.setInput(w.pins["DIVIDER"], lightVolts(lux[w.id] ?? 100, vcc));
       for (const k of knobs) adapter.setInput(k.pin, volts[k.id] ?? vcc / 2);
     });
-    for (const part of (state.parts ?? []).filter((p) => p.board === board.id && p.address !== undefined)) {
-      // A part that runs as a device is on the bus already.
-      const model = (I2C_MODELS as readonly string[]).includes(part.module) && !catalog.module(part.module)?.simulation.run ? (part.module as I2cModelName) : null;
-      if (model && part.address !== undefined) adapter.setI2c(model, part.address, STARTING[model] ?? {});
-    }
+    for (const d of busSensors(state.parts ?? [], board.id, catalog.module)) adapter.setI2c(d.model, d.address, d.values);
     adapter.onI2cLog(({ entries }) => {
       const last = entries[entries.length - 1];
       if (last) projectLive.i2cEntry(board.id, last);

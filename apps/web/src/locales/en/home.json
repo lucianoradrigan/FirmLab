@@ -757,9 +757,11 @@
         "v1-overview": "FirmLab in two minutes: the University labs, guided and multi-board",
         "v2-drivers-and-debugging": "Drivers and debugging: an I²C driver in QEMU, its NACKs and real timing",
         "v3-multi-board-systems": "Multi-board systems: ESP32‑S3 and Raspberry Pi over MQTT, schematic, KiCad and 3D",
-        "v4-stm32-renode-and-pi": "Other boards: STM32 in Renode and Python on the Raspberry Pi"
+        "v4-stm32-renode-and-pi": "Other boards: STM32 in Renode and Python on the Raspberry Pi",
+        "v5-pcb-design": "PCB design: KiCad tutorials, faults, calculators, the check and the board in 3D",
+        "v6-code-and-ai-tutor": "From the wiring to the code, and PhD Radrigan, the AI tutor"
       },
-      "intro": "Four short videos of the University labs, narrated in English with captions. They play on YouTube and, offline, from the copy that comes with the platform.",
+      "intro": "Six short videos of the University labs, narrated in English with captions. They play on YouTube and, offline, from the copy that comes with the platform.",
       "jump": "Watch the videos",
       "play": "Play «{{title}}»",
       "youtube": "Watch on YouTube",

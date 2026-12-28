@@ -1,6 +1,6 @@
 # Los videos de demostración
 
-Cuatro videos cortos de los labs de Universidad, que muestran la plataforma de verdad: un navegador
+Seis videos cortos de los labs de Universidad, que muestran la plataforma de verdad: un navegador
 que la recorre como una persona, con el puntero visible, la página en inglés y una voz que narra (en
 inglés). Están en `docs/media/videos/` y se ven en la portada (sección «Videos») y en el README.
 
@@ -10,6 +10,8 @@ inglés). Están en `docs/media/videos/` y se ven en la portada (sección «Vide
 | `v2-drivers-and-debugging` | SEN-03: el driver del BMI270 en QEMU, el registro I²C, el NACK al quitar una espera, la explicación que da FirmLab, los tiempos ideales y el kit con su falla escondida |
 | `v3-multi-board-systems` | ESP32‑S3 y Raspberry Pi 5 por MQTT: piezas conectadas por FirmLab, comprobaciones, esquemático, KiCad, 3D, incrementos, una placa corriendo con el control del tiempo, y la red de sensores con un enlace que pierde mensajes |
 | `v4-stm32-renode-and-pi` | La NUCLEO‑G474RE en 3D, la página de la Raspberry Pi 5, ST-25 con STM32 HAL en Renode y RPI-BME en Python con Pyodide |
+| `v5-pcb-design` | La placa de referencia en 3D, un paso de un tutorial de KiCad, el ejercicio del condensador, una falla, la calculadora de pistas y la revisión de KiCad (ERC y DRC) |
+| `v6-code-and-ai-tutor` | Un proyecto en blanco: su código generado, compilado y simulado; y PhD Radrigan en modo Tutor y Directo, con respuestas reales del modelo (cambian en cada grabación: léelas antes de publicar) |
 
 Por cada video hay:
 
@@ -51,7 +53,7 @@ Variables útiles:
 | Variable | Para qué | Por defecto |
 | --- | --- | --- |
 | `VIDEOS_URL` | La plataforma que se graba | `http://127.0.0.1:5180` |
-| `VIDEOS_CRF` | Calidad de H.264: más alto, más liviano | `29` |
+| `VIDEOS_CRF` | Calidad de H.264: más alto, más liviano | `33` |
 | `VIDEOS_GPU=0` | Graba sin la GPU aunque haya una | con GPU si hay NVIDIA |
 | `VIDEOS_CPUS` | Núcleos para el navegador | `4` |
 | `VIDEOS_VOZ` | Otra voz de Kokoro (por ejemplo `am_michael`, `bf_emma`) | `af_heart` |

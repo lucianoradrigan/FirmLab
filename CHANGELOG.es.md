@@ -6,6 +6,8 @@
 ## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
 
 - **Guía de uso en PDF** (`docs/guia-de-uso.pdf`): toda la plataforma explicada con capturas, dos ejemplos completos y qué hacer si algo falla. `make guia` la rehace.
+- **Dos videos nuevos:** diseño de PCB, y del cableado al código con el tutor de IA.
+- **Los sensores de un proyecto contestan en su dirección habitual:** un BME688 agregado con «Agregar y conectar» no respondía al simular en la ESP32-S3.
 - **Los cuatro videos, grabados de nuevo** con la plataforma de hoy: el motor con PID, los tutoriales de KiCad, los circuitos de potencia, el control del tiempo, la explicación
   de una falla y la red de sensores. Con Internet, la portada muestra los de YouTube, que siguen siendo los anteriores hasta que se suban los nuevos.
 - **«Volver arriba» ya no queda tapado** por el botón de PhD Radrigan. Y los proyectos ya no dicen que ningún emulador conecta dos placas: por UART, las compatibles se hablan.
