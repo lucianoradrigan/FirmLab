@@ -11,6 +11,8 @@
   balance block, with a cell over 4.25 V the program stops the charge in the charger and only a person resumes it, also after a restart.
 - **The MCP73831 in the circuits is version 2ACI:** it ends at 7.5 % of the current and recharges under 96.5 % of 4.20 V (p. 26 of its sheet). The model, the part's page, POT-04
   and its kit used 5 % and 94 %, which belong to other versions.
+- **The BQ25895 example always charges at 768 mA** and checks its limits before it allows the charge. The cell goes in after «cargador: listo», with 5 V USB.
+  Hung, at 9 V and 5 °C, it gave 1.12 A in the simulator; now it gives 0.77 A. The cell takes 0.81 A.
 - **A hung program no longer leaves anything on:** the Uno's SYS labs that drive motors, a coil, an actuator or a heater use its watchdog; POT-07 starts with the load cut
   and remembers the cut after a restart; the examples of the BQ25895, BQ25887 and BQ76920 stay within the cell's limits. The input transistor of the fast charging circuit no
   longer passes its gate voltage at 20 V. Tested in the simulators, not on a board.

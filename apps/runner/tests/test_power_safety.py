@@ -17,6 +17,7 @@ HANG = ("void loop() {\n", "void loop() {\n  if (Serial.peek() == 'H') {\n    vo
 HANG_READING = ("    const char c = Serial.read();\n", "    const char c = Serial.read();\n    volatile int x = 0;\n    while (c == 'H') x = x + 1;\n")
 RESTART = ("void loop() {", "void loop() {\n  if (Serial.peek() == 'R') ESP.restart();")
 PROGRAMS = {
+    "bq25895": (FIRMWARE / "parts/bq25895/esp32-arduino/main.cpp", "charger-1s", {"SDA": "8", "SCL": "9"}, {"supply": 3, "celsius": 5, "soc": 30}),
     "SYS-02": (FIRMWARE / "esp32-arduino/labs/SYS-02/src/main.cpp", "encoder-motor", ENCODER_PINS, {}),
     "SYS-07": (FIRMWARE / "esp32-arduino/labs/SYS-07/src/main.cpp", None, {}, {}),
     "POT-07": (FIRMWARE / "esp32-arduino/labs/POT-07/src/main.cpp", "cell-node", {"ADC": "1", "DIV_ON": "2", "LOAD_ON": "10"}, {"guard": 1, "soc": 8, "load": 800, "fast": 600}),
@@ -168,3 +169,15 @@ def test_sys07_hung_leaves_the_esc_at_its_minimum_again():
         ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "H"}))
         seen = _collect(ws, lambda s: "rst:" in _serial(s) and "listo para girar" in _serial(s).split("rst:")[1], limit=4000)
         assert abs(pulses(seen)[-1] - 1000) <= 4, pulses(seen)
+
+
+@docker
+def test_the_part_example_hung_at_9_v_and_5_c_stays_under_what_a_cool_cell_takes():
+    with _emulate() as ws:
+        _start(ws, "bq25895", None, HANG)
+        _collect(ws, lambda s: "cargador: listo" in _serial(s), limit=900)
+        ws.send_text(json.dumps({"v": 1, "type": "serial", "data": "H"}))
+        # The cell lives 60 times quicker: 25 % more is some 55 s of silence, past the 40 s of the chip's own watchdog.
+        seen = _collect(ws, lambda s: any(x["left"] >= 55 for x in _states(s)), limit=3000)
+        assert 0.7 < max(_amps(seen)) <= 0.81
+        assert _serial(seen).count("carga rapida") <= 2, "it did not hang"

@@ -206,16 +206,30 @@ describe("the power parts on the Uno", () => {
     const machine = new AvrMachine(parseIntelHex(readFileSync(new URL(`../../fixtures/parts/${id}.hex`, import.meta.url), "utf8")), { serial: (b) => serial.push(b), pin: () => {} });
     const { run } = (JSON.parse(readFileSync(new URL(`../../../../packs/components/${id}/module.json`, import.meta.url), "utf8")) as { simulation: { run: { device: DeviceModel; pins?: Record<string, string>; options?: Record<string, number>; controls: { id: string; value: number }[] } } }).simulation;
     const own = PINS["arduino-uno-r3"]![id]!;
-    const dev = createDevice(run.device, { ...own, ...Object.fromEntries(Object.entries(run.pins ?? {}).map(([pin, signal]) => [pin, own[signal] ?? ""])) }, machine.pinIo(), { ...run.options, ...Object.fromEntries(run.controls.map((c) => [c.id, c.value])), ...input });
+    // While the program hangs, only the part's time goes on.
+    const io = machine.pinIo();
+    let hungS = 0;
+    const clock = Object.create(io, { now: { value: () => io.now() + hungS * io.hz } }) as typeof io;
+    const dev = createDevice(run.device, { ...own, ...Object.fromEntries(Object.entries(run.pins ?? {}).map(([pin, signal]) => [pin, own[signal] ?? ""])) }, clock, { ...run.options, ...Object.fromEntries(run.controls.map((c) => [c.id, c.value])), ...input });
     if (!dev) throw new Error(`${id}: no device`);
     let state: DeviceState = {};
     return {
       dev,
       text: () => String.fromCharCode(...serial),
       last: () => String.fromCharCode(...serial).split("\r\n").filter(Boolean).at(-1) ?? "",
-      run: (ms: number): DeviceState => {
-        for (let t = 0; t < ms; t += 10) {
-          machine.run(CLOCK_HZ / 100);
+      /** `s` seconds with the program stopped where it is; the most amps in them. */
+      hang: (s: number): number => {
+        let most = 0;
+        for (let i = 0; i < s * 10; i++) {
+          hungS += 0.1;
+          state = dev.poll() ?? state;
+          most = Math.max(most, Number(state["amps"] ?? 0));
+        }
+        return most;
+      },
+      run: (ms: number, step = 10): DeviceState => {
+        for (let t = 0; t < ms; t += step) {
+          machine.run((CLOCK_HZ / 1000) * step);
           state = dev.poll() ?? state;
         }
         return state;
@@ -257,16 +271,41 @@ describe("the power parts on the Uno", () => {
     const s = boot("mcp73831", { soc: -5 }).run(100);
     expect(s).toMatchObject({ stage: "precharge", amps: 0.05 });
   });
-  it("BQ25895: never more than a cool cell takes, by itself, with its program or hung; and it says when it is too cold", () => {
+  it("BQ25895: 768 mA at any temperature, only once its limits are written and read back", () => {
     const b = boot("bq25895");
-    expect(b.run(2300)["amps"]).toBeLessThanOrEqual(0.81);
+    const s = b.run(2300);
+    expect(b.text()).toMatch(/todavia sin celda: espera el aviso para conectarla\r\nsolo USB de 5 V; para 9 V, el circuito de carga rapida\r\ncargador: listo\r\n/);
+    expect(s["amps"]).toBeLessThanOrEqual(0.81);
     expect(b.last()).toMatch(/^carga rapida: celda \d\.\d\d V, [56]\d0 mA$/);
-    b.dev.input({ celsius: 5 });
-    expect(b.run(2300)["amps"]).toBeLessThanOrEqual(0.81);
+    b.dev.input({ supply: 3 }); // 9 V: here its own limit is what holds it
+    for (const celsius of [25, 5]) {
+      b.dev.input({ celsius });
+      expect(b.run(2300)["amps"], `${celsius} °C`).toBeCloseTo(0.77, 2);
+    }
     expect(b.last()).toContain(", fria");
     b.dev.input({ celsius: -10 });
     expect(b.run(2300)).toMatchObject({ stage: "cold", amps: 0 });
     expect(b.last()).toContain("falla 0x1");
+  });
+  it("BQ25895: hung at any moment, at 9 V and 5 °C, it never passes 0.81 A once it said the cell may go in", { timeout: 60_000 }, () => {
+    // The program stops where it is and the chip goes on without it for a minute, past the 40 s of its own watchdog.
+    const frozen = (ms: number) => {
+      const b = boot("bq25895", { supply: 3, celsius: 5 });
+      while (!b.text().includes("todavia sin")) b.run(0.1, 0.1);
+      b.run(ms, 0.1);
+      return { ready: b.text().includes("cargador: listo\r\n"), most: b.hang(60) };
+    };
+    const starting = Array.from({ length: 32 }, (_, i) => frozen(i * 0.5));
+    const off = starting.findIndex((s) => s.most === 0);
+    const whole = boot("bq25895");
+    whole.run(3000);
+    const told = whole.text().split("cargador: listo").length - 1;
+    expect(told, "says it once, when it is true").toBe(1);
+    expect(starting[0]!.most, "by itself, before its program").toBeGreaterThan(0.81);
+    expect(off, "off while its limits are written").toBeGreaterThan(0);
+    for (const s of [...starting.slice(off), ...[500, 1200, 1700, 2300, 3300].map(frozen)]) expect(s.most, JSON.stringify(s)).toBeLessThanOrEqual(0.81);
+    for (const s of starting.slice(0, off)) expect(s.ready, "not told yet to connect the cell").toBe(false);
+    expect(starting.at(-1)).toMatchObject({ ready: true, most: 0.77 });
   });
   it("BQ25887: each cell, and which one goes down", () => {
     const b = boot("bq25887");

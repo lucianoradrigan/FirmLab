@@ -298,7 +298,7 @@
     "bq25895": [
       "No quema la diferencia de tensión: conmuta rápido a través de una bobina, y de 9 V y 1 A hace unos 4 V y 2 A. Por eso carga rápido sin calentarse como uno lineal.",
       "Se gobierna con registros: cuánta corriente entra, cuánta sale, hasta qué tensión. También mide la celda, la entrada y el termistor, y el programa los lee.",
-      "Su trampa habitual es el perro guardián: si el programa no le habla en 40 s, vuelve a sus propios ajustes, entre ellos los 2 A. Por eso el ejemplo deja la entrada en 500 mA, que el chip no olvida: ni colgado mete más de lo que acepta la celda. Para cargar rápido hace falta manejar su pin /CE, como en el circuito de carga rápida."
+      "Su trampa habitual es el perro guardián: si el programa no le habla en 40 s, vuelve a sus propios ajustes, entre ellos los 2 A. El ejemplo lo apaga, fija 768 mA y lo comprueba antes de permitir la carga: así el límite sigue ahí aunque el programa se cuelgue. Conecta la celda solo después de leer «cargador: listo», y con USB de 5 V. Para 9 V se usa el circuito de carga rápida, que sí maneja su pin /CE."
     ],
     "bq25887": [
       "En serie pasa la misma corriente por las dos celdas, pero nunca son idénticas: una se llena primero. Mirando solo la suma, 8,4 V pueden ser 4,2 y 4,2, o 4,0 y 4,4, y 4,4 V es peligroso.",

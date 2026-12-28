@@ -96,6 +96,10 @@
     {
       "en": "By itself, with /CE at GND, it charges at 2.048 A. On your own board, /CE goes high through a resistor to REGN and only the program lowers it, as in the fast charging circuit.",
       "es": "Por su cuenta, con /CE a GND, carga a 2,048 A. En tu propia placa, /CE va en alto con una resistencia a REGN y solo el programa lo baja, como en el circuito de carga rápida."
+    },
+    {
+      "en": "The example does not handle /CE: until it prints «cargador: listo» (charger: ready) the chip may give 2 A. Connect the cell after that, and again in that order if the chip has been left without input and cell. Only with 5 V USB; for 9 V use the fast charging circuit.",
+      "es": "El ejemplo no maneja /CE: hasta que imprime «cargador: listo» el chip puede dar 2 A. Conecta la celda después, y otra vez en ese orden si el chip quedó sin entrada y sin celda. Solo con USB de 5 V; para 9 V se usa el circuito de carga rápida."
     }
   ],
   "verify": {

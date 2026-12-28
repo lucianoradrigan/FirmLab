@@ -330,7 +330,7 @@
     "bq25895": [
       "It does not burn the difference of voltage: it switches quickly through a coil, and from 9 V and 1 A it makes about 4 V and 2 A. That is why it charges fast without getting as hot as a linear one.",
       "It is governed by registers: how much current in, how much out, up to which voltage. It also measures the cell, the input and the thermistor, and the program reads them.",
-      "Its usual trap is the watchdog: if the program does not speak to it for 40 s, it goes back to its own settings, 2 A among them. That is why the example leaves the input at 500 mA, which the chip does not forget: not even hung does it put in more than the cell takes. Fast charging needs its /CE pin handled, as in the fast charging circuit."
+      "Its usual trap is the watchdog: if the program does not speak to it for 40 s, it goes back to its own settings, 2 A among them. The example turns it off, sets 768 mA and checks it before it allows the charge: so the limit stays even if the program hangs. Connect the cell only after you read «cargador: listo» (charger: ready), and with 5 V USB. For 9 V use the fast charging circuit, which does handle its /CE pin."
     ],
     "bq25887": [
       "In series the same current goes through both cells, but they are never identical: one gets full first. Looking only at the sum, 8.4 V can be 4.2 and 4.2, or 4.0 and 4.4, and 4.4 V is dangerous.",
