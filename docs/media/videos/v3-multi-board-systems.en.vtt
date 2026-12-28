@@ -1,41 +1,53 @@
 WEBVTT
 
 1
-00:00:00.320 --> 00:00:07.270
+00:00:00.323 --> 00:00:07.273
 Real systems use more than one board. These labs join a microcontroller with a Linux microprocessor.
 
 2
-00:00:08.377 --> 00:00:16.427
+00:00:08.427 --> 00:00:16.477
 Here, an ESP32‑S3 sensor node talks to a Raspberry Pi 5 gateway over Wi‑Fi and MQTT.
 
 3
-00:00:17.742 --> 00:00:25.167
+00:00:17.803 --> 00:00:25.228
 Add a BME688 to the node: FirmLab puts it on the I²C bus, with its address and pull‑ups.
 
 4
-00:00:25.666 --> 00:00:33.566
+00:00:25.728 --> 00:00:33.628
 And an ST7789 display on SPI. Every pin choice explains itself, and you can change it.
 
 5
-00:00:34.677 --> 00:00:40.852
+00:00:34.799 --> 00:00:40.974
 The checks catch wiring mistakes: voltage levels, address clashes, pins the chip can't use.
 
 6
-00:00:44.597 --> 00:00:51.547
+00:00:44.740 --> 00:00:51.690
 The schematic draws itself from the same project, and exports to KiCad as a netlist or a schematic sheet.
 
 7
-00:00:54.374 --> 00:00:58.199
+00:00:54.635 --> 00:00:58.460
 The 3D view shows the assembly with the same wires.
 
 8
-00:01:00.109 --> 00:01:09.434
+00:01:00.370 --> 00:01:09.695
 The project is built in increments, each one working before the next: a broker on the Pi, the node says hello, telemetry, storage, commands back.
 
 9
-00:01:10.750 --> 00:01:16.800
-Simulate runs the boards together, and the schematic shows each net's activity as it happens.
+00:01:11.093 --> 00:01:15.043
+Simulate runs a board's own program, right on this page.
 
 10
-00:01:17.300 --> 00:01:22.975
+00:01:15.556 --> 00:01:19.656
+You can pause it, slow it down, or go back to see what happened.
+
+11
+00:01:20.156 --> 00:01:28.031
+The network can be simulated too. Two sensor nodes publish to a gateway through an MQTT broker, all in the browser.
+
+12
+00:01:29.202 --> 00:01:34.877
+Make a link lose messages, and see what quality of service one does: it sends them again.
+
+13
+00:01:39.488 --> 00:01:45.163
 Download the project as a file to hand in, share, or keep under version control.

@@ -6,10 +6,10 @@ inglés). Están en `docs/media/videos/` y se ven en la portada (sección «Vide
 
 | Video | Qué muestra |
 | --- | --- |
-| `v1-overview` | Vista general de los labs: guiados y proyectos, el catálogo, un lab (objetivo, cableado, esquemático, pasos, el tutor) corriendo en el navegador, y los proyectos de varias placas |
-| `v2-drivers-and-debugging` | SEN-03: el driver del BMI270 en QEMU, el registro I²C, el NACK al quitar una espera y los tiempos ideales |
-| `v3-multi-board-systems` | ESP32‑S3 y Raspberry Pi 5 por MQTT: piezas conectadas por FirmLab, comprobaciones, esquemático, KiCad, 3D, incrementos y simulación |
-| `v4-stm32-renode-and-pi` | La NUCLEO‑G474RE en 3D, ST-25 con STM32 HAL en Renode y RPI-BME en Python con Pyodide |
+| `v1-overview` | Vista general de los labs: guiados y proyectos, el catálogo, un lab (objetivo, cableado, pasos, el tutor) corriendo en el navegador, un motor con PID que se frena mientras corre (SYS-02), un paso de un tutorial de KiCad, los circuitos de potencia y los proyectos |
+| `v2-drivers-and-debugging` | SEN-03: el driver del BMI270 en QEMU, el registro I²C, el NACK al quitar una espera, la explicación que da FirmLab, los tiempos ideales y el kit con su falla escondida |
+| `v3-multi-board-systems` | ESP32‑S3 y Raspberry Pi 5 por MQTT: piezas conectadas por FirmLab, comprobaciones, esquemático, KiCad, 3D, incrementos, una placa corriendo con el control del tiempo, y la red de sensores con un enlace que pierde mensajes |
+| `v4-stm32-renode-and-pi` | La NUCLEO‑G474RE en 3D, la página de la Raspberry Pi 5, ST-25 con STM32 HAL en Renode y RPI-BME en Python con Pyodide |
 
 Por cada video hay:
 
@@ -51,7 +51,7 @@ Variables útiles:
 | Variable | Para qué | Por defecto |
 | --- | --- | --- |
 | `VIDEOS_URL` | La plataforma que se graba | `http://127.0.0.1:5180` |
-| `VIDEOS_CRF` | Calidad de H.264: más alto, más liviano | `26` |
+| `VIDEOS_CRF` | Calidad de H.264: más alto, más liviano | `29` |
 | `VIDEOS_GPU=0` | Graba sin la GPU aunque haya una | con GPU si hay NVIDIA |
 | `VIDEOS_CPUS` | Núcleos para el navegador | `4` |
 | `VIDEOS_VOZ` | Otra voz de Kokoro (por ejemplo `am_michael`, `bf_emma`) | `af_heart` |

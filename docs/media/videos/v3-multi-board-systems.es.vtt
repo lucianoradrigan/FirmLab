@@ -1,41 +1,53 @@
 WEBVTT
 
 1
-00:00:00.320 --> 00:00:07.270
+00:00:00.323 --> 00:00:07.273
 Los sistemas reales usan más de una placa. Estos labs unen un microcontrolador con un microprocesador con Linux.
 
 2
-00:00:08.377 --> 00:00:16.427
+00:00:08.427 --> 00:00:16.477
 Aquí, un nodo sensor con una ESP32‑S3 habla con una Raspberry Pi 5 como gateway, por Wi‑Fi y MQTT.
 
 3
-00:00:17.742 --> 00:00:25.167
+00:00:17.803 --> 00:00:25.228
 Agregamos un BME688 al nodo: FirmLab lo pone en el bus I²C, con su dirección y sus pull‑ups.
 
 4
-00:00:25.666 --> 00:00:33.566
+00:00:25.728 --> 00:00:33.628
 Y una pantalla ST7789 por SPI. Cada pin elegido explica por qué, y lo puedes cambiar.
 
 5
-00:00:34.677 --> 00:00:40.852
+00:00:34.799 --> 00:00:40.974
 Las comprobaciones encuentran errores de cableado: niveles de voltaje, direcciones repetidas, pines que el chip no puede usar.
 
 6
-00:00:44.597 --> 00:00:51.547
+00:00:44.740 --> 00:00:51.690
 El esquemático se dibuja solo desde el mismo proyecto y se exporta a KiCad como netlist o como hoja de esquemático.
 
 7
-00:00:54.374 --> 00:00:58.199
+00:00:54.635 --> 00:00:58.460
 La vista 3D muestra el montaje con los mismos cables.
 
 8
-00:01:00.109 --> 00:01:09.434
+00:01:00.370 --> 00:01:09.695
 El proyecto se construye por incrementos, cada uno funcionando antes del siguiente: un broker en la Pi, el nodo saluda, telemetría, almacenamiento, comandos de vuelta.
 
 9
-00:01:10.750 --> 00:01:16.800
-«Simular» corre las placas juntas y el esquemático muestra la actividad de cada red mientras ocurre.
+00:01:11.093 --> 00:01:15.043
+«Simular» corre el programa de una placa, en esta misma página.
 
 10
-00:01:17.300 --> 00:01:22.975
+00:01:15.556 --> 00:01:19.656
+Puedes pausarlo, hacerlo más lento o volver atrás para ver qué pasó.
+
+11
+00:01:20.156 --> 00:01:28.031
+La red también se simula. Dos nodos sensores publican hacia un gateway a través de un broker MQTT, todo en el navegador.
+
+12
+00:01:29.202 --> 00:01:34.877
+Haz que un enlace pierda mensajes y mira lo que hace la calidad de servicio uno: los envía otra vez.
+
+13
+00:01:39.488 --> 00:01:45.163
 Descarga el proyecto como archivo para entregarlo, compartirlo o guardarlo en control de versiones.

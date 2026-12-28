@@ -23,7 +23,7 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: lab-kits lab-kits-faults lab-kits-check esp-idf-labs tutorial-steps tutorial-clips handbook-figures figures videos variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: lab-kits lab-kits-faults lab-kits-check esp-idf-labs tutorial-steps tutorial-clips handbook-figures figures videos guia variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
@@ -62,6 +62,7 @@ help:
 	@echo "make deploy-down | deploy-status | deploy-logs"
 	@echo "make backup         respalda configuración, certificados e índice; make restore FILE=…"
 	@echo "make kicad-ref   regenera los proyectos KiCad de referencia y sus vistas (packs/courses/pcb-v12/kicad)"
+	@echo "make guia                        la guía de uso en PDF (docs/guia-de-uso.pdf), con capturas nuevas"
 	@echo "make tutorial-videos [TUTORIAL=id]   videos de los tutoriales de KiCad, desde los estados de cada paso"
 	@echo "make tutorial-steps TUTORIAL=id  tutorial visual: estados revisados por KiCad, capturas de su ventana e imágenes"
 	@echo "make tutorial-clips [TUTORIAL=id]  los clips cortos de esos tutoriales (después de tutorial-steps)"
@@ -328,6 +329,10 @@ handbook-pdf: theory-pdf
 # y codifica con ffmpeg, todo en Docker. VIDEOS="v1 v4" graba solo esos.
 videos:
 	tools/videos/grabar.sh $(VIDEOS)
+
+# La guía de uso en PDF (tools/guia/README.md), con capturas de la plataforma que corre en GUIA_URL.
+guia:
+	sh tools/guia/armar.sh $(CAPTURAS)
 
 # Videos de los tutoriales de KiCad (docs/kicad.md §videos): film.py arma el de un tutorial visual con las
 # imágenes y las instrucciones de sus pasos (<id>/steps.json y <id>/views); render.py, el de uno que solo

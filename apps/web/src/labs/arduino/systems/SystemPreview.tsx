@@ -1,6 +1,5 @@
 import type { EmulatorAdapter } from "@firmlab/sim-core";
 import type { DeviceState } from "@firmlab/sim-core/parts";
-import { type Sample, stepMetrics } from "@firmlab/sim-core/systems";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { POWER_LABS } from "@/content/power-labs";
@@ -12,6 +11,7 @@ import { Switch } from "@/ui/Switch";
 import type { WidgetProps } from "@/widgets/types";
 import { type RunningPlant, runInPage } from "./run-in-page";
 import { SystemDrawing } from "./SystemDrawing";
+import { followStep, responseOf } from "./step-response";
 import { TimeChart, type TimeRow } from "./TimeChart";
 import styles from "./systems.module.css";
 
@@ -40,6 +40,7 @@ export function SystemPreview({ lesson }: WidgetProps) {
   const latest = useRef(values);
   const [state, setState] = useState<DeviceState>({});
   const [rows, setRows] = useState<readonly TimeRow[]>([]);
+  const [step, setStep] = useState<readonly TimeRow[]>([]);
   const stopPlant = () => {
     plant.current?.stop();
     plant.current = null;
@@ -49,7 +50,10 @@ export function SystemPreview({ lesson }: WidgetProps) {
   const chart = lab.chart;
   const other = lab.also?.find((o) => o.board === board);
 
-  const push = (row: TimeRow) => setRows((r) => [...r.filter((x) => x.t > row.t - (chart?.seconds ?? 0)), row]);
+  const push = (row: TimeRow) => {
+    setRows((r) => [...r.filter((x) => x.t > row.t - (chart?.seconds ?? 0)), row]);
+    if (lab.step) setStep((s) => followStep(s, row));
+  };
 
   /** The plant's state, whoever runs it: the engine or the page. */
   const listen = () => {
@@ -68,6 +72,7 @@ export function SystemPreview({ lesson }: WidgetProps) {
     adapter.current = a;
     setState({});
     setRows([]);
+    setStep([]);
     const tell = listen();
     if (other?.page) {
       plant.current = runInPage(a, { ...lab.device, pins: other.pins }, tell);
@@ -110,7 +115,7 @@ export function SystemPreview({ lesson }: WidgetProps) {
   };
   const live = Object.keys(state).length > 0;
   const alerts = alertsOf(state);
-  const metrics = lab.step ? metricsOf(rows) : null;
+  const metrics = lab.step ? responseOf(step, rows) : null;
   const running = live ? state : null;
 
   return (
@@ -124,6 +129,7 @@ export function SystemPreview({ lesson }: WidgetProps) {
             adapter.current = null;
             setState({});
             setRows([]);
+            setStep([]);
             setBoard(next);
           }}
           choices={[home, ...lab.also.map((o) => o.board)].map((id) => ({ key: id, label: getBoard(id)?.display.short ?? id }))}
@@ -209,15 +215,6 @@ export function SystemPreview({ lesson }: WidgetProps) {
       <p className={styles.note}>{t("systems.note")}</p>
     </div>
   );
-}
-
-/** The response since the last new target, from where the plant was at that moment. */
-function metricsOf(rows: readonly TimeRow[]) {
-  let from = 0;
-  for (let i = 1; i < rows.length; i++) if (rows[i]!.v[0] !== rows[i - 1]!.v[0]) from = i;
-  const part = rows.slice(from);
-  const samples: Sample[] = part.map((r) => ({ t: r.t, value: r.v[1] ?? 0 }));
-  return samples.length ? stepMetrics(samples, samples[0]!.value, part[0]!.v[0] ?? 0) : null;
 }
 
 /** What this pack may feed, computed for it full and nearly empty; its fuse and the duty for a 6 V motor. */

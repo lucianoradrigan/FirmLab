@@ -8,8 +8,8 @@
 set -eu
 crudo=.cache/videos
 out=docs/media/videos
-# 1080p, CRF 26 with the slow preset: text stays sharp (tools/videos/README.md, size)
-crf=${VIDEOS_CRF:-26}
+# 1080p, CRF 29 with the slow preset: text stays sharp (tools/videos/README.md, size)
+crf=${VIDEOS_CRF:-29}
 x264="-c:v libx264 -preset slow -crf $crf -pix_fmt yuv420p -movflags +faststart"
 # each argument is the start of an id (v1, v2-…); none means every recording
 ids=$(for p in ${*:-v}; do for d in "$crudo/$p"*/; do [ -d "$d" ] && basename "$d"; done; done | grep '^v[0-9]-' | sort -u)
@@ -42,8 +42,8 @@ for id in $ids; do
   ffmpeg -loglevel error -y -ss "${at:-4}" -i "$out/$id.mp4" -frames:v 1 -vf "scale=640:-2" -c:v libwebp -quality 80 "$out/$id.webp"
   case "$id" in
     v1-*)
-      # 6 s of the overview, small and looping, for the top of the README
-      ffmpeg -loglevel error -y -ss "${VIDEOS_CLIP_DESDE:-2}" -t 6 -i "$out/$id.mp4" -an \
+      # 6 s of the overview (the motor, braked), small and looping, for the top of the README
+      ffmpeg -loglevel error -y -ss "${VIDEOS_CLIP_DESDE:-86}" -t 6 -i "$out/$id.mp4" -an \
         -vf "fps=10,scale=640:-2:flags=lanczos" -c:v libwebp -loop 0 -quality 50 -compression_level 6 "$out/v1-clip.webp"
       ;;
   esac

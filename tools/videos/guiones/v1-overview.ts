@@ -1,6 +1,7 @@
-// V1 · Overview (two minutes at most): FirmLab's University labs. The two ways to work (guided labs
-// and multi-board projects), the catalogue, one lab from its brief to its wiring, steps and an
-// in-browser run, and the projects.
+// V1 · Overview (about two minutes): FirmLab's University labs. The two ways to work (guided labs and
+// multi-board projects), the catalogue, one lab from its wiring to an in-browser run, a system lab
+// with a motor that is braked while it runs, a KiCad tutorial step, the batteries and power blocks,
+// and the projects.
 import type { Guion } from "../lib.ts";
 
 const guion: Guion = {
@@ -8,7 +9,7 @@ const guion: Guion = {
   titulo: { es: "FirmLab: los labs de Universidad", en: "FirmLab: the University labs" },
   seccion: "universidad",
   inicio: "/lessons",
-  portada: 40,
+  portada: 91,
   async grabar(s) {
     const p = s.page;
     await s.empezar();
@@ -28,8 +29,8 @@ const guion: Guion = {
     // the catalogue
     await s.clic(p.getByRole("link", { name: /^Guided/ }).first(), 1500);
     await s.voz(
-      "More than eighty guided labs: displays and input, sensors on I²C and SPI, Wi‑Fi, Bluetooth, IoT and sound, on ESP32‑S3, STM32, Arduino and Raspberry Pi boards.",
-      "Más de ochenta labs guiados: pantallas y entradas, sensores por I²C y SPI, Wi‑Fi, Bluetooth, IoT y sonido, en placas ESP32‑S3, STM32, Arduino y Raspberry Pi.",
+      "More than a hundred guided labs: displays, sensors, Wi‑Fi, Bluetooth, IoT, sound, motors and power, on ESP32‑S3, STM32, Arduino and Raspberry Pi boards.",
+      "Más de cien labs guiados: pantallas, sensores, Wi‑Fi, Bluetooth, IoT, sonido, motores y potencia, en placas ESP32‑S3, STM32, Arduino y Raspberry Pi.",
     );
     await s.mostrar(p.getByRole("heading", { name: "Sensors", exact: true }).first(), "start");
     await s.esperar(1500);
@@ -75,13 +76,61 @@ const guion: Guion = {
     );
     await s.clic(p.getByRole("button", { name: "Stop", exact: true }).first(), 600);
 
+    // a system lab: the Uno's real program closes the loop on a motor model, and we brake it
+    s.pausar();
+    await p.goto(s.url("/lessons/SYS-02?board=arduino-uno-r3"), { waitUntil: "networkidle" });
+    const compile = p.getByRole("button", { name: /^Compile and run/ }).first();
+    await compile.scrollIntoViewIfNeeded();
+    await compile.click();
+    await p.getByText("Running in avr8js.").first().waitFor({ timeout: 240000 });
+    const freno = p.getByRole("slider", { name: /^Brake on the shaft/ }).first();
+    await p.waitForTimeout(6000);
+    // the slider near the top, so the speed curve is in view too
+    await freno.evaluate((e) => window.scrollBy({ top: e.getBoundingClientRect().top - 110, behavior: "instant" }));
+    await p.waitForTimeout(800);
+    s.seguir();
+    await s.voz(
+      "System labs close the loop. Here an Arduino's compiled program holds the speed of a simulated motor.",
+      "Los labs de sistemas cierran el lazo. Aquí el programa compilado de un Arduino mantiene la velocidad de un motor simulado.",
+    );
+    await s.esperarVoz();
+    await s.voz("Brake the shaft, and watch the controller recover.", "Frena el eje y mira cómo se recupera el control.");
+    const fb = (await freno.boundingBox())!;
+    await s.arrastrar({ x: fb.x + 8, y: fb.y + fb.height / 2 }, { x: fb.x + fb.width * 0.4, y: fb.y + fb.height / 2 });
+    await s.esperarVoz();
+    await s.esperar(4000);
+
+    // PCB: a tutorial step drawn by KiCad itself, then the power blocks
+    s.pausar();
+    await p.goto(s.url("/pcb/tutorials/guided-kicad-mini-tutorial-a-hierarchical-sensor-node-schematic?step=4"), { waitUntil: "networkidle" });
+    await p.waitForTimeout(1000);
+    s.seguir();
+    await s.voz(
+      "Then design your own board: sixteen KiCad tutorials, with KiCad's own drawings, what you must see, and the usual mistake.",
+      "Después diseñas tu propia placa: dieciséis tutoriales de KiCad, con dibujos del propio KiCad, lo que debes ver y el error típico.",
+    );
+    await s.esperar(2200);
+    await s.bajar(330, 1500);
+    await s.esperarVoz();
+    s.pausar();
+    await p.goto(s.url("/circuits/power/fast"), { waitUntil: "networkidle" });
+    await p.waitForTimeout(1000);
+    s.seguir();
+    await s.voz(
+      "Battery and power circuits come with their calculations and curves. They are design and simulation only, not yet tested on hardware.",
+      "Los circuitos de batería y potencia traen su cálculo y sus curvas. Son solo diseño y simulación, todavía sin probar en hardware.",
+    );
+    await s.esperar(2500);
+    await s.mostrar(p.getByRole("heading", { name: "Try it", exact: true }).first(), "start");
+    await s.esperarVoz();
+
     // projects
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
     await s.esperar(900);
     await s.clic(p.getByRole("link", { name: "Labs", exact: true }).first(), 1200);
     await s.voz(
-      "Projects join several boards: a microcontroller and a Raspberry Pi, wired by FirmLab, checked, and simulated as one system.",
-      "Los proyectos unen varias placas: un microcontrolador y una Raspberry Pi, cableados por FirmLab, revisados y simulados como un solo sistema.",
+      "Projects join several boards: FirmLab wires them, checks the wiring, and draws the schematic.",
+      "Los proyectos unen varias placas: FirmLab las cablea, revisa el cableado y dibuja el esquemático.",
     );
     await s.clic(p.getByRole("link", { name: /^Projects/ }).first(), 1500);
     await s.mostrar(p.getByRole("heading", { name: "Several boards" }).first(), "start");

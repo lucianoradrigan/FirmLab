@@ -23,7 +23,7 @@ const guion: Guion = {
   titulo: { es: "Universidad: STM32 en Renode y Raspberry Pi", en: "University: STM32 in Renode and Raspberry Pi" },
   seccion: "universidad",
   inicio: "/lessons/guided?board=nucleo-g474re",
-  portada: 45,
+  portada: 68,
   async grabar(s) {
     const p = s.page;
     await s.empezar();
@@ -54,7 +54,9 @@ const guion: Guion = {
     await s.mostrar(run, "center");
     await s.voz("The firmware is compiled for the real chip and runs in Renode: the same binary you would flash.", "El firmware se compila para el chip real y corre en Renode: el mismo binario que grabarías en la placa.");
     await correr(s, /^Compile and run/);
-    await s.mostrar(p.getByText(/^Serial monitor · /).first(), "start");
+    // centred: the lab's bar stays fixed over the top of the page
+    await s.mostrar(p.getByRole("button", { name: /^Compile and run/ }).first(), "center");
+    await s.bajar(150);
     await s.esperarVoz();
     await s.hablar("The HAL driver reads the sensor's chip ID over I²C from the emulated peripheral.", "El driver HAL lee el identificador del sensor por I²C desde el periférico emulado.");
     await s.clic(p.getByRole("button", { name: "Stop" }).first(), 800);
@@ -64,8 +66,18 @@ const guion: Guion = {
     await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
     await s.esperar(900);
     await s.clic(p.getByRole("link", { name: "Boards", exact: true }).first(), 1500);
-    await s.clic(p.getByRole("link", { name: "Raspberry Pi 5", exact: true }).first(), 2500);
+    await s.clic(p.getByRole("link", { name: "Raspberry Pi 5", exact: true }).first(), 300);
+    // its 3D model takes a moment to load: not in the video
+    s.pausar();
+    await p.locator("canvas").first().waitFor({ timeout: 30000 }).catch(() => {});
+    await p.waitForLoadState("networkidle");
+    await p.waitForTimeout(3000);
+    await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    s.seguir();
     await s.esperarVoz();
+    await s.mostrar(p.getByRole("heading", { name: "Meet the board" }).first(), "start");
+    await s.hablar("Each board has its page: the 3D model, its pins, its official documents and its labs.", "Cada placa tiene su página: el modelo 3D, sus pines, sus documentos oficiales y sus labs.");
+    await s.esperar(600);
     await p.goto(s.url("/lessons/RPI-BME?board=raspberry-pi-5"), { waitUntil: "networkidle" });
     await s.esperar(1200);
     await s.hablar(
@@ -84,7 +96,8 @@ const guion: Guion = {
       await p.getByText(/°C|temperature|hPa/i).nth(1).waitFor({ timeout: 120000 });
       s.seguir();
     }
-    await s.mostrar(consola, "start");
+    await s.mostrar(consola, "center");
+    await s.bajar(130);
     await s.esperarVoz();
     await s.esperar(1500);
     await s.hablar(

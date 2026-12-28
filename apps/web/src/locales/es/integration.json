@@ -421,7 +421,7 @@
   },
   "sim": {
     "title": "Simulación",
-    "hint": "Lo que corre hoy en este navegador. Cada placa corre sola: todavía ningún emulador conecta dos placas.",
+    "hint": "Lo que corre hoy en este navegador. Cada placa se simula aparte; un enlace UART entre dos placas compatibles deja que se hablen.",
     "engine": "{{board}}: {{engine}}",
     "none": "{{board}}: sin emulador; córrelo en la placa real.",
     "part": "{{part}}: simulada",

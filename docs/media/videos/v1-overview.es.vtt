@@ -1,41 +1,57 @@
 WEBVTT
 
 1
-00:00:00.324 --> 00:00:10.999
+00:00:00.339 --> 00:00:11.014
 FirmLab es un laboratorio open source de firmware embebido. Sus labs de Universidad ponen placas reales en el navegador: simuladas, emuladas y listas para el hardware.
 
 2
-00:00:11.498 --> 00:00:17.923
+00:00:11.515 --> 00:00:17.940
 Hay dos formas de trabajar: labs guiados, una placa a la vez, y proyectos que unen varias placas.
 
 3
-00:00:20.414 --> 00:00:34.789
-Más de ochenta labs guiados: pantallas y entradas, sensores por I²C y SPI, Wi‑Fi, Bluetooth, IoT y sonido, en placas ESP32‑S3, STM32, Arduino y Raspberry Pi.
+00:00:20.444 --> 00:00:33.469
+Más de cien labs guiados: pantallas, sensores, Wi‑Fi, Bluetooth, IoT, sonido, motores y potencia, en placas ESP32‑S3, STM32, Arduino y Raspberry Pi.
 
 4
-00:00:39.562 --> 00:00:49.587
+00:00:38.731 --> 00:00:48.756
 Cada lab tiene un objetivo claro. Este lee un sensor ambiental BME688 por I²C, con un driver escrito a partir de su hoja de datos.
 
 5
-00:00:50.088 --> 00:00:56.563
+00:00:49.256 --> 00:00:55.731
 El cableado viene con su mapa de pines y un esquemático que se exporta a KiCad, listo para una placa real.
 
 6
-00:00:57.673 --> 00:01:04.573
+00:00:56.850 --> 00:01:03.750
 Los pasos guían el trabajo y se comprueban solos. Si te trabas, el tutor de IA local da una pista, no la respuesta.
 
 7
-00:01:05.681 --> 00:01:11.506
+00:01:04.934 --> 00:01:10.759
 Después lo corres: el driver aquí mismo en el navegador, o el firmware ESP‑IDF completo en QEMU.
 
 8
-00:01:12.005 --> 00:01:17.680
+00:01:11.260 --> 00:01:16.935
 El sensor está modelado a nivel de registros, así que la consola muestra lo que daría el chip real.
 
 9
-00:01:23.629 --> 00:01:32.354
-Los proyectos unen varias placas: un microcontrolador y una Raspberry Pi, cableados por FirmLab, revisados y simulados como un solo sistema.
+00:01:18.824 --> 00:01:25.749
+Los labs de sistemas cierran el lazo. Aquí el programa compilado de un Arduino mantiene la velocidad de un motor simulado.
 
 10
-00:01:32.854 --> 00:01:44.354
+00:01:26.249 --> 00:01:29.549
+Frena el eje y mira cómo se recupera el control.
+
+11
+00:01:34.614 --> 00:01:42.764
+Después diseñas tu propia placa: dieciséis tutoriales de KiCad, con dibujos del propio KiCad, lo que debes ver y el error típico.
+
+12
+00:01:43.264 --> 00:01:51.964
+Los circuitos de batería y potencia traen su cálculo y sus curvas. Son solo diseño y simulación, todavía sin probar en hardware.
+
+13
+00:01:56.099 --> 00:02:02.474
+Los proyectos unen varias placas: FirmLab las cablea, revisa el cableado y dibuja el esquemático.
+
+14
+00:02:03.719 --> 00:02:15.219
 Todo corre en un portátil o en el servidor del curso, sin internet. Los próximos videos profundizan: drivers y depuración, sistemas de varias placas, y STM32 y Raspberry Pi.

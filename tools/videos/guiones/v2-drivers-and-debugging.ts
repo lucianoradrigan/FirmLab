@@ -1,6 +1,6 @@
 // V2 · Drivers and debugging: SEN-03, the BMI270 over I²C on an ESP32-S3. The guided steps, the whole
 // firmware in QEMU with its I²C transaction log, the soft-reset wait removed (the chip NACKs, as
-// measured on hardware) and the same code passing with ideal timing.
+// measured on hardware), the same code passing with ideal timing, and the lab's kit with a hidden fault.
 import type { Escena, Guion } from "../lib.ts";
 
 /** «Compile and run» in QEMU: a build can take a while, the recording pauses while it does. */
@@ -23,7 +23,7 @@ const guion: Guion = {
   titulo: { es: "Universidad: drivers y depuración", en: "University: drivers and debugging" },
   seccion: "universidad",
   inicio: "/lessons/SEN-03",
-  portada: 60,
+  portada: 103,
   async grabar(s) {
     const p = s.page;
     await s.empezar();
@@ -92,18 +92,32 @@ const guion: Guion = {
       "Now the sensor doesn't acknowledge its address while it resets: a NACK, exactly as it happens on the board.",
       "Ahora el sensor no reconoce su dirección mientras se reinicia: un NACK, igual que en la placa.",
     );
+    const porque = p.getByText("The program spoke to a chip that was still starting.").first();
+    await s.mover(porque);
+    await s.hablar(
+      "And FirmLab says why: the program spoke to a chip that was still starting.",
+      "Y FirmLab dice por qué: el programa le habló a un chip que todavía estaba arrancando.",
+    );
 
     // ideal times: the simulator that never refuses
     const ideal = p.getByRole("radio", { name: /Ideal times/ }).first();
     await s.mostrar(ideal, "center");
     await s.voz("Switch to ideal timing, and the same broken code passes.", "Con tiempos ideales, el mismo código con el error pasa.");
     await s.clic(ideal, 500);
-    await s.clic(p.getByRole("button", { name: "Reset the board" }).first(), 2000);
+    // a run from the start: its log has only what happens with ideal times
+    await s.clic(p.getByRole("button", { name: "Stop" }).first(), 500);
+    await correr(s, /^Compile and run/);
     await s.mostrar(log, "center");
     await s.esperarVoz();
     await s.hablar(
       "That's why drivers that work in a simple simulator fail on hardware. Here, you find the bug before you flash.",
       "Por eso los drivers que funcionan en un simulador simple fallan en el hardware. Aquí encuentras el error antes de grabar la placa.",
+    );
+    await s.clic(p.getByRole("button", { name: "Stop" }).first(), 600);
+    await s.mostrar(p.getByRole("heading", { name: "Find the hidden fault" }).first(), "start");
+    await s.hablar(
+      "Then practise alone: each kit has data to analyse, a program with a hidden fault, clues when you need them, and a report to write.",
+      "Después practicas por tu cuenta: cada kit trae datos para analizar, un programa con una falla escondida, pistas si las necesitas y un informe por escribir.",
     );
     await s.esperar(800);
   },

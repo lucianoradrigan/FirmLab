@@ -83,6 +83,7 @@ export class Escena {
   #fin = 0;
   #pausa = 0;
   #pausas = 0;
+  #reanudo = 0;
   #voz: { readonly start: number; readonly file: string }[] = [];
   #vozFin = 0;
   #cdp: CDPSession | null = null;
@@ -111,7 +112,10 @@ export class Escena {
       const file = `f${String(this.#cuadros.length).padStart(5, "0")}.jpg`;
       writeFileSync(join(this.dir, file), Buffer.from(f.data, "base64"));
       // the time the frame was drawn, minus the time spent paused (setup the video doesn't show)
-      this.#cuadros.push({ file, ts: (f.metadata.timestamp ?? Date.now() / 1000) - this.#pausas });
+      // One drawn during a pause but delivered after it counts from the end of the pause: with its own
+      // time it would go back, and the picture would fall behind the voice.
+      const drawn = Math.max(f.metadata.timestamp ?? Date.now() / 1000, this.#reanudo);
+      this.#cuadros.push({ file, ts: drawn - this.#pausas });
     });
     // the page is 1280×720 drawn at 1.5× by the browser itself (grabar.ts), so the frames come at
     // 1920×1080 or a pixel more (codificar.sh crops to 1920×1080)
@@ -130,7 +134,8 @@ export class Escena {
 
   seguir(): void {
     if (!this.#pausa) return;
-    this.#pausas += Date.now() / 1000 - this.#pausa;
+    this.#reanudo = Date.now() / 1000;
+    this.#pausas += this.#reanudo - this.#pausa;
     this.#pausa = 0;
   }
 
@@ -145,11 +150,18 @@ export class Escena {
     this.#fin = Date.now() / 1000 - this.#pausas;
     await this.#cdp?.send("Page.stopScreencast").catch(() => {});
     const c = this.#cuadros.filter((f) => f.ts >= this.#t0 - 0.5);
-    const lines = ["ffconcat version 1.0"];
-    c.forEach((f, i) => {
-      const next = c[i + 1]?.ts ?? this.#fin;
-      lines.push(`file '${f.file}'`, `duration ${Math.max(0.001, next - f.ts).toFixed(3)}`);
+    // The time never goes back: a frame stamped a little before the last one (around a pause) takes its
+    // time. Otherwise those steps add up and the picture falls behind the voice.
+    let last = this.#t0;
+    let atras = 0;
+    const at = c.map((f) => {
+      atras = Math.max(atras, last - f.ts);
+      last = Math.min(this.#fin, Math.max(last, f.ts));
+      return last;
     });
+    if (atras > 1) throw new Error(`un cuadro llegó ${atras.toFixed(1)} s atrasado: la imagen no calzaría con la voz`);
+    const lines = ["ffconcat version 1.0"];
+    c.forEach((f, i) => lines.push(`file '${f.file}'`, `duration ${((at[i + 1] ?? this.#fin) - at[i]!).toFixed(4)}`));
     if (c.length) lines.push(`file '${c[c.length - 1]!.file}'`);
     writeFileSync(join(this.dir, "frames.txt"), lines.join("\n") + "\n");
     // each line of the voice: when it starts (seconds into the video) and its file in .cache/videos/voz

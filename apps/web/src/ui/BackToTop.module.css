@@ -1,6 +1,7 @@
 .button {
   position: fixed;
-  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  /* above PhD Radrigan's button, which sits in the same corner */
+  inset-block-end: calc(88px + env(safe-area-inset-bottom));
   inset-inline-end: max(var(--gutter), env(safe-area-inset-right));
   z-index: 15;
   display: grid;

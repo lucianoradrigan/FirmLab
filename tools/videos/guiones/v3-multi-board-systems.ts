@@ -1,6 +1,7 @@
 // V3 · Multi-board systems: the «Sensor node and gateway over MQTT» project (an ESP32-S3 and a
 // Raspberry Pi 5 over Wi-Fi · MQTT). Sensors added and wired by FirmLab, the checks, the schematic and
-// its KiCad export, the 3D assembly, the increments and the simulation.
+// its KiCad export, the 3D assembly, the increments and one board running; then the «Sensor network»
+// project, whose IoT network is simulated in the browser with a link that loses messages.
 import type { Guion } from "../lib.ts";
 
 const guion: Guion = {
@@ -55,6 +56,8 @@ const guion: Guion = {
         return [...e.options].find((o) => re.test(o.textContent ?? ""))?.value ?? "";
       }, label.source);
       // the pointer goes to the list, but no click: full Chromium would open its native menu
+      // high on the page: the tutor's button floats over the bottom right corner
+      await s.mostrar(select, "center");
       await s.mover(select);
       await s.esperar(400);
       await select.selectOption(value);
@@ -95,9 +98,49 @@ const guion: Guion = {
     );
     const sim = p.getByRole("button", { name: "Simulate", exact: true }).first();
     await s.mostrar(sim, "center");
-    await s.voz("Simulate runs the boards together, and the schematic shows each net's activity as it happens.", "«Simular» corre las placas juntas y el esquemático muestra la actividad de cada red mientras ocurre.");
-    await s.clic(sim, 2500);
+    await s.voz("Simulate runs a board's own program, right on this page.", "«Simular» corre el programa de una placa, en esta misma página.");
+    await s.clic(sim, 700);
+    // Python loads the first time: not in the video
+    s.pausar();
+    await p.getByText("Running", { exact: true }).first().waitFor({ timeout: 90000 });
+    s.seguir();
     await s.esperarVoz();
+    await s.voz("You can pause it, slow it down, or go back to see what happened.", "Puedes pausarlo, hacerlo más lento o volver atrás para ver qué pasó.");
+    await s.clic(p.getByRole("button", { name: "Pause", exact: true }).first(), 700);
+    await s.mover(p.getByRole("slider", { name: "Go back" }).first());
+    await s.esperarVoz();
+    // the network: another guided project, two nodes and a gateway through a broker
+    s.pausar();
+    await p.goto(s.url("/lessons/guided?board=esp32-s3-devkitc1"), { waitUntil: "networkidle" });
+    // by its title: the project already started says «Continue» and is not counted among the buttons
+    const card = p.locator("*").filter({ has: p.getByRole("heading", { name: "Sensor network", exact: true }) }).filter({ has: p.getByRole("button", { name: "Start this lab" }) }).last();
+    await card.getByRole("button", { name: "Start this lab" }).first().click();
+    await p.waitForURL(/\/lessons\/projects\//);
+    const start = p.getByRole("button", { name: "Start", exact: true }).first();
+    await start.waitFor();
+    await p.getByText("Link 2: nodo-2 → gateway (MQTT)").first().waitFor();
+    await p.waitForTimeout(2500);
+    await start.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await p.waitForTimeout(800);
+    s.seguir();
+    await s.voz(
+      "The network can be simulated too. Two sensor nodes publish to a gateway through an MQTT broker, all in the browser.",
+      "La red también se simula. Dos nodos sensores publican hacia un gateway a través de un broker MQTT, todo en el navegador.",
+    );
+    await s.clic(start, 1500);
+    await s.esperarVoz();
+    const loss = p.getByRole("slider", { name: /^Loss/ }).first();
+    await s.mostrar(loss, "center");
+    await s.voz(
+      "Make a link lose messages, and see what quality of service one does: it sends them again.",
+      "Haz que un enlace pierda mensajes y mira lo que hace la calidad de servicio uno: los envía otra vez.",
+    );
+    const lb = (await loss.boundingBox())!;
+    await s.arrastrar({ x: lb.x + 8, y: lb.y + lb.height / 2 }, { x: lb.x + lb.width * 0.5, y: lb.y + lb.height / 2 });
+    await s.esperarVoz();
+    const registro = p.getByText("Message log").first();
+    await s.mostrar(registro, "start");
+    await s.esperar(3500);
     await s.hablar("Download the project as a file to hand in, share, or keep under version control.", "Descarga el proyecto como archivo para entregarlo, compartirlo o guardarlo en control de versiones.");
     await s.esperar(600);
   },

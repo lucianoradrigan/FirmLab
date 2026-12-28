@@ -1,45 +1,53 @@
 WEBVTT
 
 1
-00:00:00.337 --> 00:00:11.837
+00:00:00.341 --> 00:00:11.841
 Los labs guiados van de la hoja de datos a un driver que funciona. Este levanta el sensor inercial BMI270 por I²C, en una ESP32‑S3.
 
 2
-00:00:12.336 --> 00:00:20.536
+00:00:12.341 --> 00:00:20.541
 Cada lab trae su cableado, un esquemático exportable a KiCad y pasos que se comprueban solos con la salida del emulador.
 
 3
-00:00:21.647 --> 00:00:30.647
+00:00:21.710 --> 00:00:30.710
 Además de una vista previa rápida en WebAssembly, el lab corre el firmware ESP‑IDF completo en QEMU, contra modelos de los sensores a nivel de registros.
 
 4
-00:00:31.148 --> 00:00:35.798
+00:00:31.211 --> 00:00:35.861
 Se compila con ESP‑IDF en el servidor del curso y arranca en el emulador.
 
 5
-00:00:40.577 --> 00:00:46.077
+00:00:44.664 --> 00:00:50.164
 El driver arranca y entrega aceleración y giro, cien veces por segundo.
 
 6
-00:00:47.883 --> 00:00:57.608
+00:00:52.313 --> 00:01:02.038
 El registro I²C decodifica cada transacción: dispositivo, registro, ACK y datos. Los tiempos vienen de mediciones en hardware real.
 
 7
-00:01:04.760 --> 00:01:11.135
+00:01:10.827 --> 00:01:17.202
 Tras el reinicio por software, el driver espera dos milisegundos. Veamos qué pasa sin esa espera.
 
 8
-00:01:14.636 --> 00:01:16.611
+00:01:21.230 --> 00:01:23.205
 Compilamos y corremos de nuevo.
 
 9
-00:01:24.584 --> 00:01:31.884
+00:01:35.256 --> 00:01:42.556
 Ahora el sensor no reconoce su dirección mientras se reinicia: un NACK, igual que en la placa.
 
 10
-00:01:33.191 --> 00:01:37.291
-Con tiempos ideales, el mismo código con el error pasa.
+00:01:43.409 --> 00:01:48.209
+Y FirmLab dice por qué: el programa le habló a un chip que todavía estaba arrancando.
 
 11
-00:01:39.320 --> 00:01:46.495
+00:01:49.568 --> 00:01:53.668
+Con tiempos ideales, el mismo código con el error pasa.
+
+12
+00:02:05.522 --> 00:02:12.697
 Por eso los drivers que funcionan en un simulador simple fallan en el hardware. Aquí encuentras el error antes de grabar la placa.
+
+13
+00:02:16.919 --> 00:02:25.119
+Después practicas por tu cuenta: cada kit trae datos para analizar, un programa con una falla escondida, pistas si las necesitas y un informe por escribir.

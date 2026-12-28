@@ -417,7 +417,7 @@
   },
   "sim": {
     "title": "Simulation",
-    "hint": "What runs in this browser today. Each board runs on its own: no emulator connects two boards yet.",
+    "hint": "What runs in this browser today. Each board is simulated apart; a UART link between two compatible boards lets them talk.",
     "engine": "{{board}}: {{engine}}",
     "none": "{{board}}: no emulator; run it on the real board.",
     "part": "{{part}}: simulated",

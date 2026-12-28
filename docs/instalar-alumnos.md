@@ -59,8 +59,8 @@ navegador**, no en la carpeta. Por eso:
 ## Actualizar
 
 Descomprime la versión nueva **sobre la misma carpeta** y ejecuta `firmlab update`. Se
-mantienen tu avance (la dirección no cambia), las placas que agregaste y los modelos de Dr.
-Siete.
+mantienen tu avance (la dirección no cambia), las placas que agregaste y los modelos de
+PhD Radrigan.
 
 ## Desinstalar
 

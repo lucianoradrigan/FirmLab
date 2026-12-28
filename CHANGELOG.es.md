@@ -5,6 +5,11 @@
 
 ## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
 
+- **Guía de uso en PDF** (`docs/guia-de-uso.pdf`): toda la plataforma explicada con capturas, dos ejemplos completos y qué hacer si algo falla. `make guia` la rehace.
+- **Los cuatro videos, grabados de nuevo** con la plataforma de hoy: el motor con PID, los tutoriales de KiCad, los circuitos de potencia, el control del tiempo, la explicación
+  de una falla y la red de sensores. Con Internet, la portada muestra los de YouTube, que siguen siendo los anteriores hasta que se suban los nuevos.
+- **«Volver arriba» ya no queda tapado** por el botón de PhD Radrigan. Y los proyectos ya no dicen que ningún emulador conecta dos placas: por UART, las compatibles se hablan.
+- **La sobreoscilación de los labs de control ya no se vuelve absurda:** a los 10 s el panel perdía el comienzo del cambio y llegaba a marcar 339 %. Ahora lo recuerda hasta la consigna siguiente.
 - **El tutor de Colegio ya no dice que un adulto abre, suelda o repara la LiPo:** el adulto solo la carga, y eso otro no lo hace nadie. Lo decía al advertir («nunca la
   repares tú mismo; eso lo hace un adulto»). Se corrigió su instrucción, y el filtro corta la frase si aparece igual,
   también si dice que se abre «con supervisión adulta».

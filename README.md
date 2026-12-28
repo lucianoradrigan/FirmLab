@@ -12,6 +12,8 @@ Open-source embedded systems lab: guided labs on five boards with in-browser sim
 
 **Instalar:** [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [GPU para el tutor (opcional)](#gpu-para-el-tutor-opcional) · [desde el código](#desde-el-código-desarrollo-o-servidor) · *[how to install it (English)](#how-to-install-it)*
 
+**Cómo se usa:** la [guía de uso en PDF](docs/guia-de-uso.pdf) recorre toda la plataforma, con capturas y dos ejemplos completos.
+
 **Videos de los labs de Universidad**, en YouTube (1080p, narrados en inglés, con subtítulos en inglés y español). Las copias locales, con sus subtítulos `.vtt`, están en [docs/media/videos](docs/media/videos) y se ven en la portada de la plataforma sin Internet.
 
 <table>
@@ -41,7 +43,7 @@ Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehm
 ### Laboratorios
 
 - **Entrada de Labs:** qué hay por placa (labs, cuántos están escritos paso a paso, dónde se simula), dónde quedaste, los sensores del catálogo y los protocolos de comunicación.
-- **Guiados:** 83 labs; 27 escritos paso a paso, con qué vas a lograr, qué hacer, qué deberías ver, cómo se comprueba, pistas una a una de PhD Radrigan y por qué funciona. En el Uno y en la Pi, la salida del emulador marca el paso sola.
+- **Guiados:** 116 labs; 77 escritos paso a paso, con qué vas a lograr, qué hacer, qué deberías ver, cómo se comprueba, pistas una a una de PhD Radrigan y por qué funciona. En el Uno y en la Pi, la salida del emulador marca el paso sola.
 - **Temas:** GPIO, PWM, ADC, UART, timers, FreeRTOS, Wi‑Fi, BLE, pantallas, RFID, sonido, STM32 con HAL, Raspberry Pi, **Sensores** (escaneo I²C, BME688, BMI270, BMM350, chip select por expansor, microSD) e **IoT** (Wi‑Fi que se reconecta, MQTT, protobuf contra JSON, UDP contra TCP, configuración por BLE, cambio en caliente, deep sleep, red de sensores).
 - **Labs‑proyecto (Etapa 23):** seis objetos reconocibles en el Uno, con sus piezas vivas en el emulador: barrera de estacionamiento, radar de barrido (con vista de radar), lámpara de ambiente, cerradura con clave, seguidor de luz y alarma de puerta (con aviso por la red). El mismo `main.cpp` compila para Arduino‑ESP32 (DevKitC‑1 e IM‑V2) y STM32duino.
 - **Piezas:** ficha por pieza (`#/parts/<id>`) con qué es, cómo conectarla a cada placa (con el divisor cuando hace falta), código en cada framework, datos con citas y «Pruébalo» en el emulador del Uno. Servo, HC‑SR04, teclado 4×4, tira WS2812B, motor CC con su driver, LDR, zumbadores activo y pasivo, y relé.
