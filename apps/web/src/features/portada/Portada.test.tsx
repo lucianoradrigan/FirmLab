@@ -54,21 +54,21 @@ describe("the front page", () => {
     const videos = await screen.findByRole("region", { name: "See FirmLab in video" });
     expect(within(videos).queryAllByTitle(/FirmLab/).filter((e) => e.tagName === "IFRAME")).toHaveLength(0);
     const plays = within(videos).getAllByRole("button", { name: /^Play «/ });
-    expect(plays).toHaveLength(4);
-    // the two not on YouTube yet play from the app
-    expect(videos.querySelectorAll("video")).toHaveLength(2);
+    expect(plays).toHaveLength(6);
+    expect(videos.querySelectorAll("video")).toHaveLength(0);
     const watch = within(videos).getAllByRole("link", { name: /Watch on YouTube/ });
-    expect(watch[0]?.getAttribute("href")).toBe("https://www.youtube.com/watch?v=sTPrFMqBXa0");
+    expect(watch).toHaveLength(6);
+    expect(watch[0]?.getAttribute("href")).toBe("https://www.youtube.com/watch?v=4A8XWqyfLZo");
 
     // online: the first video on YouTube, without cookies, with captions
     await user.click(plays[0]!);
     const frame = videos.querySelector("iframe");
-    expect(frame?.getAttribute("src")).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/sTPrFMqBXa0\?.*cc_load_policy=1/);
+    expect(frame?.getAttribute("src")).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/4A8XWqyfLZo\?.*cc_load_policy=1/);
 
     // offline: the copy bundled with the app
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     await user.click(within(videos).getAllByRole("button", { name: /^Play «/ })[0]!);
-    expect(videos.querySelectorAll("video")).toHaveLength(3);
+    expect(videos.querySelectorAll("video")).toHaveLength(1);
     expect(videos.querySelectorAll("iframe")).toHaveLength(1);
   });
 

@@ -28,10 +28,12 @@ export const VIDEO_IDS = [
 
 /** The videos as published on the author's YouTube channel (Etapa 28.2); one not there yet plays from the app. */
 export const YOUTUBE: Readonly<Partial<Record<(typeof VIDEO_IDS)[number], string>>> = {
-  "v1-overview": "sTPrFMqBXa0",
-  "v2-drivers-and-debugging": "Vw0pg_S07UQ",
-  "v3-multi-board-systems": "SV78RlFM15c",
-  "v4-stm32-renode-and-pi": "vqGje1YI_7Y",
+  "v1-overview": "4A8XWqyfLZo",
+  "v2-drivers-and-debugging": "kYAytp7u3a4",
+  "v3-multi-board-systems": "IbUZaUjzSvo",
+  "v4-stm32-renode-and-pi": "Fk1KkXbeqOg",
+  "v5-pcb-design": "RFNqUp7N4Z4",
+  "v6-code-and-ai-tutor": "IUNs6exwZZM",
 };
 
 /** Where a YouTube video is watched, and where it is embedded (no cookies until it plays). */

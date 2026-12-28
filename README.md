@@ -8,18 +8,24 @@ Open-source embedded systems lab: guided labs on five boards with in-browser sim
 
 *Aprende firmware haciendo: desde encender un LED hasta sistemas de varias placas.* Plataforma web open source para las asignaturas de **programación de microcontroladores** y **diseño de PCB**. Corre en tu computador o en el servidor del curso, funciona sin Internet y está en inglés y español.
 
-[![FirmLab en dos minutos: los labs de Universidad](docs/media/videos/v1-clip.webp)](https://www.youtube.com/watch?v=sTPrFMqBXa0)
+[![FirmLab en dos minutos: los labs de Universidad](docs/media/videos/v1-clip.webp)](https://youtu.be/4A8XWqyfLZo)
 
 **Instalar:** [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [GPU para el tutor (opcional)](#gpu-para-el-tutor-opcional) · [desde el código](#desde-el-código-desarrollo-o-servidor) · *[how to install it (English)](#how-to-install-it)*
 
 **Cómo se usa:** la [guía de uso en PDF](docs/guia-de-uso.pdf) recorre toda la plataforma, con capturas y dos ejemplos completos.
 
-**Videos de los labs de Universidad**, en YouTube (1080p, narrados en inglés, con subtítulos en inglés y español). Las copias locales, con sus subtítulos `.vtt`, están en [docs/media/videos](docs/media/videos) y se ven en la portada de la plataforma sin Internet.
+**Mira qué hace, en seis videos cortos** *(what it does, in six short videos)*. Están en YouTube, narrados en inglés y con subtítulos en inglés y español. Las copias locales, con sus subtítulos `.vtt`, están en [docs/media/videos](docs/media/videos) y se ven en la portada de la plataforma sin Internet.
 
 <table>
-<tr><td align="center"><a href="https://www.youtube.com/watch?v=sTPrFMqBXa0"><img src="docs/media/videos/v1-overview.webp" width="200" alt="Los labs de Universidad"></a><br><sub>Los labs de Universidad<br><a href="https://www.youtube.com/watch?v=sTPrFMqBXa0">YouTube</a> · <a href="docs/media/videos/v1-overview.mp4">MP4</a></sub></td><td align="center"><a href="https://www.youtube.com/watch?v=Vw0pg_S07UQ"><img src="docs/media/videos/v2-drivers-and-debugging.webp" width="200" alt="Drivers y depuración"></a><br><sub>Drivers y depuración<br><a href="https://www.youtube.com/watch?v=Vw0pg_S07UQ">YouTube</a> · <a href="docs/media/videos/v2-drivers-and-debugging.mp4">MP4</a></sub></td><td align="center"><a href="https://www.youtube.com/watch?v=SV78RlFM15c"><img src="docs/media/videos/v3-multi-board-systems.webp" width="200" alt="Sistemas de varias placas"></a><br><sub>Sistemas de varias placas<br><a href="https://www.youtube.com/watch?v=SV78RlFM15c">YouTube</a> · <a href="docs/media/videos/v3-multi-board-systems.mp4">MP4</a></sub></td><td align="center"><a href="https://www.youtube.com/watch?v=vqGje1YI_7Y"><img src="docs/media/videos/v4-stm32-renode-and-pi.webp" width="200" alt="STM32 en Renode y Raspberry Pi"></a><br><sub>STM32 en Renode y Raspberry Pi<br><a href="https://www.youtube.com/watch?v=vqGje1YI_7Y">YouTube</a> · <a href="docs/media/videos/v4-stm32-renode-and-pi.mp4">MP4</a></sub></td></tr>
-<tr><td align="center"><a href="docs/media/videos/v5-pcb-design.mp4"><img src="docs/media/videos/v5-pcb-design.webp" width="200" alt="Diseño de PCB"></a><br><sub>Diseño de PCB<br><a href="docs/media/videos/v5-pcb-design.mp4">MP4</a></sub></td><td align="center"><a href="docs/media/videos/v6-code-and-ai-tutor.mp4"><img src="docs/media/videos/v6-code-and-ai-tutor.webp" width="200" alt="Del cableado al código, y el tutor"></a><br><sub>Del cableado al código, y el tutor<br><a href="docs/media/videos/v6-code-and-ai-tutor.mp4">MP4</a></sub></td></tr>
+<tr><td align="center" valign="top" width="33%"><a href="https://youtu.be/4A8XWqyfLZo"><img src="docs/media/videos/v1-overview.webp" width="260" alt="1. Vista general"></a><br><b><a href="https://youtu.be/4A8XWqyfLZo">1. Vista general</a></b><br><sub>Labs guiados en ESP32‑S3, STM32, Arduino y Raspberry Pi, un motor con PID, KiCad y potencia.<br>2:17 · <a href="https://youtu.be/4A8XWqyfLZo">YouTube</a> · <a href="docs/media/videos/v1-overview.mp4">MP4</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://youtu.be/kYAytp7u3a4"><img src="docs/media/videos/v2-drivers-and-debugging.webp" width="260" alt="2. Drivers y depuración"></a><br><b><a href="https://youtu.be/kYAytp7u3a4">2. Drivers y depuración</a></b><br><sub>Un driver I²C corre en QEMU, falla por una espera de 2 ms y FirmLab explica por qué.<br>2:27 · <a href="https://youtu.be/kYAytp7u3a4">YouTube</a> · <a href="docs/media/videos/v2-drivers-and-debugging.mp4">MP4</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://youtu.be/IbUZaUjzSvo"><img src="docs/media/videos/v3-multi-board-systems.webp" width="260" alt="3. Sistemas de varias placas"></a><br><b><a href="https://youtu.be/IbUZaUjzSvo">3. Sistemas de varias placas</a></b><br><sub>ESP32‑S3 y Raspberry Pi 5 en un proyecto: cableado, esquemático, 3D y red MQTT.<br>1:47 · <a href="https://youtu.be/IbUZaUjzSvo">YouTube</a> · <a href="docs/media/videos/v3-multi-board-systems.mp4">MP4</a></sub></td></tr>
+<tr><td align="center" valign="top" width="33%"><a href="https://youtu.be/Fk1KkXbeqOg"><img src="docs/media/videos/v4-stm32-renode-and-pi.webp" width="260" alt="4. STM32 y Raspberry Pi"></a><br><b><a href="https://youtu.be/Fk1KkXbeqOg">4. STM32 y Raspberry Pi</a></b><br><sub>STM32 HAL en Renode y Python en el navegador, sin tener la placa.<br>1:42 · <a href="https://youtu.be/Fk1KkXbeqOg">YouTube</a> · <a href="docs/media/videos/v4-stm32-renode-and-pi.mp4">MP4</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://youtu.be/RFNqUp7N4Z4"><img src="docs/media/videos/v5-pcb-design.webp" width="260" alt="5. Diseño de PCB"></a><br><b><a href="https://youtu.be/RFNqUp7N4Z4">5. Diseño de PCB</a></b><br><sub>Tutorial de KiCad 10, fallas por encontrar, ERC/DRC explicado y la placa en 3D.<br>1:30 · <a href="https://youtu.be/RFNqUp7N4Z4">YouTube</a> · <a href="docs/media/videos/v5-pcb-design.mp4">MP4</a></sub></td>
+<td align="center" valign="top" width="33%"><a href="https://youtu.be/IUNs6exwZZM"><img src="docs/media/videos/v6-code-and-ai-tutor.webp" width="260" alt="6. Del cableado al código, y el tutor"></a><br><b><a href="https://youtu.be/IUNs6exwZZM">6. Del cableado al código, y el tutor</a></b><br><sub>El programa sale del cableado, se compila y se simula; el tutor de IA local da pistas.<br>1:43 · <a href="https://youtu.be/IUNs6exwZZM">YouTube</a> · <a href="docs/media/videos/v6-code-and-ai-tutor.mp4">MP4</a></sub></td></tr>
 </table>
+
+**Using FirmLab in your work?** Please [cite its authors](#authors-and-how-to-cite).
 
 > Antes se llamaba **Embedded IA**. Lo guardado con el nombre anterior (el avance en el navegador, los archivos de avance, las instalaciones y las variables `EMBEDDED_IA_*`) sigue funcionando.
 
@@ -300,6 +306,24 @@ Después de `make bootstrap` todo funciona **sin Internet**. Cambios por versió
 | `source/` | Insumos originales; no se versiona |
 
 Más contexto: [`docs/arquitectura.md`](docs/arquitectura.md) (arquitectura y decisiones), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (licencias).
+
+## Authors and how to cite
+
+FirmLab was created by the authors below. **If you use FirmLab in your work, please cite them.**
+
+| Author | Affiliation | Contact |
+|---|---|---|
+| **Luciano Radrigan, PhD** | Electrical Engineering Department, Universidad de Concepcion, Chile | <lradrigan@udec.cl> · [LinkedIn](https://www.linkedin.com/in/lucianoradrigan) · [Google Scholar](https://scholar.google.com/citations?user=ynRKFTIAAAAJ&hl=es&oi=ao) |
+
+```bibtex
+@misc{firmlab2026,
+  author = {Radrigan, Luciano},
+  title  = {{FirmLab}: An Open-Source Lab for Embedded Firmware and {PCB} Design},
+  year   = {2026},
+  note   = {Version 0.28.4},
+  url    = {https://github.com/lucianoradrigan/FirmLab}
+}
+```
 
 ## Licencia
 

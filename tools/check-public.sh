@@ -20,10 +20,11 @@ hits=$(git grep -n -I -E "(^|[^A-Za-z0-9_./-])/home/[a-z][a-z0-9_-]*/|/Users/[A-
 [ -z "$hits" ] || fail "local paths:
 $hits"
 
-# 3. Email addresses: only example domains and no-reply addresses.
+# 3. Email addresses: only example domains and no-reply addresses, and the author's contact in the
+# README's "Authors and how to cite" (published there at the author's request).
 # shellcheck disable=SC2086
 hits=$(git grep -n -I -o -E "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" -- . $skip \
-  | grep -v -i -E "@([a-z0-9.-]+\.)?(example\.(org|com|net|edu)|example|test|local|invalid)$|@users\.noreply\.github\.com$|^[^:]*:[0-9]+:noreply@(github\.com|anthropic\.com)$|^[^:]*:[0-9]+:a@b\.cl$" || true)
+  | grep -v -i -E "@([a-z0-9.-]+\.)?(example\.(org|com|net|edu)|example|test|local|invalid)$|@users\.noreply\.github\.com$|^[^:]*:[0-9]+:noreply@(github\.com|anthropic\.com)$|^README\.md:[0-9]+:lradrigan@udec\.cl$|^[^:]*:[0-9]+:a@b\.cl$" || true)
 [ -z "$hits" ] || fail "email addresses (use an example.org address, or a no-reply one):
 $hits"
 

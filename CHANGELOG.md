@@ -6,10 +6,11 @@
 ## Unreleased — Line P: PCB labs, power and visual KiCad
 
 - **User guide in PDF** (`docs/guia-de-uso.pdf`, in Spanish): the whole platform explained with screenshots, two complete examples and what to do when something fails. `make guia` rebuilds it.
+- **Authors and how to cite** FirmLab, in the README.
 - **Two new videos:** PCB design, and from the wiring to the code with the AI tutor.
 - **A project's sensors answer at their usual address:** a BME688 added with “Add and connect” stayed silent when simulated on the ESP32-S3.
 - **The four videos, recorded again** with today's platform: the motor with its PID, the KiCad tutorials, the power circuits, the time control, the explanation
-  of a fault and the sensor network. Online, the front page plays the YouTube ones, still the earlier recordings until the new ones are uploaded.
+  of a fault and the sensor network. All six are on YouTube, linked from the front page and the README.
 - **“Back to top” is no longer covered** by PhD Radrigan's button. And projects no longer say that no emulator connects two boards: over UART, compatible ones talk.
 - **The control labs' overshoot no longer turns absurd:** after 10 s the panel lost the start of the step and could read 339 %. It now remembers it until the next set point.
 - **The School tutor no longer says that an adult opens, solders or repairs the LiPo:** the adult only charges it, and nobody does the rest. It said so while warning (“never

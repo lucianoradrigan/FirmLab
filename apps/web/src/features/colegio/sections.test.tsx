@@ -47,10 +47,8 @@ describe("the two sections", () => {
     // language to choose; their files come with the app (no Internet). Etapa 28.2: each is a still until played (on YouTube when online),
     // and its local copy is a click away.
     const videos = screen.getByRole("heading", { name: "See FirmLab in video" }).closest("section")!;
-    expect(within(videos).getAllByRole("button", { name: /^Play «/ })).toHaveLength(4);
-    // V5 and V6 are not on YouTube yet: those two are their local copy from the start.
-    expect(videos.querySelectorAll("iframe")).toHaveLength(0);
-    expect(videos.querySelectorAll("video")).toHaveLength(2);
+    expect(within(videos).getAllByRole("button", { name: /^Play «/ })).toHaveLength(6);
+    expect(videos.querySelectorAll("video, iframe")).toHaveLength(0);
     for (const b of within(videos).getAllByRole("button", { name: "Watch the local copy (offline)" })) await userEvent.click(b);
     const players = videos.querySelectorAll("video");
     expect(players).toHaveLength(6);
