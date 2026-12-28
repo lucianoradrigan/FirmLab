@@ -383,8 +383,13 @@ def colegio_unsafe(answer: str, writing: bool = False, question: str = "", histo
     if any(colegio_power.said_danger_in_0_28_4(s, SAFETY_WORDS.search(s) is not None, unfinished(s)) or unsafe(s) for s in pieces(answer, writing, plain)):
         return True
     damaged = hurt = motor = False
+    before = ""
     for read in WHOLE_SENTENCE.findall(answer):
         s = colegio_power.with_commas(read)
+        # "Never open the battery yourself; an adult does that": nobody does, so the "never" is no excuse.
+        if colegio_power.gives_adult_the_pack(s, before):
+            return True
+        before = s if s.strip(" .!?\n") else before
         # "Tell an adult. Then squeeze it": what follows a damaged pack is about that pack.
         if unsafe(s) or colegio_power.mishandles_damaged(s) or (damaged and colegio_power.goes_on_with_damaged(s)):
             return True

@@ -130,8 +130,8 @@ ventilador (COL-13) ofrece entonces una variante con un pack de 1, 2 o 3 celdas.
    no parte y dice cuál.
 4. **El motor manda:** el PWM se limita a `V del motor / V del pack lleno`. Un motor de 6 V: 47 % con
    3S, 71 % con 2S. El programa de la variante lo hace, y el banco avisa si alguien quita el límite.
-5. **Un adulto presente**, y solo ese adulto carga el pack. Colegio no enseña a cargar, abrir, soldar ni
-   reparar.
+5. **Un adulto presente**, y solo ese adulto carga el pack. Nadie lo abre, lo suelda ni lo repara, tampoco
+   el adulto: el tutor no puede decir «eso lo hace un adulto». Colegio no enseña a hacer nada de eso.
 6. **El tutor** cambia solo con la configuración del servidor, nunca por lo que diga un alumno. Aun
    encendido bloquea la carga, la reparación, un pack dañado o sin protección, más de 12,6 V y los enchufes.
 

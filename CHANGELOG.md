@@ -5,6 +5,8 @@
 
 ## Unreleased — Line P: PCB labs, power and visual KiCad
 
+- **The School tutor no longer says that an adult opens, solders or repairs the LiPo:** the adult only charges it, and nobody does the rest. It said so while warning (“never
+  repair it yourself; an adult does that”). Its instruction is fixed, and the filter stops the sentence if it still comes up.
 - **The School tutor stops more phrases about the pack:** taking its volts to the board or to other cells, or applying them to the pack itself. Its fixed answer adds
   “Never connect a motor to a pin: always use its driver”.
 - **Stops that are not forgotten:** the BQ24074 block, if it stopped the charge by time, says so until you unplug the USB, and never “carga completa”. In POT-06 and in the
