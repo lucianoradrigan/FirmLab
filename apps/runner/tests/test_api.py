@@ -948,7 +948,8 @@ def _sta07(*changes: tuple[str, str]) -> str:
     assert build["ok"], build["log"][-2000:]
     with _emulate() as ws:
         _load(ws, build)
-        return _serial(_collect(ws, lambda seen: "enviadas 8 " in _serial(seen), limit=6000))
+        # The whole line: it may come in two pieces.
+        return _serial(_collect(ws, lambda seen: re.search(r"enviadas 8 .*\n", _serial(seen)), limit=6000))
 
 
 # C3.11: a frame goes from FDCAN1 to FDCAN2 through ST's HAL, the filter drops the other identifier, and what
