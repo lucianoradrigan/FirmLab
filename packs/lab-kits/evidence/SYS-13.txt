@@ -3,6 +3,5 @@ no lo muevas: midiendo el giroscopo
 giroscopo quieto: 1.21 grados/s
 listo: suelta el robot
 suelto: equilibrando
-de pie 10 s, a -828 mm
-caido a los 15.4 s: motores cortados
-# a la vista: inclinación 55°, caídas: 1 | to the eye: tilt 55°, falls: 1
+a toda velocidad a los 8.3 s: motores cortados
+# a la vista: inclinación -55°, caídas: 1 | to the eye: tilt -55°, falls: 1

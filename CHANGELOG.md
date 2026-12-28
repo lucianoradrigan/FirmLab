@@ -11,6 +11,8 @@
   balance block, with a cell over 4.25 V the program stops the charge in the charger and only a person resumes it, also after a restart.
 - **The MCP73831 in the circuits is version 2ACI:** it ends at 7.5 % of the current and recharges under 96.5 % of 4.20 V (p. 26 of its sheet). The model, the part's page, POT-04
   and its kit used 5 % and 94 %, which belong to other versions.
+- **The Uno's labs that restart when they hang turn the watchdog off as they start.** Without it, a chip with no boot loader restarted for ever. A note says what happens with an
+  old boot loader and how to recover the board. Tested in the simulator, with both of Arduino's boot loaders.
 - **The BQ25895 example always charges at 768 mA** and checks its limits before it allows the charge. The cell goes in after «cargador: listo», with 5 V USB.
   Hung, at 9 V and 5 °C, it gave 1.12 A in the simulator; now it gives 0.77 A. The cell takes 0.81 A.
 - **A hung program no longer leaves anything on:** the Uno's SYS labs that drive motors, a coil, an actuator or a heater use its watchdog; POT-07 starts with the load cut

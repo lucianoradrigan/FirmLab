@@ -23,6 +23,13 @@ void go(uint8_t next, uint8_t duty) {
   analogWrite(GATE, duty);
 }
 
+// Tras un reinicio por cuelgue, el vigilante del ATmega328P sigue encendido a unos 16 ms: se apaga antes que nada.
+void apagaVigilante() __attribute__((naked, used, section(".init3")));
+void apagaVigilante() {
+  MCUSR = 0;
+  wdt_disable();
+}
+
 void setup() {
   // La resistencia de 10 kΩ mantiene cerrado el MOSFET hasta aquí: antes de setup() el pin está al aire.
   pinMode(GATE, OUTPUT);

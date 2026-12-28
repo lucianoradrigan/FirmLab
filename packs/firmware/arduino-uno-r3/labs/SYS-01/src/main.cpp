@@ -29,6 +29,13 @@ float packVolts() {
 // no se confunden (6,0 contra 4,2), pero tampoco es infalible: lee siempre la etiqueta del pack.
 uint8_t countCells(float v) { return v < 5.0 ? 1 : v < 8.7 ? 2 : 3; }
 
+// Tras un reinicio por cuelgue, el vigilante del ATmega328P sigue encendido a unos 16 ms: se apaga antes que nada.
+void apagaVigilante() __attribute__((naked, used, section(".init3")));
+void apagaVigilante() {
+  MCUSR = 0;
+  wdt_disable();
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(MOTOR, OUTPUT);

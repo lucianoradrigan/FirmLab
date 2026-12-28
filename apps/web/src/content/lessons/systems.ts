@@ -12,6 +12,8 @@ const THREE_BOARDS = "emulated: Uno in avr8js, ESP32-S3 in QEMU, NUCLEO in Renod
 const FOUR_BOARDS = "emulated: Uno in avr8js, ESP32-S3 in QEMU, NUCLEO in Renode, Raspberry Pi 5 in Pyodide, with a model of the system · not yet run on a board";
 const UPLOAD = "PlatformIO ▸ Upload · then Monitor at 115200 baud";
 const PREVIEW = { widget: "system-run" } as const;
+/** For the labs whose program turns the Uno's watchdog on. */
+const OLD_BOOT = " If the program hangs, the watchdog restarts the Uno. With an old boot loader (Duemilanove, some Nano) it may keep restarting and never reach the program: unplug the USB and any other supply, then plug them in again. The reset button is not enough. If it comes back, burn Optiboot with a programmer.";
 
 export const SYSTEM_LESSONS: readonly LessonEntry[] = [
   {
@@ -41,7 +43,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
       ],
     },
     steps: ["Run it with the 3S pack and read the duty.", "Change the pack and see what it can feed.", "Raise the current and watch the voltage fall.", "Let it discharge until the program cuts."],
-    note: "LiPo safety: a fuse and a switch on the positive, a keyed connector, never a short, never below 3.0 V per cell, a balance charger and never charging alone, and never a swollen or dented pack.",
+    note: "LiPo safety: a fuse and a switch on the positive, a keyed connector, never a short, never below 3.0 V per cell, a balance charger and never charging alone, and never a swollen or dented pack." + OLD_BOOT,
   },
   {
     kind: "lesson",
@@ -75,7 +77,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
       ],
     },
     steps: ["Run it and read overshoot and settling.", "Brake the shaft.", "Change the gains live.", "Provoke wind-up and cure it."],
-    note: "Keep fingers and hair away from the shaft, and give the motor its own supply. The motor's figures (374 pulses per turn, 200 rpm) are illustrative: put your motor's in the program.",
+    note: "Keep fingers and hair away from the shaft, and give the motor its own supply. The motor's figures (374 pulses per turn, 200 rpm) are illustrative: put your motor's in the program." + OLD_BOOT,
   },
   {
     kind: "lesson",
@@ -134,7 +136,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
       ],
     },
     steps: ["Run it with the diode.", "Watch the current when it holds.", "Take the diode away.", "Change the MOSFET."],
-    note: "Always fit the diode before you power it, use the coil's own supply, and never drive a coil from a pin. The coil's 24 Ω and 50 mH are illustrative.",
+    note: "Always fit the diode before you power it, use the coil's own supply, and never drive a coil from a pin. The coil's 24 Ω and 50 mH are illustrative." + OLD_BOOT,
   },
   {
     kind: "lesson",
@@ -166,7 +168,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
       ],
     },
     steps: ["Run it and watch it stop at both ends.", "Put something in the way.", "Disconnect the switches.", "Bring it back."],
-    note: "It pushes hard and slowly: keep fingers out of its stroke, and cut the power, not only the signal, to work on it. Stroke, speed and currents are illustrative.",
+    note: "It pushes hard and slowly: keep fingers out of its stroke, and cut the power, not only the signal, to work on it. Stroke, speed and currents are illustrative." + OLD_BOOT,
   },
   {
     kind: "lesson",
@@ -195,7 +197,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
       ],
     },
     steps: ["Run it and wait half a minute.", "Open a window.", "Turn the PID into a thermostat.", "Use a motor's gain."],
-    note: "Never mains in this lab, never leave a heater alone, and fit a thermal fuse in series: it must cut even if the program hangs with the output on. The plate's figures are illustrative.",
+    note: "Never mains in this lab, never leave a heater alone, and fit a thermal fuse in series: it must cut even if the program hangs with the output on. The plate's figures are illustrative." + OLD_BOOT,
   },
   {
     kind: "lesson",
@@ -225,7 +227,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
       ],
     },
     steps: ["Arm it and give it some throttle.", "Start it wrong and see it refuse.", "Take the signal wire off while it turns.", "Compare it with and without the propeller."],
-    note: "Safety first: never fit the propeller on the bench, fix the motor, keep hands away while it arms, and have a switch that cuts the battery, not only the signal. Resistance, propeller and arming time are illustrative: your ESC's manual has its own.",
+    note: "Safety first: never fit the propeller on the bench, fix the motor, keep hands away while it arms, and have a switch that cuts the battery, not only the signal. Resistance, propeller and arming time are illustrative: your ESC's manual has its own." + OLD_BOOT,
   },
   {
     kind: "lesson",
@@ -292,7 +294,7 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
       ],
     },
     steps: ["Drive the ideal square.", "Make the robot real and do it again.", "Look for the biggest error.", "Correct one constant of the program."],
-    note: "First with the wheels in the air; then on the floor, away from stairs, and with a switch that cuts the motors' supply. Keep your fingers away from the wheels. Sizes and errors are illustrative.",
+    note: "First with the wheels in the air; then on the floor, away from stairs, and with a switch that cuts the motors' supply. Keep your fingers away from the wheels. Sizes and errors are illustrative." + OLD_BOOT,
   },
   {
     kind: "lesson",
@@ -415,6 +417,6 @@ export const SYSTEM_LESSONS: readonly LessonEntry[] = [
       ],
     },
     steps: ["Let it measure its gyroscope while you hold it.", "Turn the control off and let go.", "Turn it on and let it stand for a minute.", "Spoil one gain at a time.", "Take it in your hand while it balances."],
-    note: "On the floor, never on a table: it runs away before it falls. Keep fingers and hair away from the wheels, and a switch within reach that cuts the battery. Weight, height, motors and noise are illustrative, and a real gearbox has play and does not move under some 10% duty: your gains will be others.",
+    note: "On the floor, never on a table: it runs away before it falls. Keep fingers and hair away from the wheels, and a switch within reach that cuts the battery. Weight, height, motors and noise are illustrative, and a real gearbox has play and does not move under some 10% duty: your gains will be others." + OLD_BOOT,
   },
 ];

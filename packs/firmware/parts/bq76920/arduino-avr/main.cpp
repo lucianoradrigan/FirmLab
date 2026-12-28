@@ -34,6 +34,14 @@ long read16(uint8_t reg) {
 // El umbral, en las cuentas del chip: se guardan sus 8 bits del medio.
 uint8_t trip(int millivolts) { return (long)((millivolts - offset) / gain) >> 4 & 0xFF; }
 
+// Tras un reinicio por cuelgue, el vigilante del ATmega328P sigue encendido a unos 16 ms: se apaga antes que nada.
+// Con un cargador de arranque antiguo no alcanza: si queda reiniciándose, quita toda la alimentación y vuelve a conectar.
+void apagaVigilante() __attribute__((naked, used, section(".init3")));
+void apagaVigilante() {
+  MCUSR = 0;
+  wdt_disable();
+}
+
 void setup() {
   Serial.begin(115200);
   Wire.begin();

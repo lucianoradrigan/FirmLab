@@ -1065,7 +1065,7 @@
       "Sube la corriente y mira caer la tensión.",
       "Déjala descargarse hasta que el programa corte."
     ],
-    "note": "Seguridad LiPo: fusible e interruptor en el positivo, conector polarizado, nunca en corto, nunca bajo 3,0 V por celda, cargador balanceador y nunca cargando sola, y nunca un pack hinchado o golpeado.",
+    "note": "Seguridad LiPo: fusible e interruptor en el positivo, conector polarizado, nunca en corto, nunca bajo 3,0 V por celda, cargador balanceador y nunca cargando sola, y nunca un pack hinchado o golpeado. Si el programa se cuelga, el vigilante reinicia el Uno. Con un cargador de arranque antiguo (Duemilanove, algunos Nano) puede quedar reiniciándose sin llegar al programa: desconecta el USB y toda otra alimentación, y vuelve a conectarlos. El botón de reset no basta. Si se repite, graba Optiboot con un programador.",
     "guided": {
       "limit": {
         "goal": "Cuidar un motor de 6 V con un pack de 12,6 V.",
@@ -1160,7 +1160,7 @@
       "Cambia las ganancias en vivo.",
       "Provoca el windup y corrígelo."
     ],
-    "note": "Mantén dedos y pelo lejos del eje, y dale al motor su propia fuente. Las cifras del motor (374 pulsos por vuelta, 200 rpm) son ilustrativas: pon las de tu motor en el programa.",
+    "note": "Mantén dedos y pelo lejos del eje, y dale al motor su propia fuente. Las cifras del motor (374 pulsos por vuelta, 200 rpm) son ilustrativas: pon las de tu motor en el programa. Si el programa se cuelga, el vigilante reinicia el Uno. Con un cargador de arranque antiguo (Duemilanove, algunos Nano) puede quedar reiniciándose sin llegar al programa: desconecta el USB y toda otra alimentación, y vuelve a conectarlos. El botón de reset no basta. Si se repite, graba Optiboot con un programador.",
     "guided": {
       "loop": {
         "goal": "Cerrar el lazo.",
@@ -1330,7 +1330,7 @@
       "Quita el diodo.",
       "Cambia el MOSFET."
     ],
-    "note": "Pon siempre el diodo antes de dar energía, usa la fuente propia de la bobina y nunca la manejes desde un pin. Los 24 Ω y 50 mH de la bobina son ilustrativos.",
+    "note": "Pon siempre el diodo antes de dar energía, usa la fuente propia de la bobina y nunca la manejes desde un pin. Los 24 Ω y 50 mH de la bobina son ilustrativos. Si el programa se cuelga, el vigilante reinicia el Uno. Con un cargador de arranque antiguo (Duemilanove, algunos Nano) puede quedar reiniciándose sin llegar al programa: desconecta el USB y toda otra alimentación, y vuelve a conectarlos. El botón de reset no basta. Si se repite, graba Optiboot con un programador.",
     "guided": {
       "open": {
         "goal": "Abrir y sostener la válvula.",
@@ -1415,7 +1415,7 @@
       "Desconecta los interruptores.",
       "Tráelo de vuelta."
     ],
-    "note": "Empuja fuerte y lento: deja los dedos fuera de su recorrido y corta la energía, no solo la señal, para trabajar en él. Recorrido, velocidad y corrientes son ilustrativos.",
+    "note": "Empuja fuerte y lento: deja los dedos fuera de su recorrido y corta la energía, no solo la señal, para trabajar en él. Recorrido, velocidad y corrientes son ilustrativos. Si el programa se cuelga, el vigilante reinicia el Uno. Con un cargador de arranque antiguo (Duemilanove, algunos Nano) puede quedar reiniciándose sin llegar al programa: desconecta el USB y toda otra alimentación, y vuelve a conectarlos. El botón de reset no basta. Si se repite, graba Optiboot con un programador.",
     "guided": {
       "ends": {
         "goal": "Parar en los dos extremos.",
@@ -1497,7 +1497,7 @@
       "Convierte el PID en un termostato.",
       "Usa la ganancia de un motor."
     ],
-    "note": "Nunca red eléctrica en este lab, nunca dejes un calefactor solo y pon un fusible térmico en serie: debe cortar aunque el programa se cuelgue con la salida encendida. Las cifras de la placa son ilustrativas.",
+    "note": "Nunca red eléctrica en este lab, nunca dejes un calefactor solo y pon un fusible térmico en serie: debe cortar aunque el programa se cuelgue con la salida encendida. Las cifras de la placa son ilustrativas. Si el programa se cuelga, el vigilante reinicia el Uno. Con un cargador de arranque antiguo (Duemilanove, algunos Nano) puede quedar reiniciándose sin llegar al programa: desconecta el USB y toda otra alimentación, y vuelve a conectarlos. El botón de reset no basta. Si se repite, graba Optiboot con un programador.",
     "guided": {
       "reach": {
         "goal": "Llegar a 60 °C y quedarse.",
@@ -1594,7 +1594,7 @@
       "Suelta el cable de señal mientras gira.",
       "Compáralo con hélice y sin ella."
     ],
-    "note": "Seguridad primero: nunca pongas la hélice en la mesa, fija el motor, manos lejos al armar y un interruptor que corte la batería, no solo la señal. Resistencia, hélice y tiempo de armado son ilustrativos: el manual de tu ESC trae los suyos.",
+    "note": "Seguridad primero: nunca pongas la hélice en la mesa, fija el motor, manos lejos al armar y un interruptor que corte la batería, no solo la señal. Resistencia, hélice y tiempo de armado son ilustrativos: el manual de tu ESC trae los suyos. Si el programa se cuelga, el vigilante reinicia el Uno. Con un cargador de arranque antiguo (Duemilanove, algunos Nano) puede quedar reiniciándose sin llegar al programa: desconecta el USB y toda otra alimentación, y vuelve a conectarlos. El botón de reset no basta. Si se repite, graba Optiboot con un programador.",
     "guided": {
       "arm": {
         "goal": "Armar el ESC.",
@@ -1802,7 +1802,7 @@
       "Busca el error más grande.",
       "Corrige una constante del programa."
     ],
-    "note": "Primero con las ruedas en el aire; después en el suelo, lejos de una escalera y con un interruptor que corte la energía de los motores. Manos lejos de las ruedas. Medidas y errores son ilustrativos.",
+    "note": "Primero con las ruedas en el aire; después en el suelo, lejos de una escalera y con un interruptor que corte la energía de los motores. Manos lejos de las ruedas. Medidas y errores son ilustrativos. Si el programa se cuelga, el vigilante reinicia el Uno. Con un cargador de arranque antiguo (Duemilanove, algunos Nano) puede quedar reiniciándose sin llegar al programa: desconecta el USB y toda otra alimentación, y vuelve a conectarlos. El botón de reset no basta. Si se repite, graba Optiboot con un programador.",
     "guided": {
       "ideal": {
         "goal": "Cerrar el cuadrado ideal.",
@@ -2118,7 +2118,7 @@
       "Estropea una ganancia a la vez.",
       "Tómalo en la mano mientras se equilibra."
     ],
-    "note": "En el suelo, nunca sobre una mesa: antes de caerse, corre. Dedos y pelo lejos de las ruedas, y un interruptor a mano que corte la batería. Peso, altura, motores y ruido son ilustrativos, y una caja reductora real tiene juego y no se mueve bajo un 10 % de ciclo: tus ganancias serán otras.",
+    "note": "En el suelo, nunca sobre una mesa: antes de caerse, corre. Dedos y pelo lejos de las ruedas, y un interruptor a mano que corte la batería. Peso, altura, motores y ruido son ilustrativos, y una caja reductora real tiene juego y no se mueve bajo un 10 % de ciclo: tus ganancias serán otras. Si el programa se cuelga, el vigilante reinicia el Uno. Con un cargador de arranque antiguo (Duemilanove, algunos Nano) puede quedar reiniciándose sin llegar al programa: desconecta el USB y toda otra alimentación, y vuelve a conectarlos. El botón de reset no basta. Si se repite, graba Optiboot con un programador.",
     "guided": {
       "still": {
         "goal": "Medir el giróscopo quieto.",

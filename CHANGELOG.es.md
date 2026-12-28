@@ -11,6 +11,8 @@
   bloque de balance, con una celda sobre 4,25 V el programa detiene la carga en el cargador y solo una persona la reanuda, también después de un reinicio.
 - **El MCP73831 de los circuitos es la versión 2ACI:** termina al 7,5 % de la corriente y recarga bajo el 96,5 % de 4,20 V (p. 26 de su hoja). El modelo, la ficha, POT-04
   y su kit usaban 5 % y 94 %, que son de otras versiones.
+- **Los labs del Uno con reinicio por cuelgue apagan el vigilante al arrancar.** Sin eso, un chip sin cargador de arranque se reiniciaba sin fin. Una nota explica qué pasa con un
+  cargador antiguo y cómo recuperar la placa. Probado en el simulador, con los dos cargadores de Arduino.
 - **El ejemplo del BQ25895 carga siempre a 768 mA** y comprueba sus límites antes de permitir la carga. La celda se conecta después de «cargador: listo», con USB de 5 V.
   Colgado, a 9 V y 5 °C, daba 1,12 A en el simulador; ahora da 0,77 A. La celda acepta 0,81 A.
 - **Un programa colgado ya no deja nada encendido:** los labs SYS del Uno que mueven motores, una bobina, un actuador o un calefactor usan su perro guardián; POT-07 nace

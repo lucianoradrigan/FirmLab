@@ -23,6 +23,13 @@ void drive(int8_t d) {
 }
 int milliamps() { return (int)(analogRead(SENSE) * 5000L / 1023 / 5); }
 
+// Tras un reinicio por cuelgue, el vigilante del ATmega328P sigue encendido a unos 16 ms: se apaga antes que nada.
+void apagaVigilante() __attribute__((naked, used, section(".init3")));
+void apagaVigilante() {
+  MCUSR = 0;
+  wdt_disable();
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(IN1, OUTPUT);
