@@ -8,6 +8,7 @@ $arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" 
 $bin = Join-Path $PSScriptRoot "bin\firmlab-windows-$arch.exe"
 if (-not (Test-Path $bin)) {
   Write-Host "Missing $bin: download the release archive (it includes the launcher)."
+  Write-Host "From the source code, run install.sh inside WSL2 (Docker Desktop with WSL2)."
   Read-Host "Press Enter to close"
   exit 1
 }

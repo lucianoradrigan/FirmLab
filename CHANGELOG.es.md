@@ -5,6 +5,7 @@
 
 ## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
 
+- **Instalar desde el código termina con FirmLab abierto:** `sh install.sh` (o `make start`) baja lo que falta, lo enciende en segundo plano y abre el navegador; antes se detenía en «Missing bin/…». `make stop` lo apaga.
 - **Un modelo 3D que no llega lo dice:** el visor de la placa culpaba a WebGL aunque solo hubiera fallado la descarga (por ejemplo, con FirmLab apagado). Ahora dice qué revisar y trae un botón para reintentar.
 - **Guía de uso en PDF** (`docs/guia-de-uso.pdf`): toda la plataforma explicada con capturas, dos ejemplos completos y qué hacer si algo falla. `make guia` la rehace.
 - **Autoría y cómo citar** FirmLab, en el README.

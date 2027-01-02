@@ -11,6 +11,11 @@ case "$(uname -m)" in
   *) echo "Unsupported processor: $(uname -m)"; exit 1 ;;
 esac
 bin="bin/firmlab-$os-$arch"
+if [ ! -x "$bin" ] && [ -f Makefile ] && [ -f tools/start.sh ]; then
+  # The source code (git clone, or GitHub's ZIP): built here, with Docker and make.
+  [ $# -eq 0 ] || echo "Desde el código se instala todo; los perfiles son del archivo de la versión / profiles are for the release archive."
+  exec sh tools/start.sh
+fi
 if [ ! -x "$bin" ]; then
   echo "Missing $bin: download the release archive (it includes the launcher)."
   exit 1

@@ -23,12 +23,13 @@ WEB     := $(COMPOSE) run --rm --no-deps web
 FW      := $(COMPOSE) run --rm build-worker
 LAB     ?= 02-led
 
-.PHONY: lab-kits lab-kits-faults lab-kits-check esp-idf-labs tutorial-steps tutorial-clips handbook-figures figures videos guia variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
+.PHONY: lab-kits lab-kits-faults lab-kits-check esp-idf-labs tutorial-steps tutorial-clips handbook-figures figures videos guia variants handbook-idf parts parts-fixtures help doctor release launcher-test images bootstrap start stop up web check build blocks-test blocks-build mqtt-up mqtt-down mqtt-check uno-gold host-tests fw esp-labs-deps spike-qemu spike-renode theory theory-pdf handbook-pdf tutorial-videos api api-test kicad-ref runner runner-test stm32 uno uno-fixtures wasm-drivers web-ai assistant-ready assistant assistant-models assistant-index assistant-eval assistant-eval-extended assistant-eval-colegio assistant-synth deploy-config deploy-build deploy-up deploy-down deploy-status deploy-logs deploy-check deploy-doctor deploy-ca deploy-test-auth backup restore codegen-examples schematic-check
 
 help:
 	@echo "make release VERSION=x.y.z  archivos de una versión en dist/release (local, no publica)"
 	@echo "make doctor      qué tiene este equipo, qué va a funcionar y qué falta (y el LLM_BACKEND)"
 	@echo "make bootstrap   descarga todo lo necesario una vez (imágenes, dependencias, toolchain ESP32)"
+	@echo "make start       instala lo que falte, enciende FirmLab y lo abre (make stop lo apaga)"
 	@echo "make web         guía en modo desarrollo: http://localhost:5180"
 	@echo "make check       nombre FirmLab + typecheck + lint + tests de la web y de los paquetes"
 	@echo "make build       build estático de la web en apps/web/dist"
@@ -75,7 +76,7 @@ help:
 # The images come from infra/images.tsv, the same list the launcher reads (firmlab install).
 images:
 	@grep -v '^#' infra/images.tsv | while IFS='	' read -r tag file context profile; do \
-	  [ -n "$$tag" ] || continue; echo "docker build -t $$tag ($$profile)"; \
+	  [ -n "$$tag" ] || continue; [ "$$tag" != "$(IMAGES_SKIP)" ] || continue; echo "docker build -t $$tag ($$profile)"; \
 	  docker build -q -t "$$tag" -f "$$file" "$$context" || exit 1; done
 	docker pull $(PANDOC)
 
@@ -83,6 +84,17 @@ images:
 bootstrap: images
 	$(WEB) pnpm install --frozen-lockfile
 	$(COMPOSE) run --rm -T -w /repo build-worker sh tools/toolchains.sh
+	@touch .cache/bootstrap.ok
+
+# Everything in one step: bootstrap if it was never finished, FirmLab in the background, and the browser.
+start:
+	@sh tools/start.sh
+
+up:
+	$(COMPOSE) --profile web up -d web api runner
+
+stop:
+	$(COMPOSE) --profile web stop web api runner
 
 web:
 	$(COMPOSE) --profile web up web api runner

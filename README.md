@@ -192,7 +192,7 @@ equipo real. Más detalle en [docs/asistente.md](docs/asistente.md) y [docs/port
 
 ### Si algo falla
 
-- **«Missing bin/firmlab-…»:** descargaste el código y no el archivo de la versión; el lanzador viene solo en el archivo.
+- **«Missing bin\firmlab-…» en Windows:** descargaste el código y no el archivo de la versión; el lanzador viene solo en el archivo. Con el código, corre `sh install.sh` dentro de WSL2.
 - **«El runner no está corriendo» o «PhD Radrigan no está disponible»:** tu perfil no lo trae. Instala Standard o Full, o usa el servidor del curso.
 - **El puerto 5180 está ocupado:** el lanzador toma el siguiente libre y muestra la dirección.
 - **`bin/firmlab-<sistema>-<procesador> doctor`** dice qué tiene tu equipo y qué perfil le conviene.
@@ -220,7 +220,8 @@ adds compiling and emulating (Docker, about 10 GB) and Full adds the tutor (Dock
 
 The first run checks your computer, installs the profile and opens **http://127.0.0.1:5180**. Keep
 the launcher window open; close it or press Ctrl+C to stop. To update, extract the new version over
-the same folder and run `bin/firmlab-<os>-<arch> update`. Full guide:
+the same folder and run `bin/firmlab-<os>-<arch> update`. From the source code (Linux, macOS or WSL2, with Docker
+and `make`), `sh install.sh` installs, starts and opens it; `make stop` turns it off. Full guide:
 [docs/install-students.md](docs/install-students.md). The Linux steps are tested on Ubuntu 24.04
 with Lite; Windows and macOS are not yet tested on a real computer: **if something doesn't fit, tell
 us** in [the issues](https://github.com/lucianoradrigan/FirmLab/issues).
@@ -230,21 +231,24 @@ us** in [the issues](https://github.com/lucianoradrigan/FirmLab/issues).
 Requisitos:
 - Linux x86_64 (verificado), o Windows con WSL2, macOS o Linux arm64 (sin verificar: [portabilidad](docs/portabilidad.md)).
 - Docker con el plugin `compose`, `make` y `git`.
-- Unos 7 GB de disco para las dependencias (`.cache/`), más unos 5 GB de la imagen de KiCad 10 para el API.
+- Unos 25 GB de disco: las dependencias (`.cache/`) y las imágenes de Docker.
 
 ```sh
 git clone https://github.com/lucianoradrigan/FirmLab.git
 cd FirmLab
-make doctor           # qué tiene tu equipo y qué falta
-make bootstrap        # una vez, con Internet: imágenes, dependencias y toolchains (~3 min)
-make web              # la guía en http://localhost:5180, el API de KiCad y el runner
+sh install.sh         # instala lo que falta, enciende FirmLab y lo abre en http://localhost:5180
 ```
 
-- Si el puerto 5180 está ocupado: `WEB_PORT=5181 make web`.
-- Con el tutor: `make web-ai`. La primera vez baja los modelos y arma el índice.
-- Para detenerla: `docker compose -f infra/compose.yaml --profile web down`.
+La primera vez necesita Internet, unos 25 GB de disco y puede tardar más de media hora. Después, el mismo
+`sh install.sh` (o `make start`) solo lo enciende y lo abre. Sirve igual con el ZIP de GitHub.
 
-Después de `make bootstrap` todo funciona **sin Internet**. Cambios por versión: [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.es.md](CHANGELOG.es.md).
+- Para apagarla: `make stop`.
+- Qué tiene tu equipo y qué falta: `make doctor`.
+- Para desarrollar, con los registros en la terminal: `make web` en vez de `make start`.
+- Si el puerto 5180 está ocupado: `WEB_PORT=5181 sh install.sh`.
+- Con el tutor: `make web-ai`. La primera vez baja los modelos y arma el índice.
+
+Después de instalar, todo funciona **sin Internet**. Cambios por versión: [CHANGELOG.md](CHANGELOG.md) · [CHANGELOG.es.md](CHANGELOG.es.md).
 
 ## Comandos
 
