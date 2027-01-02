@@ -16,7 +16,43 @@ Con Lite o Standard también puedes usar el **servidor del curso** para lo que t
 alcance a hacer (compilar, emular o preguntarle a PhD Radrigan). Tu docente te da la dirección; la
 escribes en **Ajustes → Servidor del curso**.
 
-## Instalar
+## Instalar en 3 pasos
+
+Sirve para Linux, macOS y Windows (con WSL2). Necesitas Internet la primera vez y unos 25 GB de disco.
+
+**1. Prepara tu equipo** (una sola vez):
+
+- **Windows:**
+  1. En PowerShell **como administrador**: `wsl --install`. Reinicia, abre **Ubuntu** desde el menú Inicio y crea tu usuario.
+  2. Instala [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), ábrelo y activa Ubuntu en **Settings → Resources → WSL integration**.
+  3. En la ventana de **Ubuntu**: `sudo apt update && sudo apt install -y make curl unzip`. Los pasos 2 y 3 también van en esa ventana.
+- **macOS:** instala [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) y ábrelo. En la Terminal: `xcode-select --install` (trae `make`).
+- **Linux (Ubuntu o Debian):** instala [Docker Engine](https://docs.docker.com/engine/install/) con el plugin `compose`. Después: `sudo apt install -y make curl unzip` y `sudo usermod -aG docker $USER`; cierra la sesión y vuelve a entrar.
+
+**2. Descarga e instala.** En la terminal:
+
+```sh
+curl -L -o firmlab.zip https://github.com/lucianoradrigan/FirmLab/archive/refs/heads/main.zip
+unzip firmlab.zip
+cd FirmLab-main
+sh install.sh
+```
+
+También puedes [descargar el ZIP](https://github.com/lucianoradrigan/FirmLab/archive/refs/heads/main.zip) con el navegador.
+
+**3. Úsala.** Al terminar se abre en **http://localhost:5180**. La primera vez puede tardar más de media hora.
+
+- **Abrirla otro día:** `sh install.sh` en la misma carpeta, con Docker abierto. Tarda unos segundos y no necesita Internet.
+- **Apagarla:** `make stop`.
+- **Con PhD Radrigan, el tutor:** `make web-ai`. La primera vez baja unos 7 GB más.
+- **¿Algo falla?** `make doctor` dice qué falta en tu equipo.
+
+Está probado en Linux. En macOS y Windows aún no lo recorrimos en un equipo real: si algo no calza,
+[avísanos](https://github.com/lucianoradrigan/FirmLab/issues).
+
+## Instalar con el archivo de una versión
+
+Si tu docente te dio un archivo `firmlab-<versión>….tar.gz`:
 
 1. Descarga el archivo de la versión. Tu docente te dice dónde: `firmlab-<versión>-lite.tar.gz`
    para Lite, o `firmlab-<versión>.tar.gz` para Standard y Full. Descomprímelo en una carpeta
@@ -37,7 +73,7 @@ terminar con el computador enchufado.
 **Sin Internet:** tu docente puede darte un archivo `bundle` en un pendrive. Se instala con
 `firmlab install --from firmlab-bundle.tar`.
 
-## Cada día
+## Cada día (con el archivo)
 
 - **Abrir:** el mismo doble clic. La guía queda en `http://127.0.0.1:5180` (u otro puerto, si
   ese estaba ocupado); siempre es el mismo en tu equipo.

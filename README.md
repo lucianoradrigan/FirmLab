@@ -10,7 +10,7 @@ Open-source embedded systems lab: guided labs on five boards with in-browser sim
 
 [![FirmLab en dos minutos: los labs de Universidad](docs/media/videos/v1-clip.webp)](https://youtu.be/4A8XWqyfLZo)
 
-**Instalar:** [Windows](#windows) · [macOS](#macos) · [Linux](#linux) · [GPU para el tutor (opcional)](#gpu-para-el-tutor-opcional) · [desde el código](#desde-el-código-desarrollo-o-servidor) · *[how to install it (English)](#how-to-install-it)*
+**Instalar:** [en 3 pasos](#instalar-en-3-pasos) · [descargar el ZIP](https://github.com/lucianoradrigan/FirmLab/archive/refs/heads/main.zip) · [GPU para el tutor (opcional)](#gpu-para-el-tutor-opcional) · [para desarrollar](#desde-el-código-desarrollo-o-servidor) · ***[install in 3 steps (English)](#install-in-3-steps)***
 
 **Cómo se usa:** la [guía de uso en PDF](docs/guia-de-uso.pdf) recorre toda la plataforma, con capturas y dos ejemplos completos.
 
@@ -98,10 +98,80 @@ Basada en [ESP32 Labs](https://github.com/agharsallah/esp-labs-web) de Abderrehm
 
 ## Cómo instalarla
 
-FirmLab se instala con un archivo comprimido que trae la plataforma y un lanzador para cada sistema
-(`bin/`). Ese archivo te lo da tu docente, o lo armas tú desde el código con
-`make build && make release VERSION=x.y.z` (queda en `dist/release/`; ver más abajo). Para Colegio
-basta **Lite**.
+### Instalar en 3 pasos
+
+Sirve para Linux, macOS y Windows (con WSL2). Necesitas Internet la primera vez y unos 25 GB de disco.
+
+**1. Prepara tu equipo** (una sola vez):
+
+- **Windows:**
+  1. En PowerShell **como administrador**: `wsl --install`. Reinicia, abre **Ubuntu** desde el menú Inicio y crea tu usuario.
+  2. Instala [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), ábrelo y activa Ubuntu en **Settings → Resources → WSL integration**.
+  3. En la ventana de **Ubuntu**: `sudo apt update && sudo apt install -y make curl unzip`. Los pasos 2 y 3 también van en esa ventana.
+- **macOS:** instala [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) y ábrelo. En la Terminal: `xcode-select --install` (trae `make`).
+- **Linux (Ubuntu o Debian):** instala [Docker Engine](https://docs.docker.com/engine/install/) con el plugin `compose`. Después: `sudo apt install -y make curl unzip` y `sudo usermod -aG docker $USER`; cierra la sesión y vuelve a entrar.
+
+**2. Descarga e instala.** En la terminal:
+
+```sh
+curl -L -o firmlab.zip https://github.com/lucianoradrigan/FirmLab/archive/refs/heads/main.zip
+unzip firmlab.zip
+cd FirmLab-main
+sh install.sh
+```
+
+También puedes [descargar el ZIP](https://github.com/lucianoradrigan/FirmLab/archive/refs/heads/main.zip) con el navegador.
+
+**3. Úsala.** Al terminar se abre en **http://localhost:5180**. La primera vez puede tardar más de media hora.
+
+- **Abrirla otro día:** `sh install.sh` en la misma carpeta, con Docker abierto. Tarda unos segundos y no necesita Internet.
+- **Apagarla:** `make stop`.
+- **Con PhD Radrigan, el tutor:** `make web-ai`. La primera vez baja unos 7 GB más.
+- **¿Algo falla?** `make doctor` dice qué falta en tu equipo.
+
+Está probado en Linux. En macOS y Windows aún no lo recorrimos en un equipo real: si algo no calza,
+[avísanos](https://github.com/lucianoradrigan/FirmLab/issues).
+
+### Install in 3 steps
+
+For Linux, macOS and Windows (with WSL2). It needs Internet the first time and about 25 GB of disk.
+
+**1. Get your computer ready** (only once):
+
+- **Windows:**
+  1. In PowerShell **as administrator**: `wsl --install`. Restart, open **Ubuntu** from the Start menu and create your user.
+  2. Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), open it and turn Ubuntu on in **Settings → Resources → WSL integration**.
+  3. In the **Ubuntu** window: `sudo apt update && sudo apt install -y make curl unzip`. Steps 2 and 3 also go in that window.
+- **macOS:** install [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) and open it. In Terminal: `xcode-select --install` (it brings `make`).
+- **Linux (Ubuntu or Debian):** install [Docker Engine](https://docs.docker.com/engine/install/) with the `compose` plugin. Then: `sudo apt install -y make curl unzip` and `sudo usermod -aG docker $USER`; log out and back in.
+
+**2. Download and install.** In the terminal:
+
+```sh
+curl -L -o firmlab.zip https://github.com/lucianoradrigan/FirmLab/archive/refs/heads/main.zip
+unzip firmlab.zip
+cd FirmLab-main
+sh install.sh
+```
+
+You can also [download the ZIP](https://github.com/lucianoradrigan/FirmLab/archive/refs/heads/main.zip) with the browser.
+
+**3. Use it.** When it finishes, it opens at **http://localhost:5180**. The first time can take over half an hour.
+
+- **Open it another day:** `sh install.sh` in the same folder, with Docker open. It takes seconds and needs no Internet.
+- **Turn it off:** `make stop`.
+- **With PhD Radrigan, the tutor:** `make web-ai`. The first time it downloads about 7 GB more.
+- **Something fails?** `make doctor` says what your computer is missing.
+
+Tested on Linux. macOS and Windows are not yet tested on a real computer: if something doesn't fit,
+[tell us](https://github.com/lucianoradrigan/FirmLab/issues).
+
+### Con el archivo de una versión (doble clic)
+
+Si tu docente te dio un archivo `firmlab-<versión>….tar.gz`, trae la plataforma y un lanzador para cada sistema
+(`bin/`): se abre con doble clic, y con **Lite** ni siquiera necesitas Docker. Todavía no hay versiones publicadas
+para descargar; se arma desde el código con `make build && make release VERSION=x.y.z` (queda en
+`dist/release/`). Para Colegio basta **Lite**.
 
 ### Qué perfil elegir
 
@@ -192,7 +262,7 @@ equipo real. Más detalle en [docs/asistente.md](docs/asistente.md) y [docs/port
 
 ### Si algo falla
 
-- **«Missing bin\firmlab-…» en Windows:** descargaste el código y no el archivo de la versión; el lanzador viene solo en el archivo. Con el código, corre `sh install.sh` dentro de WSL2.
+- **«Missing bin\firmlab-…» en Windows:** descargaste el código y no el archivo de la versión; el lanzador viene solo en el archivo. Con el código, sigue [los 3 pasos](#instalar-en-3-pasos), dentro de Ubuntu (WSL2).
 - **«El runner no está corriendo» o «PhD Radrigan no está disponible»:** tu perfil no lo trae. Instala Standard o Full, o usa el servidor del curso.
 - **El puerto 5180 está ocupado:** el lanzador toma el siguiente libre y muestra la dirección.
 - **`bin/firmlab-<sistema>-<procesador> doctor`** dice qué tiene tu equipo y qué perfil le conviene.
@@ -202,9 +272,9 @@ Los pasos de Linux están probados en Ubuntu 24.04 con Lite. Los de Windows y ma
 mismos scripts, pero aún no los recorrimos en un equipo real: **si algo no calza, avísanos** en
 [los issues](https://github.com/lucianoradrigan/FirmLab/issues).
 
-### How to install it
+### With a release archive (double click)
 
-FirmLab installs from an archive with the platform and a launcher for each system (`bin/`): your
+No version is published for download yet. This way installs from an archive with the platform and a launcher for each system (`bin/`): your
 teacher gives it to you, or you build it with `make build && make release VERSION=x.y.z`. **Lite**
 (`firmlab-<version>-lite.tar.gz`, no Docker, offline, about 125 MB) is all School needs; Standard
 adds compiling and emulating (Docker, about 10 GB) and Full adds the tutor (Docker, about 17 GB).
