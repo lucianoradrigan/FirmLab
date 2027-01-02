@@ -16,7 +16,7 @@ export function useSceneFallback(
   const [slow, setSlow] = useState(false);
   const fallBack = useEffectEvent(onFallback);
   useEffect(() => {
-    if (status === "failed" || slow) fallBack();
+    if (status === "failed" || status === "unloaded" || slow) fallBack();
   }, [status, slow]);
   useFrameLoop(
     box,

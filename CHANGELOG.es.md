@@ -5,6 +5,7 @@
 
 ## Sin publicar — Línea P: labs de PCB, potencia y KiCad visual
 
+- **Un modelo 3D que no llega lo dice:** el visor de la placa culpaba a WebGL aunque solo hubiera fallado la descarga (por ejemplo, con FirmLab apagado). Ahora dice qué revisar y trae un botón para reintentar.
 - **Guía de uso en PDF** (`docs/guia-de-uso.pdf`): toda la plataforma explicada con capturas, dos ejemplos completos y qué hacer si algo falla. `make guia` la rehace.
 - **Autoría y cómo citar** FirmLab, en el README.
 - **Dos videos nuevos:** diseño de PCB, y del cableado al código con el tutor de IA.

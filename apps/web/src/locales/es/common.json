@@ -394,7 +394,9 @@
       "recenter": "Volver a la vista inicial",
       "hint": "arrastra para girar · pellizca para hacer zoom",
       "loading": "Cargando la vista 3D…",
-      "failed": "La vista 3D no pudo iniciarse en este navegador (necesita WebGL). {{fallback}}"
+      "failed": "La vista 3D no pudo iniciarse en este navegador (necesita WebGL). {{fallback}}",
+      "unloaded": "No se pudo cargar el modelo 3D. Comprueba que FirmLab esté encendido. {{fallback}}",
+      "retry": "Reintentar"
     },
     "sequence": {
       "flow": "Qué flujo",

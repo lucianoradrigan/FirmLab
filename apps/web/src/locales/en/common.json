@@ -392,7 +392,9 @@
       "recenter": "Back to the start view",
       "hint": "drag to turn · pinch to zoom",
       "loading": "Loading the 3D view…",
-      "failed": "The 3D view couldn't start in this browser (it needs WebGL). {{fallback}}"
+      "failed": "The 3D view couldn't start in this browser (it needs WebGL). {{fallback}}",
+      "unloaded": "The 3D model couldn't be loaded. Check that FirmLab is running. {{fallback}}",
+      "retry": "Try again"
     },
     "sequence": {
       "flow": "Which flow",

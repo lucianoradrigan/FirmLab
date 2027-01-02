@@ -14,20 +14,22 @@ const SIZE = 8;
  * A GLB that KiCad exported (a board or one footprint), on the app's 3D stage. The loader and the
  * file arrive only when the stage is shown.
  */
-export function GlbStage({
-  src,
-  label,
-  picture,
-  className,
-}: {
+export function GlbStage(props: GlbStageProps) {
+  const [attempt, setAttempt] = useState(0);
+  return <GlbView key={attempt} {...props} onRetry={() => setAttempt((n) => n + 1)} />;
+}
+
+interface GlbStageProps {
   src: string;
   label: string;
   /** Etapa 15.2: a still picture of the same board, shown instead when there is no 3D. */
   picture?: { readonly src: string; readonly alt: string };
   className?: string;
-}) {
+}
+
+function GlbView({ src, label, picture, className, onRetry }: GlbStageProps & { onRetry: () => void }) {
   const { t } = useTranslation("pcb");
-  const [failed, setFailed] = useState(false);
+  const [unloaded, setUnloaded] = useState(false);
   const { boxRef, canvasRef, labelsRef, stageRef, status } = useStage3d(
     { target: { x: 0, y: 0, z: 0 }, radius: 11, fitWidth: 10, az: 0.7, el: 0.85, fov: 30, spin: false, sway: 0.12, zoom: [0.35, 1.6] },
     (T, stage) => {
@@ -47,11 +49,11 @@ export function GlbStage({
         })
         .catch((error: unknown) => {
           log.error("model failed to load", { src, ...errorData(error) });
-          setFailed(true);
+          setUnloaded(true);
         });
     },
   );
-  if (picture && (failed || status === "failed")) {
+  if (picture && (unloaded || status === "failed" || status === "unloaded")) {
     return <img className={className ?? styles.stage} src={picture.src} alt={picture.alt} />;
   }
   return (
@@ -60,9 +62,10 @@ export function GlbStage({
       canvasRef={canvasRef}
       labelsRef={labelsRef}
       stageRef={stageRef}
-      status={failed ? "failed" : status}
+      status={unloaded ? "unloaded" : status}
       label={label}
       fallback={t("stage.fallback")}
+      onRetry={onRetry}
       className={className ?? styles.stage}
     />
   );

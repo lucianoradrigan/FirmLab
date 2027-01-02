@@ -7,7 +7,8 @@ import { webglAvailable } from "./webgl";
 
 const log = createLogger("stage-3d");
 
-export type StageStatus = "loading" | "ready" | "failed";
+/** `failed`: this browser cannot draw it (no WebGL). `unloaded`: a file of the scene did not arrive. */
+export type StageStatus = "loading" | "ready" | "failed" | "unloaded";
 
 /**
  * Loads three.js (its own chunk, only when a 3D panel opens), builds the stage inside the
@@ -51,14 +52,20 @@ export function useStage3d(
       };
     }
     import("three")
-      .then((T) => {
-        if (cancelled) return;
-        stage = create(T);
-        stageRef.current = stage;
-        setStatus(stage ? "ready" : "failed");
-      })
+      .then(
+        (T) => {
+          if (cancelled) return;
+          stage = create(T);
+          stageRef.current = stage;
+          setStatus(stage ? "ready" : "failed");
+        },
+        (error: unknown) => {
+          log.error("three.js failed to load", errorData(error));
+          if (!cancelled) setStatus("unloaded");
+        },
+      )
       .catch((error: unknown) => {
-        log.error("three.js failed to load", errorData(error));
+        log.error("the 3D stage failed to start", errorData(error));
         if (!cancelled) setStatus("failed");
       });
     return () => {

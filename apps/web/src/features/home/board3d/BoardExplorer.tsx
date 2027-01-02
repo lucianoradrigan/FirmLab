@@ -73,10 +73,12 @@ export function BoardExplorer({ lessons }: { lessons: readonly LessonEntry[] }) 
   const picture = boardRender(board);
   const points = stillPointsOf(board.id);
   const selection: Selection = { picked, setPicked };
+  // Each try is a new 3D view: the model is asked for again.
+  const [attempt, setAttempt] = useState(0);
   if (state === "still" && picture !== null && points !== null && !calibrating) {
     return <StillExplorer board={board} parts={parts} lessons={lessons} picture={picture} points={points} selection={selection} />;
   }
-  return <Explorer3d board={board} parts={parts} lessons={lessons} selection={selection} calibrating={calibrating} rendering={import.meta.env.DEV && search.has("render")} />;
+  return <Explorer3d key={attempt} onRetry={() => setAttempt((n) => n + 1)} board={board} parts={parts} lessons={lessons} selection={selection} calibrating={calibrating} rendering={import.meta.env.DEV && search.has("render")} />;
 }
 
 interface ViewProps {
@@ -86,10 +88,16 @@ interface ViewProps {
   readonly selection: Selection;
 }
 
-function Explorer3d({ board, parts, lessons, selection, calibrating, rendering }: ViewProps & { readonly calibrating: boolean; readonly rendering: boolean }) {
+interface Explorer3dProps extends ViewProps {
+  readonly calibrating: boolean;
+  readonly rendering: boolean;
+  readonly onRetry: () => void;
+}
+
+function Explorer3d({ board, parts, lessons, selection, calibrating, rendering, onRetry }: Explorer3dProps) {
   const model = modelOf(board);
   const crowded = parts.length > CROWDED;
-  const [failed, setFailed] = useState(false);
+  const [unloaded, setUnloaded] = useState(false);
   const cards = useRef(new Map<PartId, HTMLElement>());
   const scene = useRef<BoardScene | null>(null);
   const [hover, setHover] = useState<PartId | null>(null);
@@ -102,7 +110,7 @@ function Explorer3d({ board, parts, lessons, selection, calibrating, rendering }
       for (const [id, at] of anchors) points.get(id)?.copy(at);
       stage.refresh();
     };
-    const drawn = model.build(T, stage, board, () => setFailed(true), follow);
+    const drawn = model.build(T, stage, board, () => setUnloaded(true), follow);
     scene.current = drawn;
     stage.occludeWith(drawn.root);
     // No point and no line before the model they point at is on screen (a model file loads
@@ -155,11 +163,12 @@ function Explorer3d({ board, parts, lessons, selection, calibrating, rendering }
         canvasRef={canvasRef}
         labelsRef={labelsRef}
         stageRef={stageRef}
-        status={failed ? "failed" : status}
+        status={unloaded ? "unloaded" : status}
         className={`${styles.explorer} ${crowded ? styles.crowded : ""}`}
         viewClassName={styles.view}
         label={t(model.label, { board: board.display.short })}
         fallback={t("board.fallback")}
+        onRetry={onRetry}
       >
         <PartCards parts={parts} lessons={lessons} lit={lit} selection={selection} setHover={setHover} cards={cards} />
         <Inside board={board} />

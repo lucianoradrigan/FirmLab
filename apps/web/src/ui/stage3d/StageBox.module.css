@@ -57,6 +57,16 @@
   margin: 0;
   padding: 0 12px;
 }
+.retry {
+  font: inherit;
+  font-weight: 700;
+  color: var(--copper);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
 .hint {
   position: absolute;
   top: 8px;

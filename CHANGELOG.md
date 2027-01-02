@@ -5,6 +5,7 @@
 
 ## Unreleased — Line P: PCB labs, power and visual KiCad
 
+- **A 3D model that does not arrive says so:** the board viewer blamed WebGL even when only the download had failed (FirmLab off, for instance). Now it says what to check, with a button to try again.
 - **User guide in PDF** (`docs/guia-de-uso.pdf`, in Spanish): the whole platform explained with screenshots, two complete examples and what to do when something fails. `make guia` rebuilds it.
 - **Authors and how to cite** FirmLab, in the README.
 - **Two new videos:** PCB design, and from the wiring to the code with the AI tutor.

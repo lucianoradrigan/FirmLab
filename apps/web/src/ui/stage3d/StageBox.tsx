@@ -14,6 +14,8 @@ interface StageBoxProps {
   label: string;
   /** What still works when three.js can't run. */
   fallback: string;
+  /** Builds the view again, offered when a file of the scene did not arrive. */
+  onRetry?: () => void;
   onClick?: MouseEventHandler<HTMLCanvasElement>;
   className?: string;
   /** Class of the canvas's own frame (it holds the toolbar), for layouts that place it. */
@@ -37,6 +39,7 @@ export function StageBox({
   status,
   label,
   fallback,
+  onRetry,
   onClick,
   className,
   viewClassName,
@@ -96,7 +99,15 @@ export function StageBox({
           <p className={styles.load} role="status">
             {status === "loading"
               ? t("ui.stage.loading")
-              : t("ui.stage.failed", { fallback })}
+              : t(status === "failed" ? "ui.stage.failed" : "ui.stage.unloaded", { fallback })}
+            {status === "unloaded" && onRetry ? (
+              <>
+                {" "}
+                <button type="button" className={styles.retry} onClick={onRetry}>
+                  {t("ui.stage.retry")}
+                </button>
+              </>
+            ) : null}
           </p>
         ) : null}
       </div>
